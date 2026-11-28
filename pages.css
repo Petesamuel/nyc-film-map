@@ -59,8 +59,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;font-si
 .back .bmark{width:30px;height:auto;display:block}
 .back{font-size:17px;font-weight:700;gap:10px}
 
-.lead{display:flex;align-items:center;gap:4px;margin-left:-8px}
+.mbtn{margin-left:-14px}
 .mbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--ink)}
 .mbtn:hover{background:var(--soft)}
 .mbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;display:block}
-.lead .back{padding-left:6px}
