@@ -927,7 +927,7 @@ html[data-theme=dark] .sc button.on{background:#44444a}
 .set .reset{margin-top:22px;width:100%}
 </style>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1795887633';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
+window.BUILD='1795888278';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">
@@ -1379,7 +1379,7 @@ function openPanel(p){const body=dpanel.querySelector('.dbody'),title=dpanel.que
     body.querySelector('#placeHere').onclick=()=>locate(ll=>{PLACES.push({name:'My location',ll});store.set('places',PLACES);openPanel('places')})}
   if(p==='appear'){title.textContent='Appearance';body.innerHTML=appearHTML()}
   if(p==='about'){title.textContent='Sources and credits';const c={};PINS.forEach(pp=>pp.x.forEach(it=>{c[it.s]=(c[it.s]||0)+1}));
-    body.innerHTML=`<div class="about"><p>Every pin is a real place where a film was shot or an old photo was taken. Tap a photo to see it full screen, and use Next to walk to the nearest shots.</p><p>Photos and research belong to the sites and archives below. Each shot links back to its source.</p><ul>${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${SOURCE_URLS[SOURCES[k]]?`<a href="${esc(SOURCE_URLS[SOURCES[k]])}" target="_blank" rel="noopener">${esc(SOURCES[k])}</a>`:esc(SOURCES[k])}<span>${v.toLocaleString()} shots</span></li>`).join('')}</ul></div>`}
+    body.innerHTML=`<div class="about"><p>Photos and research belong to the sites and archives below. Each shot links back to its source.</p><ul>${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${SOURCE_URLS[SOURCES[k]]?`<a href="${esc(SOURCE_URLS[SOURCES[k]])}" target="_blank" rel="noopener">${esc(SOURCES[k])}</a>`:esc(SOURCES[k])}<span>${v.toLocaleString()} shots</span></li>`).join('')}</ul></div>`}
 }
 dpanel.onclick=e=>{const rm=e.target.closest('[data-rm]'),row=e.target.closest('.row2'),st=e.target.closest('[data-style]'),rmp=e.target.closest('[data-rmp]'),cl=e.target.closest('[data-clear]');
   if(rm){const u=rm.closest('.row2').dataset.u;if(rm.dataset.rm==='save'){delete SAVES[u];store.set('saves',SAVES);openPanel('saved')}else{delete LIKES[u];store.set('likes',LIKES);openPanel('liked')}return}
