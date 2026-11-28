@@ -928,7 +928,7 @@ html[data-theme=dark] .sc button.on{background:#44444a}
 </style>
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1795819198';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
+window.BUILD='1795887314';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">
@@ -1586,6 +1586,7 @@ document.getElementById('clearQ').onclick=()=>{qIn.value='';document.getElementB
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDrawer()}});
 
 // ===== open a shared view: #at=lat,lon,zoom =====
+if(location.hash==='#menu'){history.replaceState(null,'',location.pathname+location.search);addEventListener('load',()=>setTimeout(openDrawer,0))}
 (function(){const m=location.hash.match(/at=(-?[\d.]+),(-?[\d.]+),?(\d+)?/);if(m)map.setView([+m[1],+m[2]],+(m[3]||18),{animate:false})})();
 syncChips();
 // ===== map gestures: double-tap to zoom in, two-finger tap to zoom out (works the same on iPhone and Android) =====
