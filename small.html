@@ -929,7 +929,7 @@ html[data-theme=dark] .sc button.on{background:#44444a}
 </style>
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1795987903';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
+window.BUILD='1795989059';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">
@@ -1550,7 +1550,7 @@ function openSheet(which){const selEl=document.getElementById(which);sheet.hidde
   if(which==='src')c=counts(it=>String(it.s));
   if(which==='film')c=counts(it=>String(it.f));
   if(which==='dec'){c=counts(it=>decKey(Y(it)))}
-  if(which==='kind'){c=counts(it=>itemKind(it),true)}
+  if(which==='kind'){c=counts(it=>itemKind(it),true);if(window.PP_POSTKINDS)Object.entries(window.PP_POSTKINDS()).forEach(([k,n])=>{c[k]=(c[k]||0)+n})}
   opts=opts.filter(o=>o.v===''||c[o.v]);
   const KIC={f:'#2b6fd6',p:'#8b7355',c:'#c2185b',i:'#7b5ea7',m:'#2e8b57',b:'#1f5fa8',d:'#b0833a'};
   const draw=f=>{sbody.innerHTML=opts.filter(o=>!f||o.t.toLowerCase().includes(f)).slice(0,which==='film'&&!f?300:2000).map(o=>{const multi=MS&&o.v!=='';const on=MS?(o.v===''?!MS.size:MS.has(o.v)):o.v===selEl.value;
@@ -1567,7 +1567,7 @@ document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');i
   if(b.dataset.open)openSheet(b.dataset.open);
   else if(b.id==='resetF'){['kind','src','film','dec'].forEach(id=>document.getElementById(id).value='');DECSEL.clear();KINDSEL.clear();SRCSEL.clear();FILMSEL.clear();document.getElementById('q').value='';render();syncChips();document.getElementById('clearQ').hidden=true}};
 function syncChips(){const v=id=>document.getElementById(id).value;
-  {const b=document.querySelector('.chip[data-open="kind"]'),ks=[...KINDSEL],N={f:'Film locations',p:'Historic photos',c:'Postcards',i:'Illustrations and prints',m:'Maps',b:'Blueprints and plans',d:'Documents'};b.classList.toggle('on',ks.length>0);b.querySelector('span').textContent=!ks.length?'Type':ks.length===1?N[ks[0]]:`${ks.length} types`}
+  {const b=document.querySelector('.chip[data-open="kind"]'),ks=[...KINDSEL],N={f:'Film locations',p:'Historic photos',c:'Postcards',i:'Illustrations and prints',m:'Maps',b:'Blueprints and plans',d:'Documents'};b.classList.toggle('on',ks.length>0);b.querySelector('span').textContent=!ks.length?'Type':ks.length===1?(N[ks[0]]||((document.querySelector(`#kind option[value="${ks[0]}"]`)||{}).textContent)||'1 type'):`${ks.length} types`}
   [['src','Source',SRCSEL,'sources',i=>SOURCES[i]],['film','Film',FILMSEL,'films',i=>FILMS[i].t]].forEach(([id,label,S,pl,nm])=>{const b=document.querySelector(`.chip[data-open="${id}"]`),ks=[...S];b.classList.toggle('on',ks.length>0);
     b.querySelector('span').textContent=!ks.length?label:ks.length===1?String(nm(+ks[0])).replace(/ \(Library of Congress\)| archive$/,'').slice(0,28):`${ks.length} ${pl}`});
   {const b=document.querySelector('.chip[data-open="dec"]'),ks=[...DECSEL].sort();b.classList.toggle('on',ks.length>0);b.querySelector('span').textContent=!ks.length?'Decade':ks.length===1?(ks[0]==='u'?'Year unknown':DECADES[+ks[0]][2]):`${ks.length} decades`}

@@ -14,8 +14,19 @@
   const APP_CB = 'com.petesamuel.pastpost://auth';
   const backTo = () => NATIVE ? APP_CB : location.origin + location.pathname;
   const C = { sb: null, user: null, prof: null, posts: [], layer: null, mode: 'archive', pending: 0 };
-  const ADD = { kind: '', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' };
-  const KINDS = [['p', 'Photo'], ['c', 'Postcard'], ['i', 'Illustration or print'], ['m', 'Map'], ['b', 'Blueprint or plan'], ['d', 'Document'], ['f', 'Film or TV still']];
+  const ADD = { kind: '', other: '', ymode: 'year', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' };
+  let KINDS = [['p', 'Photo'], ['c', 'Postcard'], ['i', 'Illustration or print'], ['m', 'Map'], ['b', 'Blueprint or plan'], ['d', 'Document'], ['f', 'Film or TV still']];
+  const BUILTIN = new Set(['p', 'c', 'i', 'm', 'b', 'd', 'f', 'o']);
+  // Types come from the post_types table once it exists: built-ins, Other, and any new type Pete approves.
+  const typesReady = fetch(SB + '/rest/v1/post_types?select=code,label,sort&order=sort', { headers: { apikey: KEY } }).then(r => r.ok ? r.json() : null).then(rows => {
+    if (!rows || !rows.length) return;
+    KINDS = rows.map(t => [t.code, t.label]);
+    const sel = document.getElementById('kind');   // the map's Type filter
+    if (sel) rows.filter(t => !BUILTIN.has(t.code)).forEach(t => { if (!sel.querySelector(`option[value="${t.code}"]`)) sel.add(new Option(t.label, t.code)); });
+  }).catch(() => {});
+  const kindLabel = p => p.kind === 'o' ? (p.kind_other || 'Other') : ((KINDS.find(k => k[0] === p.kind) || [0, ''])[1]);
+  const yearLabel = (p, around) => !p.year_taken ? '' : p.year_decade ? p.year_taken + 's' : (p.year_approx ? around : '') + p.year_taken;
+  const DECADES = Array.from({ length: 19 }, (_, i) => 1830 + i * 10);
   const RIGHTS = [['own_photo', 'I took this photo'], ['family_photo', 'It is from my family’s collection'], ['permission', 'I have the owner’s permission'], ['public_domain', 'It is in the public domain']];
   const ICU = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
   const ICP = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>';
@@ -592,9 +603,13 @@
       <p class="note">Post an old photo of the city from 2010 or earlier. Film and TV stills can be from any year. It goes on the map after a quick review. <a href="#" id="aRules">What can I post?</a></p>
       <label class="cdrop" id="aDrop">${ADD.preview ? `<img src="${ADD.preview}" alt="">` : `${ICP}<span>Choose a photo<br><small>JPG, PNG or WebP</small></span>`}<input type="file" id="aFile" accept="image/jpeg,image/png,image/webp" hidden></label>
       <label>Title<input type="text" id="aTitle" maxlength="120" value="${esc(ADD.title)}" placeholder="e.g. Coney Island boardwalk"></label>
-      <label>What is it?<select id="aKind"><option value="">Choose a type</option>${KINDS.map(([v, l]) => `<option value="${v}" ${ADD.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <div class="row"><label style="flex:1">Year taken<input type="number" id="aYear" min="1830" max="2100" inputmode="numeric" value="${esc(ADD.year)}" placeholder="1978"></label>
-      <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="aApprox" ${ADD.approx ? 'checked' : ''}>Roughly</label></div>
+      <label>What is it?<select id="aKind"><option value="">Choose a type</option>${KINDS.map(([v, l]) => `<option value="${v}" ${ADD.kind === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+      ${ADD.kind === 'o' ? `<label>What type of image is it?<input type="text" id="aOther" maxlength="40" value="${esc(ADD.other)}" placeholder="e.g. Stereograph, matchbook, slide"></label>` : ''}
+      <div class="row"><label style="flex:0 0 130px">When<select id="aYMode"><option value="year" ${ADD.ymode === 'year' ? 'selected' : ''}>Year</option><option value="decade" ${ADD.ymode === 'decade' ? 'selected' : ''}>Decade</option></select></label>
+      ${ADD.ymode === 'decade'
+        ? `<label style="flex:1">Decade<select id="aDecade"><option value="">Choose a decade</option>${DECADES.concat(ADD.kind === 'f' ? [2020] : []).map(d => `<option value="${d}" ${String(ADD.year) === String(d) ? 'selected' : ''}>${d}s</option>`).join('')}</select></label>`
+        : `<label style="flex:1">Year taken<input type="number" id="aYear" min="1830" max="2100" inputmode="numeric" value="${esc(ADD.year)}" placeholder="1978"></label>
+      <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="aApprox" ${ADD.approx ? 'checked' : ''}>Roughly</label>`}</div>
       <label>Where was it taken?<input type="text" id="aPlace" value="${esc(ADD.place)}" placeholder="An address, or two cross streets like Bedford Ave and N 7th St"></label>
       <div class="row"><button class="btn ghost" id="aFind">Find it</button><button class="btn ghost" id="aPick">Pick on the map</button><button class="btn ghost" id="aHere">Use my location</button></div>
       <p class="note" id="aWhere">${ADD.ll ? `Pinned at ${ADD.ll[0].toFixed(5)}, ${ADD.ll[1].toFixed(5)}. <a href="#" id="aAdjust">Adjust on the map</a>` : 'No spot chosen yet.'}</p>
@@ -607,8 +622,10 @@
       <button class="btn" id="aSend">Post</button>
       <div id="aMsg"></div></div>`;
     const $ = s => body.querySelector(s);
-    const keep = () => { ADD.kind = $('#aKind').value; ADD.title = $('#aTitle').value; ADD.year = $('#aYear').value; ADD.approx = $('#aApprox').checked; ADD.place = $('#aPlace').value; ADD.desc = $('#aDesc').value; ADD.rights = $('#aRights').value; ADD.by = $('#aBy').value; ADD.src = $('#aSrc').value; ADD.real = $('#aReal').checked; };
-    body.oninput = keep; body.onchange = keep;
+    const keep = () => { const m0 = ADD.ymode; ADD.kind = $('#aKind').value; ADD.other = $('#aOther') ? $('#aOther').value : ADD.other; ADD.ymode = $('#aYMode').value; ADD.title = $('#aTitle').value; const yEl = $('#aDecade') || $('#aYear'); if (ADD.ymode === m0 && yEl && (yEl.id === 'aDecade') === (ADD.ymode === 'decade')) { ADD.year = yEl.value; ADD.approx = ADD.ymode === 'decade' || !!($('#aApprox') && $('#aApprox').checked); } else if (ADD.ymode !== m0) ADD.year = ''; ADD.place = $('#aPlace').value; ADD.desc = $('#aDesc').value; ADD.rights = $('#aRights').value; ADD.by = $('#aBy').value; ADD.src = $('#aSrc').value; ADD.real = $('#aReal').checked; };
+    const layout = () => [ADD.kind === 'o', ADD.ymode, ADD.ymode === 'decade' && ADD.kind === 'f'].join();
+    const shown = layout();
+    body.oninput = body.onchange = () => { keep(); if (layout() !== shown) addPanel(body, title); };
     $('#aFile').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 25e6) { $('#aMsg').innerHTML = '<p class="err">That file is too big. Try one under 25 MB.</p>'; return; } ADD.file = f; ADD.preview = URL.createObjectURL(f); keep(); addPanel(body, title); };
     const setLL = (ll, method) => { ADD.ll = ll; ADD.method = method; keep(); addPanel(body, title); };
     $('#aFind').onclick = async () => {
@@ -660,11 +677,12 @@
     if (!ADD.file) return err('Choose a photo first.');
     if (!ADD.title.trim()) return err('Give it a title.');
     if (!ADD.kind) return err('Choose what type of image it is.');
+    if (ADD.kind === 'o' && (ADD.other || '').trim().length < 2) return err('Tell us what type of image it is.');
     if (!ADD.ll) return err('Choose where it was taken.');
     if (ADD.ll[0] < 40.4 || ADD.ll[0] > 41 || ADD.ll[1] < -74.3 || ADD.ll[1] > -73.6) return err('That spot is outside New York City.');
     if (!ADD.rights) return err('Tell us whose photo it is.');
     const yr = ADD.year ? parseInt(ADD.year, 10) : null;
-    if (!yr) return err('Add the year it was taken. Check Roughly if you\u2019re not sure.');
+    if (!yr) return err(ADD.ymode === 'decade' ? 'Choose the decade it was taken.' : 'Add the year it was taken, or switch to Decade if you\u2019re not sure.');
     if (yr < 1830 || yr > new Date().getFullYear()) return err('Check the year.');
     if (yr > 2010 && ADD.kind !== 'f') return err('PastPost collects photos from 2010 or earlier. Film and TV stills can be from any year.');
     const src = (ADD.src || '').trim();
@@ -676,12 +694,15 @@
       const id = crypto.randomUUID(), key = `${C.user.id}/${id}.jpg`, tkey = `${C.user.id}/${id}_t.jpg`;
       let r = await C.sb.storage.from('uploads').upload(key, big.blob, { contentType: 'image/jpeg', upsert: false }); if (r.error) throw r.error;
       r = await C.sb.storage.from('uploads').upload(tkey, small.blob, { contentType: 'image/jpeg', upsert: false }); if (r.error) throw r.error;
-      const row = { user_id: C.user.id, title: ADD.title.trim(), description: ADD.desc.trim() || null, year_taken: yr, year_approx: ADD.approx, lat: ADD.ll[0], lon: ADD.ll[1], place_label: ADD.place.trim() || null, pin_method: ADD.method || 'manual', image_key: key, thumb_key: tkey, width: big.w, height: big.h, rights: ADD.rights, kind: ADD.kind };
-      r = await C.sb.from('posts').insert({ ...row, source_url: src || null, photographer: (ADD.by || '').trim() || null, not_ai: true });
+      const row = { user_id: C.user.id, title: ADD.title.trim(), description: ADD.desc.trim() || null, year_taken: yr, year_approx: ADD.approx, lat: ADD.ll[0], lon: ADD.ll[1], place_label: ADD.place.trim() || null, pin_method: ADD.method || 'manual', image_key: key, thumb_key: tkey, width: big.w, height: big.h, rights: ADD.rights, kind: ADD.kind, year_decade: ADD.ymode === 'decade', kind_other: ADD.kind === 'o' ? ADD.other.trim() : null };
+      const extra = { source_url: src || null, photographer: (ADD.by || '').trim() || null, not_ai: true };
+      r = await C.sb.from('posts').insert({ ...row, ...extra });
+      // before the decade and Other columns exist, save without them
+      if (r.error && /year_decade|kind_other|schema cache/i.test(r.error.message || '')) { delete row.year_decade; delete row.kind_other; r = await C.sb.from('posts').insert({ ...row, ...extra }); }
       // until the new columns exist, keep the photographer and link in the caption
       if (r.error && /source_url|photographer|not_ai|schema cache/i.test(r.error.message || '')) r = await C.sb.from('posts').insert({ ...row, kind: row.kind === 'f' ? 'p' : row.kind, description: [row.description, (ADD.by || '').trim() && 'Photo: ' + ADD.by.trim(), src && 'Source: ' + src].filter(Boolean).join('\n') || null });
       if (r.error) throw r.error;
-      Object.assign(ADD, { kind: '', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' });
+      Object.assign(ADD, { kind: '', other: '', ymode: 'year', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' });
       body.innerHTML = `<div class="cf"><p class="ok"><b>Thanks, it’s posted.</b><br>It will show on the map once it’s reviewed. You can see its status under Your account.</p><div class="row"><button class="btn" id="aMore">Post another</button><button class="btn ghost" id="aAcct">Your account</button></div></div>`;
       body.querySelector('#aMore').onclick = () => addPanel(ADDB, ADDT);
       body.querySelector('#aAcct').onclick = () => { closeAdd(); openDrawer(); openPanel('account'); };
@@ -727,6 +748,7 @@
     C.posts = await rest('posts?select=*,profiles(username,display_name,avatar_key)&status=eq.approved&order=created_at.desc&limit=5000');
     // type corrections from the image check agent: { post id: kind }
     try { const fix = await (await fetch('kindfix.json', { cache: 'no-cache' })).json(); C.posts.forEach(p => { if (fix[p.id]) p.kind = fix[p.id]; }); } catch (e) {}
+    window.PP_POSTKINDS = () => { const c = {}; (C.posts || []).forEach(p => { const k = p.kind || 'p'; c[k] = (c[k] || 0) + 1; }); return c; };
     drawPosts();
   }
   function drawPosts() {
@@ -743,10 +765,10 @@
   map.createPane('cpane'); map.getPane('cpane').style.zIndex = 640;
   function postPopup(p) {
     const by = p.profiles ? (p.profiles.display_name || '@' + p.profiles.username) : 'a contributor';
-    const yr = p.year_taken ? (p.year_approx ? 'around ' : '') + p.year_taken : '';
+    const yr = yearLabel(p, 'around ');
     const d = document.createElement('div'); d.className = 'cpop';
     d.innerHTML = `<a href="${PUB + esc(p.image_key)}" target="_blank" rel="noopener"><img src="${PUB + esc(p.thumb_key || p.image_key)}" alt="${esc(p.title)}"></a>
-      <b>${esc(p.title)}</b><span>${[(KINDS.find(k => k[0] === p.kind) || [0, ''])[1], yr, p.place_label].filter(Boolean).map(esc).join(' · ')}</span>
+      <b>${esc(p.title)}</b><span>${[kindLabel(p), yr, p.place_label].filter(Boolean).map(esc).join(' · ')}</span>
       ${p.description ? `<p style="font-size:13px;margin:6px 0 0;line-height:1.45">${esc(p.description)}</p>` : ''}
       ${p.photographer || p.source_url ? `<p style="font-size:12.5px;margin:6px 0 0;color:var(--muted)">${p.photographer ? 'Photo: ' + esc(p.photographer) : ''}${p.photographer && p.source_url ? ' · ' : ''}${p.source_url && /^https?:\/\//i.test(p.source_url) ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener nofollow ugc">Original source</a>` : ''}</p>` : ''}
       <div class="row"><span><button data-prof>${avatar(p.profiles, 22)}${esc(by)}</button></span><span><button data-cm>Comments</button> · <button data-rep>Report</button></span></div>`;
@@ -1032,7 +1054,7 @@
     body.innerHTML = statsHTML +
       sec('Photos waiting for review', (pend.data || []).length) +
       ((pend.data || []).map(p => `<div class="cadm" data-id="${p.id}"><a href="${PUB + esc(p.image_key)}" target="_blank" rel="noopener"><img src="${PUB + esc(p.thumb_key || p.image_key)}" alt=""></a>
-        <b>${esc(p.title)}</b><p>${[p.year_taken, p.place_label, '@' + (p.profiles ? p.profiles.username : '?'), { own_photo: 'Took it', family_photo: 'Family photo', permission: 'Has permission', public_domain: 'Public domain' }[p.rights]].filter(Boolean).map(esc).join(' · ')}</p>
+        <b>${esc(p.title)}</b><p>${[yearLabel(p, 'around '), p.place_label, '@' + (p.profiles ? p.profiles.username : '?'), { own_photo: 'Took it', family_photo: 'Family photo', permission: 'Has permission', public_domain: 'Public domain' }[p.rights]].filter(Boolean).map(esc).join(' · ')}</p>
         ${p.description ? `<p>${esc(p.description)}</p>` : ''}
         <div class="row"><button class="btn" data-ap>Approve</button><button class="btn ghost" data-rj>Reject</button><button class="btn ghost" data-see>See spot</button></div></div>`).join('') || '<p class="empty">Nothing waiting.</p>') +
       sec('Removal requests', (td.data || []).length) +

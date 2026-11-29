@@ -78,11 +78,21 @@ td small{display:block;color:var(--muted);font-size:12px}
 .panel h3{font-size:14px;margin:18px 0 8px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:600}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.ok{background:var(--good);color:#fff;border-color:var(--good)}
 .btn.no{color:var(--bad);border-color:#f0c4c0}
 .note{background:var(--soft);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px}
 .note small{display:block;color:var(--muted);font-size:12px}
+.ef{display:grid;gap:12px;margin:0 0 14px}
+.ef label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.ef label[hidden]{display:none}
+.ef input[type=text],.ef input[type=number],.ef select{width:100%;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;background:#fff}
+.ef .er{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.ef .ck{display:flex;align-items:center;gap:6px;font-weight:400;min-height:40px}
+.ef .hint{margin:0;font-size:13px;color:var(--muted)}
+#eHits{display:grid;gap:6px}
+#eHits .hit{text-align:left;font-weight:400}
 .panel textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;padding:8px}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:35;display:none}
 .shade.on{display:block}
@@ -107,7 +117,11 @@ td small{display:block;color:var(--muted);font-size:12px}
 (function () {
 const SB = 'https://iurancbmhdizoafdhctq.supabase.co', KEY = 'sb_publishable_bdXBpE0UULjIjYDNrHg83g_DsW0WUsb';
 const PUB = SB + '/storage/v1/object/public/uploads/';
-const KIND = { p: 'Photo', c: 'Postcard', i: 'Illustration', m: 'Map', b: 'Blueprint', d: 'Document' };
+let KIND = { p: 'Photo', c: 'Postcard', i: 'Illustration or print', m: 'Map', b: 'Blueprint or plan', d: 'Document', f: 'Film or TV still' };
+let TYPES_TABLE = false;   // true once the post_types table exists (migration 0012)
+const kindLabel = p => p.kind === 'o' ? 'Other: ' + (p.kind_other || '?') : (KIND[p.kind] || 'Photo');
+const yearLabel = p => !p.year_taken ? '' : p.year_decade ? p.year_taken + 's' : (p.year_approx ? 'About ' : '') + p.year_taken;
+const DECADES = Array.from({ length: 20 }, (_, i) => 1830 + i * 10);
 const RIGHTS = { own_photo: 'Took it themselves', family_photo: 'Family collection', permission: 'Has permission', public_domain: 'Public domain' };
 const REJECT = ['Not in New York City', 'Wrong or unclear location', 'Copyright: not theirs to share', 'Low quality or duplicate', 'Breaks the rules'];
 const REMOVE = ['Copyright: removed after a rights complaint', 'Breaks the rules', 'Removed by moderator'];
@@ -137,11 +151,13 @@ $('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 // ---------- data ----------
 async function load() {
   const q = (t, f) => f(sb.from(t)).then(r => r.data || []);
+  const tt = await sb.from('post_types').select('code,label,sort').order('sort');
+  if (!tt.error && tt.data && tt.data.length) { TYPES_TABLE = true; KIND = Object.fromEntries(tt.data.map(t => [t.code, t.label])); }
   const [stats, act, users, posts, reports, takedowns, feedback, comments, notes, archive] = await Promise.all([
     sb.rpc('admin_stats').then(r => r.data || {}),
     sb.rpc('admin_activity', { days: 30 }).then(r => r.data || []),
     sb.rpc('admin_users').then(r => r.data || []),
-    q('posts', t => t.select('id,user_id,title,description,year_taken,year_approx,lat,lon,place_label,image_key,thumb_key,rights,status,mod_note,kind,created_at,approved_at').order('created_at', { ascending: false }).limit(2000)),
+    q('posts', t => t.select('*').order('created_at', { ascending: false }).limit(2000)),
     q('reports', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
     q('takedown_requests', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
     q('feedback', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
@@ -200,7 +216,7 @@ function chart(rows) {
 // ---------- lists ----------
 const VIEWS = {
   review: { rows: () => S.data.posts.filter(p => p.status === 'pending').reverse(), empty: 'Nothing waiting. Every photo has been reviewed.', type: 'post',
-    head: ['', 'Photo', 'From', 'Where', 'Sent'], row: p => [thumb(p), `<b>${esc(p.title)}</b><small>${KIND[p.kind] || 'Photo'}${p.year_taken ? ' · ' + (p.year_approx ? 'about ' : '') + p.year_taken : ''} · ${esc(RIGHTS[p.rights] || p.rights)}</small>`, esc(uname(p.user_id)), esc(p.place_label || ''), when(p.created_at)] },
+    head: ['', 'Photo', 'From', 'Where', 'Sent'], row: p => [thumb(p), `<b>${esc(p.title)}</b><small>${esc(kindLabel(p))}${p.year_taken ? ' · ' + yearLabel(p) : ''} · ${esc(RIGHTS[p.rights] || p.rights)}</small>`, esc(uname(p.user_id)), esc(p.place_label || ''), when(p.created_at)] },
   photos: { rows: () => S.data.posts, type: 'post', filters: [['', 'Any status'], ['approved', 'Live'], ['pending', 'Waiting'], ['rejected', 'Rejected'], ['removed', 'Removed']], filter: (p, f) => p.status === f,
     search: p => p.title + ' ' + (p.place_label || '') + ' ' + uname(p.user_id),
     head: ['', 'Photo', 'From', 'Status', 'Added'], row: p => [thumb(p), `<b>${esc(p.title)}</b><small>${esc(p.place_label || '')}</small>`, esc(uname(p.user_id)), pill(p.status), when(p.created_at)] },
@@ -258,10 +274,11 @@ function open(type, r) {
   let html = '', title = '';
   if (type === 'post') {
     title = r.title;
-    html = `<img class="big" alt="" src="${PUB + esc(r.image_key)}">` + dl([['Status', pill(r.status) + (r.mod_note ? ` <small>${esc(r.mod_note)}</small>` : '')], ['Posted by', `<a href="#" data-user="${r.user_id}">${esc(uname(r.user_id))}</a>`], ['Type', KIND[r.kind] || 'Photo'], ['Year', r.year_taken ? (r.year_approx ? 'About ' : '') + r.year_taken : ''], ['Place', esc(r.place_label || '') + ` <small><a href="../#at=${r.lat},${r.lon},18" target="_blank" rel="noopener">Open on the map</a></small>`], ['Rights', esc(RIGHTS[r.rights] || r.rights)], ['Story', esc(r.description || '')], ['Added', new Date(r.created_at).toLocaleString()]]);
+    html = `<img class="big" alt="" src="${PUB + esc(r.image_key)}">` + dl([['Status', pill(r.status) + (r.mod_note ? ` <small>${esc(r.mod_note)}</small>` : '')], ['Posted by', `<a href="#" data-user="${r.user_id}">${esc(uname(r.user_id))}</a>`], ['Type', esc(kindLabel(r))], ['Year', yearLabel(r)], ['Place', esc(r.place_label || '') + ` <small><a href="../#at=${r.lat},${r.lon},18" target="_blank" rel="noopener">Open on the map</a></small>`], ['Rights', esc(RIGHTS[r.rights] || r.rights)], ['Story', esc(r.description || '')], ['Added', new Date(r.created_at).toLocaleString()]]);
     const acts = r.status === 'pending' ? `<button class="btn ok" data-a="approve">Approve</button><button class="btn no" data-a="rejectmenu">Reject</button>`
       : r.status === 'approved' ? `<button class="btn no" data-a="removemenu">Remove from the map</button>` : `<button class="btn" data-a="restore">Put back live</button>`;
-    html += `<div class="acts">${acts}<a class="btn" href="${PUB + esc(r.image_key)}" target="_blank" rel="noopener">Full size</a></div>
+    if (r.kind === 'o') html += `<div class="note"><b>They suggested a new type: “${esc(r.kind_other || '')}”.</b> Add it as a new type, or pick an existing one with Edit.<div class="acts" style="margin:8px 0 0"><button class="btn pri" data-a="newtype">Add “${esc(r.kind_other || '')}” as a new type</button></div></div>`;
+    html += `<div class="acts">${acts}<button class="btn" data-a="edit">Edit type, year or place</button><a class="btn" href="${PUB + esc(r.image_key)}" target="_blank" rel="noopener">Full size</a></div>
       <div class="reasons" id="rs">${(r.status === 'pending' ? REJECT : REMOVE).map(x => `<button class="btn" data-reason="${esc(x)}">${esc(x)}</button>`).join('')}<small style="color:var(--muted)">Reasons starting with Copyright give the uploader a strike. 3 strikes closes their account.</small></div>`;
   } else if (type === 'user') {
     title = r.display_name || '@' + r.username;
@@ -298,10 +315,68 @@ $('#pbody').addEventListener('click', async e => {
   const rs = e.target.closest('[data-reason]'); if (rs) return act(S.cur.r.status === 'pending' ? 'reject' : 'remove', rs.dataset.reason);
   const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a);
 });
+function editPost(r) {
+  const types = Object.entries(KIND).filter(([c]) => c !== 'o' || TYPES_TABLE);
+  const dec = !!r.year_decade;
+  $('#pbody').innerHTML = `<img class="big" alt="" src="${PUB + esc(r.image_key)}"><div class="ef">
+    <label>Type<select id="eKind">${types.map(([c, l]) => `<option value="${c}" ${r.kind === c ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label id="eOtherL" ${r.kind === 'o' ? '' : 'hidden'}>What type is it?<input type="text" id="eOther" maxlength="40" value="${esc(r.kind_other || '')}"></label>
+    <div class="er"><label style="flex:0 0 120px">When<select id="eMode"><option value="year" ${dec ? '' : 'selected'}>Year</option><option value="decade" ${dec ? 'selected' : ''}>Decade</option></select></label>
+      <label style="flex:1" id="eYearL" ${dec ? 'hidden' : ''}>Year<input type="number" id="eYear" min="1830" max="2100" value="${esc(r.year_taken || '')}"></label>
+      <label style="flex:1" id="eDecL" ${dec ? '' : 'hidden'}>Decade<select id="eDec">${DECADES.map(d => `<option value="${d}" ${dec && r.year_taken === d ? 'selected' : ''}>${d}s</option>`).join('')}</select></label>
+      <label class="ck" id="eApproxL" ${dec ? 'hidden' : ''}><input type="checkbox" id="eApprox" ${r.year_approx ? 'checked' : ''}>Roughly</label></div>
+    <label>Place<input type="text" id="ePlace" value="${esc(r.place_label || '')}" placeholder="Address or two cross streets"></label>
+    <div class="acts" style="margin:0"><button class="btn" data-a="findplace" type="button">Find this place</button><a class="btn" id="eMapLink" href="../#at=${r.lat},${r.lon},18" target="_blank" rel="noopener">Open on the map</a></div>
+    <div id="eHits"></div>
+    <p class="hint" id="eLL">Pin: ${(+r.lat).toFixed(5)}, ${(+r.lon).toFixed(5)}</p>
+    <div class="acts"><button class="btn pri" data-a="saveedit">Save changes</button><button class="btn" data-a="canceledit">Cancel</button></div></div>`;
+  S.edit = { lat: +r.lat, lon: +r.lon };
+  const sync = () => { const d = $('#eMode').value === 'decade'; $('#eYearL').hidden = d; $('#eApproxL').hidden = d; $('#eDecL').hidden = !d; $('#eOtherL').hidden = $('#eKind').value !== 'o'; };
+  $('#eMode').onchange = sync; $('#eKind').onchange = sync;
+}
+$('#pbody').addEventListener('click', async e => {
+  if (!e.target.closest('[data-a="findplace"]')) return;
+  e.stopPropagation(); const q = $('#ePlace').value.trim(); if (!q) return;
+  $('#eHits').innerHTML = '<p class="hint">Looking…</p>';
+  try {
+    const j = await (await fetch('https://geosearch.planninglabs.nyc/v2/search?size=5&text=' + encodeURIComponent(q.replace(/\s(&|at|\/)\s/i, ' and ')))).json();
+    const f = (j.features || []).filter(x => x.geometry);
+    $('#eHits').innerHTML = f.length ? f.map((x, i) => `<button class="btn hit" type="button" data-hit="${i}">${esc(x.properties.label)}</button>`).join('') : '<p class="hint">No match. Try an address or two cross streets.</p>';
+    $('#eHits').querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { const x = f[+b.dataset.hit], [lon, lat] = x.geometry.coordinates; S.edit = { lat, lon }; $('#ePlace').value = x.properties.label.replace(/, New York, NY, USA$/, ''); $('#eLL').textContent = `Pin: ${lat.toFixed(5)}, ${lon.toFixed(5)}`; $('#eMapLink').href = `../#at=${lat},${lon},18`; $('#eHits').innerHTML = ''; });
+  } catch (err) { $('#eHits').innerHTML = '<p class="hint">Search isn’t available right now.</p>'; }
+}, true);
+async function saveEdit(r) {
+  const kind = $('#eKind').value, dec = $('#eMode').value === 'decade';
+  const yr = dec ? +$('#eDec').value : parseInt($('#eYear').value, 10);
+  if (!yr || yr < 1830 || yr > new Date().getFullYear()) return toast('Check the year');
+  if (kind === 'o' && $('#eOther').value.trim().length < 2) return toast('Say what type it is, or pick an existing type');
+  const patch = { kind, year_taken: yr, year_approx: dec || $('#eApprox').checked, place_label: $('#ePlace').value.trim() || null, lat: S.edit.lat, lon: S.edit.lon };
+  const more = TYPES_TABLE ? { year_decade: dec, kind_other: kind === 'o' ? $('#eOther').value.trim() : null } : {};
+  let res = await sb.from('posts').update({ ...patch, ...more }).eq('id', r.id);
+  if (res.error && /year_decade|kind_other|schema cache/i.test(res.error.message || '')) res = await sb.from('posts').update(patch).eq('id', r.id);
+  if (res.error) return toast(res.error.message);
+  Object.assign(r, patch, more); toast('Saved'); open('post', r); render();
+}
 async function act(a, reason) {
   const { type, r } = S.cur; let res, msg;
   const upd = (t, patch) => sb.from(t).update(patch).eq('id', r.id);
   if (a === 'rejectmenu' || a === 'removemenu') { $('#rs').classList.toggle('on'); return; }
+  if (a === 'edit') return editPost(r);
+  if (a === 'canceledit') return open('post', r);
+  if (a === 'saveedit') return saveEdit(r);
+  if (a === 'newtype') {
+    const label = prompt('Name for the new type (shown in the posting form and the map’s Type filter):', (r.kind_other || '').trim().replace(/^./, c => c.toUpperCase()));
+    if (!label || !label.trim()) return;
+    let code = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 20) || 'type';
+    if (KIND[code]) code = (code + '_' + Date.now().toString(36)).slice(0, 20);
+    const ins = await sb.from('post_types').insert({ code, label: label.trim().slice(0, 40), sort: 50 });
+    if (ins.error) { toast(ins.error.message); return; }
+    KIND[code] = label.trim();
+    res = await upd('posts', { kind: code, kind_other: null }); msg = 'New type added: ' + label.trim();
+    if (!res.error) { Object.assign(r, { kind: code, kind_other: null }); toast(msg); open('post', r); render(); }
+    else toast(res.error.message);
+    return;
+  }
   if (a === 'approve') { res = await upd('posts', { status: 'approved', approved_at: new Date().toISOString(), mod_note: null }); msg = 'Approved'; }
   else if (a === 'reject') { res = await upd('posts', { status: 'rejected', mod_note: reason }); msg = 'Rejected'; }
   else if (a === 'remove') { res = await upd('posts', { status: 'removed', mod_note: reason }); msg = 'Removed from the map'; }
