@@ -117,6 +117,16 @@
   .avgrid button.on{box-shadow:0 0 0 2px var(--ink)}
   .cmav,.cmn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.cmav{border-radius:50%;align-self:flex-start}.cmn{font-weight:700;font-size:13.5px}
   .cpop [data-prof]{display:inline-flex;align-items:center;gap:6px}
+  #cprof header .pback{left:8px;right:auto}
+  .pstats{display:flex;gap:6px;margin:14px 0 12px}
+  .pstat{flex:1;border:0;background:var(--soft);border-radius:12px;padding:9px 4px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .pstat:disabled{cursor:default;color:var(--ink)}.pstat b{font-size:16px;line-height:1.2}.pstat span{font-size:12.5px;color:var(--muted)}
+  .fbtn{width:100%;box-sizing:border-box}
+  .btn.sm{height:32px;padding:0 14px;font-size:13.5px;width:auto;flex:none}
+  .flist{margin:-6px -16px}
+  .frow{display:flex;align-items:center;gap:12px;padding:8px 16px;cursor:pointer}
+  .frow:hover{background:var(--soft)}
+  .frow .fn{flex:1;min-width:0}.frow .fn b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow .fn span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cdanger{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#b3261e;cursor:pointer;text-decoration:underline}
   .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 20px}
   .cstats div{background:var(--soft);border-radius:12px;padding:10px;display:grid;gap:2px}
@@ -264,6 +274,7 @@
   // What the login screen says depends on why it opened, like other apps do
   const AUTH_CTX = {
     post: { title: 'Post your photos of the city', text: 'Log in to post your own photos and pin them to the corner where they were taken.' },
+    follow: { title: 'Follow people you like', text: 'Log in to follow people and keep up with the photos they post.' },
     comment: { title: 'Join the conversation', text: 'Log in to comment on posts and share what you know about a place.' },
     '': { title: 'Welcome to PastPost', text: 'Log in to post your own photos of the city and see them on the map.' }
   };
@@ -445,13 +456,15 @@
     if (!C.user) { title.textContent = 'Sign in'; signInForm(body); return; }
     title.textContent = 'Your account'; document.getElementById('dback').onclick = showNav;
     const p = C.prof || {}, home = () => accountPanel(body, title);
-    const { count } = await C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', C.user.id);
+    const [{ count }, nFr, nFg] = await Promise.all([C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', C.user.id), countOf(`follows?followee_id=eq.${C.user.id}`), countOf(`follows?follower_id=eq.${C.user.id}`)]);
     const nm = p.display_name || '@' + p.username;
     const google = (C.user.identities || []).some(i => i.provider === 'google') || (C.user.app_metadata && C.user.app_metadata.provider === 'google');
     body.innerHTML = `<div class="ahead">${avatar(p, 56)}<div><b>${esc(nm)}</b><span>@${esc(p.username || '')}</span></div></div>
       <div class="dnav aset">
       <button class="ditem" data-v="profile">Edit profile${CHEV}</button>
       <button class="ditem" data-v="public">View public profile${CHEV}</button>
+      <button class="ditem" data-v="followers">Followers<span class="v">${nFr === null ? '' : nFr}</span>${CHEV}</button>
+      <button class="ditem" data-v="following">Following<span class="v">${nFg === null ? '' : nFg}</span>${CHEV}</button>
       <button class="ditem" data-v="username">Username<span class="v">@${esc(p.username || '')}</span>${CHEV}</button>
       <button class="ditem" data-v="email">Email<span class="v">${esc(C.user.email || '')}</span>${CHEV}</button>
       <button class="ditem" data-v="posts">Your posts<span class="v">${count || ''}</span>${CHEV}</button>
@@ -498,6 +511,8 @@
         };
       },
       public() { closeDrawer(); openProfile(C.user.id); },
+      followers() { closeDrawer(); PRV.hidden = false; followList(C.user.id, p.username, 'followers', () => openProfile(C.user.id)); },
+      following() { closeDrawer(); PRV.hidden = false; followList(C.user.id, p.username, 'following', () => openProfile(C.user.id)); },
       username() {
         subView(title, 'Username', home);
         body.innerHTML = `<div class="cf"><p class="note">Your username shows on your posts and comments. If you change it, your old username can be taken by someone else.</p><div id="uBox"></div><button class="btn" id="uSave" disabled>Save</button><div id="pMsg"></div></div>`;
@@ -867,27 +882,91 @@
 
   // ---------- public profiles ----------
   const PRV = document.createElement('div'); PRV.id = 'cprof'; PRV.hidden = true; PRV.setAttribute('role', 'dialog'); PRV.setAttribute('aria-modal', 'true'); PRV.setAttribute('aria-label', 'Profile');
-  PRV.innerHTML = `<div class="sh"><header><span>Profile</span><button type="button" data-x aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="pb"></div></div>`;
+  PRV.innerHTML = `<div class="sh"><header><button type="button" class="pback" data-pback aria-label="Back" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span>Profile</span><button type="button" data-x aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="pb"></div></div>`;
   document.body.appendChild(PRV);
   PRV.addEventListener('click', e => { if (e.target === PRV || e.target.closest('[data-x]')) PRV.hidden = true; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !PRV.hidden) { PRV.hidden = true; e.stopPropagation(); } }, true);
+  const PROF = { stack: [] };
+  function profHead(label, back) {
+    PRV.querySelector('header span').textContent = label;
+    const bb = PRV.querySelector('[data-pback]'); bb.hidden = !back; bb.onclick = back || null;
+  }
+  // counts come from the Content-Range header, so no rows are downloaded
+  const countOf = q => fetch(SB + '/rest/v1/' + q, { method: 'HEAD', headers: { apikey: KEY, Prefer: 'count=exact' } }).then(r => r.ok ? +((r.headers.get('content-range') || '').split('/')[1] || 0) : null).catch(() => null);
+  async function me() { if (!C.user && hasSession()) { try { await loadSB(); } catch (e) {} } return C.user; }
+  async function isFollowing(uid) { const u = await me(); if (!u || u.id === uid) return false; const r = await rest(`follows?select=followee_id&follower_id=eq.${u.id}&followee_id=eq.${uid}`); return r.length > 0; }
+  async function follow(uid, on) {
+    const u = await me();
+    if (!u) { PRV.hidden = true; openAuth('follow'); return null; }
+    const q = C.sb.from('follows');
+    const { error } = on ? await q.insert({ follower_id: u.id, followee_id: uid }) : await q.delete().eq('follower_id', u.id).eq('followee_id', uid);
+    if (error && error.code !== '23505') { toast('Couldn’t update. Try again.'); return null; }
+    return on;
+  }
+  function followBtn(el, uid, name, on, onChange, size) {
+    const paint = () => { el.textContent = on ? 'Following' : 'Follow'; el.className = 'btn ' + (size || 'fbtn') + (on ? ' ghost' : ''); el.setAttribute('aria-pressed', on); };
+    paint();
+    el.onclick = async e => {
+      e.stopPropagation();
+      if (on && !await ask({ title: 'Unfollow @' + name + '?', message: 'You can follow them again any time.', ok: 'Unfollow', danger: true })) return;
+      el.disabled = true; const r = await follow(uid, !on); el.disabled = false;
+      if (r === null) return; on = r; paint(); if (onChange) onChange(on);
+    };
+  }
   async function openProfile(uid) {
     if (!uid) return;
-    PRV.hidden = false; const b = PRV.querySelector('.pb'); b.innerHTML = '<p class="empty">Loading…</p>';
-    const [pr, ps] = await Promise.all([rest(`profiles?select=username,display_name,bio,neighborhood,created_at,avatar_key&id=eq.${uid}`), rest(`posts?select=id,title,thumb_key,image_key,lat,lon,year_taken&user_id=eq.${uid}&status=eq.approved&order=created_at.desc&limit=300`)]);
+    PRV.hidden = false; profHead('Profile'); const b = PRV.querySelector('.pb'); b.innerHTML = '<p class="empty">Loading…</p>';
+    const [pr, ps, nFollowers, nFollowing, amFollowing, u] = await Promise.all([
+      rest(`profiles?select=username,display_name,bio,neighborhood,created_at,avatar_key&id=eq.${uid}`),
+      rest(`posts?select=id,title,thumb_key,image_key,lat,lon,year_taken&user_id=eq.${uid}&status=eq.approved&order=created_at.desc&limit=300`),
+      countOf(`follows?followee_id=eq.${uid}`), countOf(`follows?follower_id=eq.${uid}`), isFollowing(uid), me()]);
     const p = pr[0]; if (!p) { b.innerHTML = '<p class="empty">This profile isn’t available.</p>'; return; }
-    const name = p.display_name || p.username;
+    const name = p.display_name || p.username, mine = u && u.id === uid, fol = nFollowers !== null;
+    let nf = nFollowers || 0;
+    const stat = (n, one, many, k) => `<button type="button" class="pstat" ${k ? `data-list="${k}"` : 'disabled'}><b>${(n || 0).toLocaleString()}</b><span>${n === 1 ? one : many}</span></button>`;
     b.innerHTML = `<div class="ph">${avatar(p, 72)}<div><b>${esc(name)}</b><small>@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</small></div></div>
       ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : ''}
-      <div class="pst"><b>${ps.length}</b> ${ps.length === 1 ? 'post' : 'posts'} · Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</div>
+      <div class="pstats">${stat(ps.length, 'post', 'posts', '')}${fol ? stat(nf, 'follower', 'followers', 'followers') + stat(nFollowing, 'following', 'following', 'following') : ''}</div>
+      ${mine ? '<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button>' : fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}
+      <p class="pst">Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
       ${ps.length ? `<div class="pgrid">${ps.map(x => `<button data-go="${x.id}" aria-label="${esc(x.title)}"><img src="${PUB + esc(x.thumb_key || x.image_key)}" alt="" loading="lazy"></button>`).join('')}</div>` : '<p class="empty">No posts yet.</p>'}
-      ${C.user && C.user.id === uid ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> \u00b7 <button data-blk>Block</button></p>'}`;
+      ${mine ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> · <button data-blk>Block</button></p>'}`;
+    const back = () => openProfile(uid);
+    b.querySelectorAll('[data-list]').forEach(el => el.onclick = () => followList(uid, p.username, el.dataset.list, back));
+    const fb = b.querySelector('[data-follow]');
+    if (fb) followBtn(fb, uid, p.username, amFollowing, on => { nf += on ? 1 : -1; const s0 = b.querySelector('[data-list=followers]'); s0.innerHTML = `<b>${nf.toLocaleString()}</b><span>${nf === 1 ? 'follower' : 'followers'}</span>`; });
+    const ed = b.querySelector('[data-edit]'); if (ed) ed.onclick = () => { PRV.hidden = true; openDrawer(); openPanel('account'); };
     b.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { const x = ps.find(q => q.id === el.dataset.go); PRV.hidden = true; if (C.mode === 'archive') setMode('both'); map.setView([x.lat, x.lon], 18); });
     if (!b.querySelector('[data-rep]')) return;
     b.querySelector('[data-rep]').onclick = () => report('profile', uid);
-    b.querySelector('[data-blk]').onclick = async () => { if (!await ask({ title: 'Block this person?', message: 'You won\u2019t see their comments or photos anymore.', ok: 'Block', danger: true })) return; BLK.add(uid); PRV.hidden = true; if (C.layer) drawPosts(); toast('Blocked'); };
+    b.querySelector('[data-blk]').onclick = async () => {
+      if (!await ask({ title: 'Block this person?', message: 'You won’t see their comments or photos anymore, and you’ll stop following each other.', ok: 'Block', danger: true })) return;
+      BLK.add(uid); PRV.hidden = true; if (C.layer) drawPosts(); toast('Blocked');
+      const u2 = await me(); if (u2) { await C.sb.from('follows').delete().eq('follower_id', u2.id).eq('followee_id', uid); await C.sb.from('follows').delete().eq('follower_id', uid).eq('followee_id', u2.id); }
+    };
   }
-
+  // Followers or Following for a person. On your own lists you can unfollow, or remove a follower.
+  async function followList(uid, uname, kind, back) {
+    profHead(kind === 'followers' ? 'Followers' : 'Following', back);
+    const b = PRV.querySelector('.pb'); b.innerHTML = '<p class="empty">Loading…</p>';
+    const fk = kind === 'followers' ? 'follower_id' : 'followee_id', by = kind === 'followers' ? 'followee_id' : 'follower_id';
+    const [rows, u] = await Promise.all([rest(`follows?select=created_at,p:profiles!follows_${fk}_fkey(id,username,display_name,avatar_key)&${by}=eq.${uid}&order=created_at.desc&limit=1000`), me()]);
+    const mine = u && u.id === uid, people = rows.map(r => r.p).filter(x => x && !BLK.has(x.id));
+    let myFollowing = new Set();
+    if (u && people.length) { const f = await rest(`follows?select=followee_id&follower_id=eq.${u.id}&followee_id=in.(${people.map(x => x.id).join(',')})`); myFollowing = new Set(f.map(x => x.followee_id)); }
+    if (!people.length) { b.innerHTML = `<p class="empty">${mine ? (kind === 'followers' ? 'No followers yet. When people follow you, they’ll show up here.' : 'You’re not following anyone yet. Open someone’s profile and tap Follow.') : (kind === 'followers' ? 'No followers yet.' : '@' + esc(uname) + ' isn’t following anyone yet.')}</p>`; return; }
+    b.innerHTML = `<div class="flist">${people.map(x => `<div class="frow" data-uid="${x.id}">${avatar(x, 44)}<div class="fn"><b>${esc(x.display_name || x.username)}</b><span>@${esc(x.username)}</span></div>${u && x.id === u.id ? '' : mine && kind === 'followers' ? `<button type="button" class="btn ghost sm" data-remove="${x.id}">Remove</button>` : u ? `<button type="button" class="btn sm" data-f="${x.id}"></button>` : ''}</div>`).join('')}</div>`;
+    const self = () => followList(uid, uname, kind, back);
+    b.querySelectorAll('.frow').forEach(r => r.onclick = () => openProfile(r.dataset.uid));
+    b.querySelectorAll('[data-f]').forEach(el => { const x = people.find(q => q.id === el.dataset.f); followBtn(el, x.id, x.username, myFollowing.has(x.id), null, 'sm'); });
+    b.querySelectorAll('[data-remove]').forEach(el => el.onclick = async e => {
+      e.stopPropagation(); const x = people.find(q => q.id === el.dataset.remove);
+      if (!await ask({ title: 'Remove @' + x.username + '?', message: 'They won’t be told. They can follow you again later unless you block them.', ok: 'Remove', danger: true })) return;
+      const { error } = await C.sb.from('follows').delete().eq('follower_id', x.id).eq('followee_id', u.id);
+      if (error) { toast('Couldn’t remove. Try again.'); return; }
+      el.closest('.frow').remove(); toast('Removed'); if (!b.querySelector('.frow')) self();
+    });
+  }
 
   // ---------- tell uploaders when a photo goes live or is declined ----------
   async function notifyStatus() {
