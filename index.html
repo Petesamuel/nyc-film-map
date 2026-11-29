@@ -928,7 +928,7 @@ html[data-theme=dark] .sc button.on{background:#44444a}
 .set .reset{margin-top:22px;width:100%}
 </style>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1795975500';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
+window.BUILD='1795975821';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">
@@ -1330,12 +1330,13 @@ const IC={heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4
 function actsHTML(it,dark){const l=!!LIKES[it.u],s=!!SAVES[it.u];
   return `<div class="acts${dark?' lbin':''}"><button class="act${l?' on':''}" data-like aria-pressed="${l}">${IC.heart}${l?'Liked':'Like'}</button><button class="act${s?' on':''}" data-save aria-pressed="${s}">${IC.save}${s?'Saved':'Save'}</button><button class="act" data-share>${IC.share}Share</button></div>`}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
-function shareURL(ll,z){return location.href.split('#')[0]+'#at='+ll[0].toFixed(5)+','+ll[1].toFixed(5)+','+(z||18)}
+function uh(u){let h=2166136261;for(let i=0;i<u.length;i++){h^=u.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function shareURL(ll,z,it){return location.href.split('#')[0]+'#at='+ll[0].toFixed(5)+','+ll[1].toFixed(5)+','+(z||18)+(it&&it.u?','+uh(it.u):'')}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){prompt('Copy this link',text)}}
 function doAct(btn,it,ll){
   if(btn.dataset.like!==undefined){if(LIKES[it.u]){delete LIKES[it.u];toast('Removed from Liked')}else{LIKES[it.u]=snap(it,ll);toast('Liked')}store.set('likes',LIKES)}
   else if(btn.dataset.save!==undefined){if(SAVES[it.u]){delete SAVES[it.u];toast('Removed from Saved')}else{SAVES[it.u]=snap(it,ll);toast('Saved')}store.set('saves',SAVES)}
-  else if(btn.dataset.share!==undefined){if(navigator.share){navigator.share({title:T(it),text:it.l,url:shareURL(ll)}).catch(()=>{})}else copy(shareURL(ll),'Link copied')}
+  else if(btn.dataset.share!==undefined){if(navigator.share){navigator.share({title:T(it),text:it.l,url:shareURL(ll,18,it)}).catch(()=>{})}else copy(shareURL(ll,18,it),'Link copied')}
   const wrap=btn.closest('.acts');if(wrap&&!wrap.classList.contains('lbin'))wrap.outerHTML=actsHTML(it);
   buildNav();
 }
@@ -1591,7 +1592,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeD
 
 // ===== open a shared view: #at=lat,lon,zoom =====
 if(location.hash==='#menu'){history.replaceState(null,'',location.pathname+location.search);addEventListener('load',()=>setTimeout(openDrawer,0))}
-(function(){const m=location.hash.match(/at=(-?[\d.]+),(-?[\d.]+),?(\d+)?/);if(m)map.setView([+m[1],+m[2]],+(m[3]||18),{animate:false})})();
+(function(){const m=location.hash.match(/at=(-?[\d.]+),(-?[\d.]+),?(\d+)?,?([0-9a-z]+)?/);if(!m)return;const ll=[+m[1],+m[2]];map.setView(ll,+(m[3]||18),{animate:false});
+  if(m[4]){const h=m[4],near=PINS.filter(p=>Math.abs(p.p[0]-ll[0])<0.0008&&Math.abs(p.p[1]-ll[1])<0.0008).sort((a,b)=>(Math.abs(a.p[0]-ll[0])+Math.abs(a.p[1]-ll[1]))-(Math.abs(b.p[0]-ll[0])+Math.abs(b.p[1]-ll[1])));
+    Promise.all(near.map(need)).then(()=>{for(const p of near){const it=p.x.find(x=>x.u&&uh(x.u)===h);if(it){if(!SHOTS.find(s=>s.it===it))SHOTS.push({it,ll:p.p,pin:p});openLB(it);return}}})}})();
 syncChips();
 // ===== map gestures: double-tap to zoom in, two-finger tap to zoom out (works the same on iPhone and Android) =====
 (function(){const el=map.getContainer();map.doubleClickZoom.disable();
