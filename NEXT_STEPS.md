@@ -101,6 +101,14 @@
 5. Apple Developer and Google Play accounts.
 6. DMCA agent registration, then the address on the Terms page.
 7. Test with the real account: username picker, profile picture upload, a test post with the new form, new favicon.
+8. Google sign-in brand approval, so the Google screen says "PastPost" instead of the Supabase address. Claude does it with Chrome open; Pete clicks submit. Already done: privacy page now explains Google sign-in data and that Supabase runs sign-in (needed to pass).
+   a. Google Search Console: verify pastpostapp.com (DNS TXT record in Cloudflare, "P.samuel.kouz@gmail.com's Account"). Use the same Google account that owns the Cloud project.
+   b. Google Cloud > Google Auth Platform > Branding: app name exactly "PastPost" (matches the homepage). Support email Pete's. Home page https://pastpostapp.com/, privacy https://pastpostapp.com/privacy/, terms https://pastpostapp.com/terms/. Skip the logo for now (a logo adds a slower manual review; add it later).
+   c. Authorized domains: pastpostapp.com only. Do not add supabase.co (we can't verify it and it blocks the Verify button).
+   d. Audience: External, In production. Scopes: only email, profile, openid. Delete any test OAuth clients that aren't used.
+   e. Developer contact email kept current; watch the inbox for Google's emails and answer within days.
+   f. Submit with this note: "PastPost (pastpostapp.com) is a public map of historic New York photos. We use Supabase as our third-party authentication provider, so our OAuth redirect URI is on iurancbmhdizoafdhctq.supabase.co. We don't own supabase.co. The app name on our homepage and consent screen is PastPost." If rejected for a name mismatch, reply with the same explanation (others got approved this way). Last resort: Supabase custom domain (paid, needs Pete's OK).
+   g. After approval, Claude tests Google sign-in on the website and checks the screen shows PastPost.
 
 ## Image rules (Nov 2026)
 - Public map: photos from 2010 or earlier. Film and TV stills and film location photos are the exception. Archive photos dated 2011+ stay private only (13,822 hidden on the public build).
