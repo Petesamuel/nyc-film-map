@@ -725,6 +725,8 @@
   async function loadPosts() {
     if (C.loaded) return; C.loaded = true;
     C.posts = await rest('posts?select=*,profiles(username,display_name,avatar_key)&status=eq.approved&order=created_at.desc&limit=5000');
+    // type corrections from the image check agent: { post id: kind }
+    try { const fix = await (await fetch('kindfix.json', { cache: 'no-cache' })).json(); C.posts.forEach(p => { if (fix[p.id]) p.kind = fix[p.id]; }); } catch (e) {}
     drawPosts();
   }
   function drawPosts() {
