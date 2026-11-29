@@ -102,6 +102,21 @@
   #cauth .uname{border-color:#b0b0b0;min-height:48px;padding-left:14px}#cauth .uname span{font-size:16px;color:#6a6a6a}#cauth .uname input{height:46px;font-size:16px}#cauth .uname:focus-within{border-color:#222;box-shadow:0 0 0 1px #222}
   #cauth .ustat{color:#6a6a6a}#cauth .ustat.good{color:#1b6b36}#cauth .ustat.bad{color:#c13515}
   #cauth .cl{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  .pav{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;background:var(--soft)}
+  .pav img{width:100%;height:100%;object-fit:cover;display:block}
+  .pav svg{fill:none;stroke:#f6efe2;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .pav.ini{color:var(--ink);font-weight:700;line-height:1}
+  .ditem .pav.mi{margin:-1.5px 0}
+  .pedit{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
+  .pavb{border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+  .lnkb{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px;justify-self:center}
+  .cf .upl{display:grid;place-items:center;cursor:pointer;box-sizing:border-box;width:100%;font-size:15px;color:var(--ink)}
+  .avgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;justify-items:center}
+  .avgrid button{width:100%;max-width:52px;box-sizing:border-box}.avgrid .pav{width:100%!important;height:auto!important;aspect-ratio:1}.avgrid .pav svg{width:92%;height:92%}
+  .avgrid button{border:0;background:none;padding:3px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px transparent}
+  .avgrid button.on{box-shadow:0 0 0 2px var(--ink)}
+  .cmav,.cmn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.cmav{border-radius:50%;align-self:flex-start}.cmn{font-weight:700;font-size:13.5px}
+  .cpop [data-prof]{display:inline-flex;align-items:center;gap:6px}
   .cdanger{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#b3261e;cursor:pointer;text-decoration:underline}
   .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 20px}
   .cstats div{background:var(--soft);border-radius:12px;padding:10px;display:grid;gap:2px}
@@ -219,7 +234,7 @@
   buildNav = function () {
     _buildNav();
     const who = C.prof ? (C.prof.display_name || '@' + C.prof.username) : '';
-    const top = `<button class="ditem" data-p="account">${ICU}${C.user ? esc(who) : 'Log in or sign up'}</button>
+    const top = `<button class="ditem" data-p="account">${C.prof ? avatar(C.prof, 24, 'mi') : ICU}${C.user ? esc(who) : 'Log in or sign up'}</button>
       ${C.prof && C.prof.role === 'admin' ? `<button class="ditem" data-p="admin">${ICS}Review and inbox<span class="n">${C.pending || ''}</span></button><a class="ditem" href="admin/">${ICS}Admin dashboard</a>` : ''}
       <div class="dsep"></div>`;
     dnav.insertAdjacentHTML('afterbegin', top);
@@ -312,6 +327,50 @@
   function signInForm(body, why) { showNavSafe(); openAuth(why); }
   function showNavSafe() { try { document.getElementById('dback').click(); } catch (e) {} }
 
+  // Vintage avatars: [label, color, transform that centers the drawing, line art]
+  const AVS = {
+    tophat: ["Top hat", '#3d4a5c', 'translate(3.20 4.18) scale(0.867)', 2.54, '<path d="M17 33l1-21c0-1 .8-1.5 2-1.5h8c1.2 0 2 .5 2 1.5l1 21"/><path d="M17.4 27.5h13.2"/><path d="M9 33c4 3 26 3 30 0"/>'],
+    bowler: ["Bowler hat", '#6b4f3a', 'translate(4.50 4.20) scale(0.813)', 2.71, '<path d="M14 30c0-9 4.5-14 10-14s10 5 10 14"/><path d="M14 26.5h20"/><path d="M8 30.5c4 3 28 3 32 0"/>'],
+    bowtie: ["Bow tie", '#8a3b3b', 'translate(0.00 0.00) scale(1.000)', 2.20, '<path d="M21 21l-10-6v18l10-6z"/><path d="M27 21l10-6v18l-10-6z"/><rect x="21" y="20" width="6" height="8" rx="1.5"/>'],
+    lamp: ["Street lamp", '#2f4858', 'translate(4.50 4.50) scale(0.813)', 2.71, '<path d="M24 40V22"/><path d="M19 40h10"/><path d="M20 22h8l2-7H18z"/><path d="M17 15h14l-3-4h-8z"/><path d="M24 11V8"/><path d="M21 26l-3 2M27 26l3 2"/>'],
+    watch: ["Pocket watch", '#8a6d3b', 'translate(0.89 0.41) scale(0.963)', 2.28, '<circle cx="24" cy="27" r="11"/><path d="M24 16v-3M22 11h4"/><path d="M24 20v7l5 3"/>'],
+    mustache: ["Handlebar mustache", '#4a3b33', 'translate(4.50 4.09) scale(0.813)', 2.71, '<path d="M24 23c-3-3-8-3-11 0-2 2-4 2-5 0 0 4 3 6 6 5 3-1 6-3 10-3 4 0 7 2 10 3 3 1 6-1 6-5-1 2-3 2-5 0-3-3-8-3-11 0z"/>'],
+    bicycle: ["Penny-farthing", '#7a4b4b', 'translate(5.57 5.18) scale(0.776)', 2.83, '<circle cx="19" cy="25" r="12"/><circle cx="37" cy="34" r="3.5"/><path d="M19 25l3-14h6"/><path d="M27 13c4 3 8 10 9.5 19"/>'],
+    trolley: ["Trolley car", '#9c5a3c', 'translate(3.20 4.07) scale(0.867)', 2.54, '<rect x="9" y="17" width="30" height="16" rx="3"/><path d="M9 24h30M15 17v7M21 17v7M27 17v7M33 17v7"/><circle cx="16" cy="36" r="2"/><circle cx="32" cy="36" r="2"/><path d="M24 17l-6-9"/>'],
+    camera: ["Box camera", '#3f3f46', 'translate(3.20 1.90) scale(0.867)', 2.54, '<rect x="9" y="17" width="30" height="20" rx="2"/><circle cx="24" cy="27" r="6"/><circle cx="24" cy="27" r="2.5"/><path d="M14 17v-3h7v3"/><path d="M33 21h2"/>'],
+    gramophone: ["Gramophone", '#7b5e3c', 'translate(4.88 5.65) scale(0.765)', 2.88, '<rect x="8" y="32" width="20" height="8" rx="1.5"/><path d="M18 32v-4l6-3"/><path d="M24 25c3-4 5-10 5-17 6 0 12 5 13 12-7 0-12 2-16 6z"/><path d="M29 8c4 4 9 8 13 12"/>'],
+    pipe: ["Smoking pipe", '#2e3a33', 'translate(2.19 2.85) scale(0.881)', 2.50, '<path d="M10 22h11v6c0 5-2.5 8-5.5 8S10 33 10 28z"/><path d="M21 26c6 0 11-2 16-6l2.5 2"/><path d="M14 17c-1-2 1-3 0-5M18 17c-1-2 1-3 0-5"/>'],
+    typewriter: ["Typewriter", '#4b4453', 'translate(5.65 3.74) scale(0.765)', 2.88, '<path d="M10 25h28l3 12H7z"/><path d="M14 25V16h20v9"/><path d="M12 31h2M17 31h2M22 31h2M27 31h2M32 31h2M15 34h18"/>'],
+    steamship: ["Steamship", '#2b4c6f', 'translate(6.67 6.67) scale(0.722)', 3.05, '<path d="M7 29h34l-4 8H11z"/><path d="M13 29v-5h22v5"/><path d="M18 24v-8h4v8M26 24v-8h4v8"/><path d="M20 12c1-2 3-2 4-4"/><path d="M6 40c3 0 3-1.5 6-1.5s3 1.5 6 1.5 3-1.5 6-1.5 3 1.5 6 1.5 3-1.5 6-1.5 3 1.5 6 1.5"/>'],
+    bridge: ["Brooklyn Bridge", '#5a5f6e', 'translate(9.14 8.83) scale(0.619)', 3.55, '<path d="M14 40V9h20v31"/><path d="M17 40V22q0-5 3.5-8 3.5 3 3.5 8v18"/><path d="M24 40V22q0-5 3.5-8 3.5 3 3.5 8v18"/><path d="M14 9C10 19 7 25 3 28M34 9c4 10 7 16 11 19"/><path d="M3 32h42"/>'],
+    flatiron: ["Flatiron Building", '#8c6a4f', 'translate(4.50 3.69) scale(0.813)', 2.71, '<path d="M11 40V16l11-6v30"/><path d="M22 10l15 5v25"/><path d="M14 20v2M18 18v2M14 27v2M18 25v2M14 34v2M18 32v2M27 18v2M32 20v2M27 25v2M32 27v2M27 32v2M32 34v2"/><path d="M8 40h32"/>']
+  };
+  // One avatar for everyone: a vintage icon (a:key), an uploaded photo (storage key), or their initial
+  function avatar(pr, px, cls) {
+    pr = pr || {}; const k = pr.avatar_key || '', st = `width:${px}px;height:${px}px`;
+    if (k.startsWith('a:') && AVS[k.slice(2)]) { const [n, c, t, sc] = AVS[k.slice(2)], sw = (px >= 48 ? 2.2 : 2.8) * sc / 2.2;
+      return `<span class="pav ${cls || ''}" style="${st};background:${c}" role="img" aria-label="${esc(n)}"><svg viewBox="0 0 48 48" width="${Math.round(px * .92)}" height="${Math.round(px * .92)}"><g transform="${t}" stroke-width="${sw.toFixed(2)}">${AVS[k.slice(2)][4]}</g></svg></span>`; }
+    if (k && !k.startsWith('a:')) return `<span class="pav ${cls || ''}" style="${st}"><img src="${PUB + esc(k)}" alt=""></span>`;
+    const ini = ((pr.display_name || pr.username || '?').trim()[0] || '?').toUpperCase();
+    return `<span class="pav ini ${cls || ''}" style="${st};font-size:${Math.round(px * .4)}px">${esc(ini)}</span>`;
+  }
+  // Uploaded photos are cropped square and shrunk to 256px before upload, about 15 KB each
+  async function smallSquare(file) {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    const s = Math.min(img.naturalWidth, img.naturalHeight), N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, N, N); URL.revokeObjectURL(img.src);
+    return new Promise(res => cv.toBlob(res, 'image/jpeg', .82));
+  }
+  async function setAvatar(key) {
+    const old = C.prof.avatar_key;
+    const { error } = await C.sb.from('profiles').update({ avatar_key: key }).eq('id', C.user.id);
+    if (error) return false;
+    C.prof.avatar_key = key;
+    if (old && !old.startsWith('a:') && old !== key) C.sb.storage.from('uploads').remove([old]).catch(() => {});
+    return true;
+  }
+
   // ---------- usernames ----------
   const AUTO_NAME = /^user_[0-9a-f]{6,}$/;
   const RESERVED = ['admin', 'administrator', 'root', 'mod', 'moderator', 'staff', 'team', 'official', 'support', 'help', 'hello', 'privacy', 'terms', 'about', 'feedback', 'api', 'www', 'mail', 'null', 'undefined', 'system', 'me', 'you'];
@@ -387,11 +446,12 @@
     title.textContent = 'Your account'; document.getElementById('dback').onclick = showNav;
     const p = C.prof || {}, home = () => accountPanel(body, title);
     const { count } = await C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', C.user.id);
-    const nm = p.display_name || '@' + p.username, ini = (p.display_name || p.username || '?').trim().charAt(0).toUpperCase();
+    const nm = p.display_name || '@' + p.username;
     const google = (C.user.identities || []).some(i => i.provider === 'google') || (C.user.app_metadata && C.user.app_metadata.provider === 'google');
-    body.innerHTML = `<div class="ahead"><div class="av">${esc(ini)}</div><div><b>${esc(nm)}</b><span>@${esc(p.username || '')}</span></div></div>
+    body.innerHTML = `<div class="ahead">${avatar(p, 56)}<div><b>${esc(nm)}</b><span>@${esc(p.username || '')}</span></div></div>
       <div class="dnav aset">
       <button class="ditem" data-v="profile">Edit profile${CHEV}</button>
+      <button class="ditem" data-v="public">View public profile${CHEV}</button>
       <button class="ditem" data-v="username">Username<span class="v">@${esc(p.username || '')}</span>${CHEV}</button>
       <button class="ditem" data-v="email">Email<span class="v">${esc(C.user.email || '')}</span>${CHEV}</button>
       <button class="ditem" data-v="posts">Your posts<span class="v">${count || ''}</span>${CHEV}</button>
@@ -402,10 +462,12 @@
       profile() {
         subView(title, 'Edit profile', home);
         body.innerHTML = `<div class="cf">
+          <div class="pedit"><button type="button" class="pavb" data-pic aria-label="Change profile picture">${avatar(p, 72)}</button><button type="button" class="lnkb" data-pic>Change picture</button></div>
           <label>Name<input type="text" id="pName" maxlength="60" value="${esc(p.display_name || '')}" autocomplete="name"></label>
           <label>Neighborhood <small>optional</small><input type="text" id="pHood" maxlength="60" value="${esc(p.neighborhood || '')}" placeholder="e.g. Bed-Stuy"></label>
           <label>About you <small>optional</small><textarea id="pBio" maxlength="300" placeholder="What you shoot, collect or love about the city">${esc(p.bio || '')}</textarea></label>
           <button class="btn" id="pSave">Save</button><div id="pMsg"></div></div>`;
+        body.querySelectorAll('[data-pic]').forEach(b => b.onclick = V.picture);
         body.querySelector('#pSave').onclick = async () => {
           const upd = { display_name: body.querySelector('#pName').value.trim() || null, neighborhood: body.querySelector('#pHood').value.trim() || null, bio: body.querySelector('#pBio').value.trim() || null };
           const { error } = await C.sb.from('profiles').update(upd).eq('id', C.user.id);
@@ -413,6 +475,29 @@
           Object.assign(C.prof, upd); toast('Profile saved'); home();
         };
       },
+      picture() {
+        subView(title, 'Profile picture', V.profile);
+        const cur = p.avatar_key || '';
+        body.innerHTML = `<div class="cf"><div class="pedit">${avatar(p, 88)}</div>
+          <label class="btn ghost upl">Upload a photo<input type="file" accept="image/*" hidden id="avFile"></label>
+          <p class="note">Or pick a classic</p>
+          <div class="avgrid">${Object.keys(AVS).map(k => `<button type="button" data-av="${k}" class="${cur === 'a:' + k ? 'on' : ''}" aria-label="${esc(AVS[k][0])}" title="${esc(AVS[k][0])}">${avatar({ avatar_key: 'a:' + k }, 46)}</button>`).join('')}</div>
+          ${cur ? '<button type="button" class="lnkb" data-none>Remove picture</button>' : ''}<div id="pMsg"></div></div>`;
+        const msg = body.querySelector('#pMsg');
+        body.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { if (await setAvatar('a:' + b.dataset.av)) { toast('Picture updated'); V.picture(); } else msg.innerHTML = '<p class="err">Couldn\u2019t save. Try again.</p>'; });
+        const none = body.querySelector('[data-none]'); if (none) none.onclick = async () => { if (await setAvatar(null)) { toast('Picture removed'); V.picture(); } };
+        body.querySelector('#avFile').onchange = async e => {
+          const f = e.target.files[0]; if (!f) return;
+          msg.innerHTML = '<p class="note">Uploading\u2026</p>';
+          try {
+            const blob = await smallSquare(f); const key = `${C.user.id}/avatar-${Date.now()}.jpg`;
+            const { error } = await C.sb.storage.from('uploads').upload(key, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+            if (error || !await setAvatar(key)) throw error || new Error('save');
+            toast('Picture updated'); V.picture();
+          } catch (err) { msg.innerHTML = '<p class="err">Couldn\u2019t use that photo. Try a JPG or PNG.</p>'; }
+        };
+      },
+      public() { closeDrawer(); openProfile(C.user.id); },
       username() {
         subView(title, 'Username', home);
         body.innerHTML = `<div class="cf"><p class="note">Your username shows on your posts and comments. If you change it, your old username can be taken by someone else.</p><div id="uBox"></div><button class="btn" id="uSave" disabled>Save</button><div id="pMsg"></div></div>`;
@@ -598,7 +683,7 @@
   }
   async function loadPosts() {
     if (C.loaded) return; C.loaded = true;
-    C.posts = await rest('posts?select=id,user_id,kind,title,description,year_taken,year_approx,lat,lon,place_label,image_key,thumb_key,created_at,profiles(username,display_name)&status=eq.approved&order=created_at.desc&limit=5000');
+    C.posts = await rest('posts?select=id,user_id,kind,title,description,year_taken,year_approx,lat,lon,place_label,image_key,thumb_key,created_at,profiles(username,display_name,avatar_key)&status=eq.approved&order=created_at.desc&limit=5000');
     drawPosts();
   }
   function drawPosts() {
@@ -620,7 +705,7 @@
     d.innerHTML = `<a href="${PUB + esc(p.image_key)}" target="_blank" rel="noopener"><img src="${PUB + esc(p.thumb_key || p.image_key)}" alt="${esc(p.title)}"></a>
       <b>${esc(p.title)}</b><span>${[(KINDS.find(k => k[0] === p.kind) || [0, ''])[1], yr, p.place_label].filter(Boolean).map(esc).join(' · ')}</span>
       ${p.description ? `<p style="font-size:13px;margin:6px 0 0;line-height:1.45">${esc(p.description)}</p>` : ''}
-      <div class="row"><span>Shared by <button data-prof>${esc(by)}</button></span><span><button data-cm>Comments</button> · <button data-rep>Report</button></span></div>`;
+      <div class="row"><span><button data-prof>${avatar(p.profiles, 22)}${esc(by)}</button></span><span><button data-cm>Comments</button> · <button data-rep>Report</button></span></div>`;
     d.querySelector('[data-rep]').onclick = () => report('post', p.id);
     d.querySelector('[data-cm]').onclick = () => openComments('post', p.id);
     d.querySelector('[data-prof]').onclick = () => openProfile(p.user_id);
@@ -645,10 +730,11 @@
   async function openComments(type, id) {
     CMV.hidden = false; const list = CMV.querySelector('.cl'), foot = CMV.querySelector('footer');
     list.innerHTML = '<p class="empty">Loading…</p>'; foot.innerHTML = '';
-    let rows = await rest(`comments?select=id,body,created_at,user_id,profiles(username,display_name)&target_type=eq.${type}&target_id=eq.${encodeURIComponent(id)}&status=eq.visible&order=created_at.asc&limit=500`);
+    let rows = await rest(`comments?select=id,body,created_at,user_id,profiles(username,display_name,avatar_key)&target_type=eq.${type}&target_id=eq.${encodeURIComponent(id)}&status=eq.visible&order=created_at.asc&limit=500`);
     const me = C.user ? C.user.id : null, admin = C.prof && C.prof.role === 'admin';
     rows = rows.filter(r => !BLK.has(r.user_id));
-    list.innerHTML = rows.length ? rows.map(r => { const n = r.profiles ? (r.profiles.display_name || r.profiles.username) : 'Someone'; return `<div class="cm" data-id="${r.id}"><div class="av">${esc((n || '?')[0].toUpperCase())}</div><div class="cmb"><div><b>${esc(n)}</b> <small>${ago(r.created_at)}</small></div><p>${esc(r.body)}</p><div class="cma">${r.user_id === me || admin ? '<button data-del>Delete</button>' : ''}${r.user_id !== me ? `<button data-rep>Report</button><button data-blk="${r.user_id}">Block</button>` : ''}</div></div></div>`; }).join('') : '<p class="empty">No comments yet. Know something about this spot? Start the conversation.</p>';
+    list.innerHTML = rows.length ? rows.map(r => { const n = r.profiles ? (r.profiles.display_name || r.profiles.username) : 'Someone'; return `<div class="cm" data-id="${r.id}"><button class="cmav" data-uid="${r.user_id}" aria-label="${esc(n)}">${avatar(r.profiles || { display_name: n }, 32)}</button><div class="cmb"><div><button class="cmn" data-uid="${r.user_id}">${esc(n)}</button> <small>${ago(r.created_at)}</small></div><p>${esc(r.body)}</p><div class="cma">${r.user_id === me || admin ? '<button data-del>Delete</button>' : ''}${r.user_id !== me ? `<button data-rep>Report</button><button data-blk="${r.user_id}">Block</button>` : ''}</div></div></div>`; }).join('') : '<p class="empty">No comments yet. Know something about this spot? Start the conversation.</p>';
+    list.querySelectorAll('[data-uid]').forEach(el => el.onclick = () => { CMV.hidden = true; openProfile(el.dataset.uid); });
     if (!C.user && !hasSession()) { foot.innerHTML = `<button type="button" class="cfoot-login">Log in to comment</button>`; foot.querySelector('button').onclick = () => { CMV.hidden = true; openAuth('comment'); }; }
     else {
       foot.innerHTML = `<div class="cin"><textarea rows="1" maxlength="1000" placeholder="Add a comment…" aria-label="Add a comment"></textarea><button type="button" disabled>Post</button></div>`;
@@ -788,15 +874,16 @@
   async function openProfile(uid) {
     if (!uid) return;
     PRV.hidden = false; const b = PRV.querySelector('.pb'); b.innerHTML = '<p class="empty">Loading…</p>';
-    const [pr, ps] = await Promise.all([rest(`profiles?select=username,display_name,bio,neighborhood,created_at&id=eq.${uid}`), rest(`posts?select=id,title,thumb_key,image_key,lat,lon,year_taken&user_id=eq.${uid}&status=eq.approved&order=created_at.desc&limit=300`)]);
+    const [pr, ps] = await Promise.all([rest(`profiles?select=username,display_name,bio,neighborhood,created_at,avatar_key&id=eq.${uid}`), rest(`posts?select=id,title,thumb_key,image_key,lat,lon,year_taken&user_id=eq.${uid}&status=eq.approved&order=created_at.desc&limit=300`)]);
     const p = pr[0]; if (!p) { b.innerHTML = '<p class="empty">This profile isn’t available.</p>'; return; }
     const name = p.display_name || p.username;
-    b.innerHTML = `<div class="ph"><div class="av lg">${esc(name[0].toUpperCase())}</div><div><b>${esc(name)}</b><small>@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</small></div></div>
+    b.innerHTML = `<div class="ph">${avatar(p, 72)}<div><b>${esc(name)}</b><small>@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</small></div></div>
       ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : ''}
-      <div class="pst"><b>${ps.length}</b> ${ps.length === 1 ? 'photo' : 'photos'} · Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</div>
-      ${ps.length ? `<div class="pgrid">${ps.map(x => `<button data-go="${x.id}" aria-label="${esc(x.title)}"><img src="${PUB + esc(x.thumb_key || x.image_key)}" alt="" loading="lazy"></button>`).join('')}</div>` : '<p class="empty">No photos yet.</p>'}
-      <p class="pfoot"><button data-rep>Report this profile</button> \u00b7 <button data-blk>Block</button></p>`;
+      <div class="pst"><b>${ps.length}</b> ${ps.length === 1 ? 'post' : 'posts'} · Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</div>
+      ${ps.length ? `<div class="pgrid">${ps.map(x => `<button data-go="${x.id}" aria-label="${esc(x.title)}"><img src="${PUB + esc(x.thumb_key || x.image_key)}" alt="" loading="lazy"></button>`).join('')}</div>` : '<p class="empty">No posts yet.</p>'}
+      ${C.user && C.user.id === uid ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> \u00b7 <button data-blk>Block</button></p>'}`;
     b.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { const x = ps.find(q => q.id === el.dataset.go); PRV.hidden = true; if (C.mode === 'archive') setMode('both'); map.setView([x.lat, x.lon], 18); });
+    if (!b.querySelector('[data-rep]')) return;
     b.querySelector('[data-rep]').onclick = () => report('profile', uid);
     b.querySelector('[data-blk]').onclick = async () => { if (!await ask({ title: 'Block this person?', message: 'You won\u2019t see their comments or photos anymore.', ok: 'Block', danger: true })) return; BLK.add(uid); PRV.hidden = true; if (C.layer) drawPosts(); toast('Blocked'); };
   }
