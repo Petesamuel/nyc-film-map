@@ -87,3 +87,8 @@
 
 ## When Pete is next at the PC
 - Run supabase/migrations/0010_follows.sql in the Supabase SQL editor to switch on following, then check it on the live site.
+
+## When PastPost expands to other cities
+- Pins outside NYC are fine and stay on the map (some already are).
+- For each new city: run scripts/pin_check.py on that city's name-only pins and add fixes to PIN_FIX in build_v2.py, the same way the NYC landmarks were checked.
+- Flag (do not drop) archive photos whose caption names one city but whose pin lands in another, so they can be reviewed.
