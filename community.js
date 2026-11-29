@@ -85,6 +85,23 @@
   .pfoot button{color:var(--muted);font-size:12.5px;text-decoration:underline}
   .cpop [data-prof]{font-weight:600;text-decoration:none!important;color:var(--ink)!important}
   .row2 .rm{margin-left:auto;flex:none}
+  .ahead{display:flex;align-items:center;gap:14px;padding:16px 20px 8px}
+  .ahead .av{width:52px;height:52px;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;font-size:21px;font-weight:700;flex:0 0 52px}
+  .ahead b{display:block;font-size:17px;line-height:1.3}.ahead span{font-size:14px;color:var(--muted)}
+  .aset .ditem .v{margin-left:auto;color:var(--muted);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+  .aset .ditem .chev{width:18px;height:18px;flex:0 0 18px;margin-left:auto;margin-right:-4px}.aset .ditem .v+.chev{margin-left:2px}
+  .aset .ditem.red{color:#b3261e}
+  .aset .ditem{white-space:nowrap}
+  .cf .btn:disabled{opacity:.35;cursor:default}
+  .cf input:disabled{color:var(--muted);background:var(--soft)}
+  .uname{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding-left:12px;min-height:40px}
+  .uname span{color:var(--muted);font-size:15px}
+  .uname input{flex:1;min-width:0;border:0!important;background:none!important;min-height:38px!important;padding:9px 12px 9px 2px!important;font:inherit;font-size:15px;color:var(--ink);outline:none;box-shadow:none!important}
+  .uname:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+  .ustat{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px}.ustat.good{color:#1b6b36}.ustat.bad{color:#b3261e}
+  #cauth .uname{border-color:#b0b0b0;min-height:48px;padding-left:14px}#cauth .uname span{font-size:16px;color:#6a6a6a}#cauth .uname input{height:46px;font-size:16px}#cauth .uname:focus-within{border-color:#222;box-shadow:0 0 0 1px #222}
+  #cauth .ustat{color:#6a6a6a}#cauth .ustat.good{color:#1b6b36}#cauth .ustat.bad{color:#c13515}
+  #cauth .cl{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
   .cdanger{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#b3261e;cursor:pointer;text-decoration:underline}
   .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 20px}
   .cstats div{background:var(--soft);border-radius:12px;padding:10px;display:grid;gap:2px}
@@ -185,6 +202,7 @@
   async function loadProfile() {
     const { data } = await C.sb.from('profiles').select('*').eq('id', C.user.id).single();
     C.prof = data;
+    if (C.prof && AUTO_NAME.test(C.prof.username || '')) setTimeout(pickName, 0);
     if (C.prof && C.prof.role === 'admin') { const r = await C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'pending'); C.pending = r.count || 0; }
     refreshNav(); syncDown(); notifyStatus();
     if (location.hash.includes('access_token')) { history.replaceState(null, '', location.pathname + location.search); toast('You’re signed in'); }
@@ -210,6 +228,7 @@
   };
   const _openPanel = openPanel;
   openPanel = function (p) {
+    document.getElementById('dback').onclick = showNav;
     if (p === 'addphoto') { openAdd(); return; }
     if (p === 'account' && !C.user && !hasSession()) { openAuth(''); return; }
     if (p === 'account' || p === 'admin') {
@@ -289,60 +308,169 @@
     AUTH.querySelector('#cEmail').onkeydown = e => { if (e.key === 'Enter') go(); };
     if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) setTimeout(() => { const f = AUTH.querySelector('[data-sso]'); if (f) f.focus(); }, 50);
   }
-  function closeAuth() { if (AUTH) AUTH.hidden = true; }
+  function closeAuth(force) { if (!AUTH || (AUTH.dataset.lock && force !== true)) return; delete AUTH.dataset.lock; AUTH.hidden = true; }
   function signInForm(body, why) { showNavSafe(); openAuth(why); }
   function showNavSafe() { try { document.getElementById('dback').click(); } catch (e) {} }
 
+  // ---------- usernames ----------
+  const AUTO_NAME = /^user_[0-9a-f]{6,}$/;
+  const RESERVED = ['admin', 'administrator', 'root', 'mod', 'moderator', 'staff', 'team', 'official', 'support', 'help', 'hello', 'privacy', 'terms', 'about', 'feedback', 'api', 'www', 'mail', 'null', 'undefined', 'system', 'me', 'you'];
+  function nameRule(u) {
+    if (u.length < 3) return 'At least 3 characters.';
+    if (u.length > 24) return '24 characters at most.';
+    if (!/^[a-z0-9_]+$/.test(u)) return 'Only lowercase letters, numbers and _';
+    if (AUTO_NAME.test(u) || RESERVED.includes(u) || u.includes('pastpost')) return 'That username isn’t available.';
+    return '';
+  }
+  function suggestName() {
+    const base = ((C.user.user_metadata && (C.user.user_metadata.full_name || C.user.user_metadata.name)) || (C.user.email || '').split('@')[0] || '')
+      .toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20);
+    return base.length >= 3 ? base : '';
+  }
+  // A username box that checks availability as you type. onState(ok, name) fires on every change.
+  function nameField(root, initial, onState) {
+    root.innerHTML = `<div class="uname"><span>@</span><input type="text" id="uIn" maxlength="24" autocapitalize="off" autocomplete="username" autocorrect="off" spellcheck="false" value="${esc(initial || '')}" aria-describedby="uMsg"></div><div class="ustat" id="uMsg" aria-live="polite"></div>`;
+    const inp = root.querySelector('#uIn'), msg = root.querySelector('#uMsg');
+    let t = 0, seq = 0;
+    const set = (cls, text, ok) => { msg.className = 'ustat ' + cls; msg.textContent = text; onState(ok, inp.value); };
+    const check = async () => {
+      const u = inp.value, mine = C.prof && C.prof.username === u && !AUTO_NAME.test(u);
+      if (!u) { set('', '3 to 24 lowercase letters, numbers or _', false); return; }
+      const rule = nameRule(u); if (rule) { set('bad', rule, false); return; }
+      if (mine) { set('', 'This is your current username.', false); return; }
+      const n = ++seq; set('', 'Checking…', false);
+      const { data, error } = await C.sb.from('profiles').select('id').eq('username', u).maybeSingle();
+      if (n !== seq) return;
+      if (error) { set('bad', 'Couldn’t check right now. Try again.', false); return; }
+      data && data.id !== C.user.id ? set('bad', '@' + u + ' is taken.', false) : set('good', '@' + u + ' is available', true);
+    };
+    inp.oninput = () => { const v = inp.value.toLowerCase().replace(/\s+/g, '_'); if (v !== inp.value) inp.value = v; clearTimeout(t); t = setTimeout(check, 300); };
+    check();
+    return inp;
+  }
+  async function saveName(u) {
+    const { error } = await C.sb.from('profiles').update({ username: u }).eq('id', C.user.id);
+    if (error) return error.code === '23505' ? '@' + u + ' was just taken. Try another.' : 'Couldn’t save. Check your connection and try again.';
+    C.prof.username = u; return '';
+  }
+  // New accounts start with a placeholder name, so everyone picks a real one first
+  function pickName() {
+    if (AUTH && !AUTH.hidden && AUTH.dataset.lock) return;
+    closeDrawer(); openAuth(''); AUTH.setAttribute('aria-label', 'Choose a username'); AUTH.dataset.lock = '1';
+    const sug = suggestName();
+    AUTH.innerHTML = `<div class="box"><header>Create your profile</header><div class="in">
+      <h2>Choose a username</h2><p>This is how people will see you on PastPost. You can change it later in your account.</p>
+      <label class="cl" for="nName">Name</label><input type="text" id="nName" maxlength="60" autocomplete="name" value="${esc(C.prof.display_name || '')}" placeholder="Your name">
+      <label class="cl" for="uIn">Username</label><div id="nU"></div>
+      <button type="button" class="pri" data-go disabled>Continue</button><div class="err" id="cErr" role="alert"></div>
+      <p class="fine">Signed in as ${esc(C.user.email || '')}. <button type="button" class="lnk" data-out>Log out</button></p></div></div>`;
+    const go = AUTH.querySelector('[data-go]'), err = AUTH.querySelector('#cErr');
+    let ok = false;
+    const inp = nameField(AUTH.querySelector('#nU'), sug, v => { ok = v; go.disabled = !v; });
+    const done = async () => {
+      if (!ok) return; go.disabled = true; err.textContent = '';
+      const nm = AUTH.querySelector('#nName').value.trim();
+      if (nm !== (C.prof.display_name || '')) { await C.sb.from('profiles').update({ display_name: nm || null }).eq('id', C.user.id); C.prof.display_name = nm || null; }
+      const e = await saveName(inp.value); if (e) { err.textContent = e; go.disabled = false; return; }
+      closeAuth(true); refreshNav(); toast('Welcome, @' + inp.value);
+    };
+    if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) setTimeout(() => inp.focus(), 60);
+    go.onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); };
+    AUTH.querySelector('[data-out]').onclick = async () => { await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; closeAuth(true); buildNav(); };
+  }
+
+  // ---------- account ----------
+  const CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  function subView(title, label, back) { title.textContent = label; document.getElementById('dback').onclick = back; }
   async function accountPanel(body, title) {
-    title.textContent = C.user ? 'Your account' : 'Sign in';
-    if (!C.user) { signInForm(body); return; }
-    const p = C.prof || {};
-    const { data: mine } = await C.sb.from('posts').select('id,title,status,thumb_key,image_key,created_at,mod_note,lat,lon').eq('user_id', C.user.id).order('created_at', { ascending: false });
-    body.innerHTML = `<div class="cf">
-      <p class="note">Logged in as ${esc(C.user.email || '')}</p>
-      <label>Username <small>3 to 24 lowercase letters, numbers or _</small><input type="text" id="pUser" value="${esc(p.username || '')}" autocapitalize="off"></label>
-      <label>Display name<input type="text" id="pName" maxlength="60" value="${esc(p.display_name || '')}"></label>
-      <label>Neighborhood <small>optional</small><input type="text" id="pHood" maxlength="60" value="${esc(p.neighborhood || '')}" placeholder="e.g. Bed-Stuy"></label>
-      <label>About you <small>optional</small><textarea id="pBio" maxlength="300">${esc(p.bio || '')}</textarea></label>
-      <div class="row"><button class="btn" id="pSave">Save profile</button><button class="btn ghost" id="pOut">Log out</button></div>
-      <div id="pMsg"></div></div>
-      <div class="about" style="padding-top:0"><p><b>Your posts</b></p></div>
-      ${(mine || []).length ? mine.map(m => `<div class="row2" data-cpost="${m.id}"><img src="${PUB + esc(m.thumb_key || m.image_key)}" alt=""><div><b>${esc(m.title)}<span class="cpill ${m.status}">${{ pending: 'In review', approved: 'Live', rejected: 'Not approved', removed: 'Removed' }[m.status]}</span></b><span>${new Date(m.created_at).toLocaleDateString()}${m.mod_note ? ' · ' + esc(m.mod_note) : ''}</span></div><button class="rm" data-delpost="${m.id}" aria-label="Delete photo">${IC.x}</button></div>`).join('') : '<p class="empty">Photos you add show up here. <a href="#" data-goadd>Add your first photo</a>.</p>'}`;
-    body.querySelector('#pSave').onclick = async () => {
-      const u = body.querySelector('#pUser').value.trim().toLowerCase(), msg = body.querySelector('#pMsg');
-      if (!/^[a-z0-9_]{3,24}$/.test(u)) { msg.innerHTML = '<p class="err">Usernames are 3 to 24 lowercase letters, numbers or underscores.</p>'; return; }
-      const upd = { username: u, display_name: body.querySelector('#pName').value.trim() || null, neighborhood: body.querySelector('#pHood').value.trim() || null, bio: body.querySelector('#pBio').value.trim() || null };
-      const { error } = await C.sb.from('profiles').update(upd).eq('id', C.user.id);
-      if (error) { msg.innerHTML = `<p class="err">${error.code === '23505' ? 'That username is taken. Try another.' : esc(error.message)}</p>`; return; }
-      Object.assign(C.prof, upd); msg.innerHTML = '<p class="ok">Saved.</p>';
+    if (!C.user) { title.textContent = 'Sign in'; signInForm(body); return; }
+    title.textContent = 'Your account'; document.getElementById('dback').onclick = showNav;
+    const p = C.prof || {}, home = () => accountPanel(body, title);
+    const { count } = await C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', C.user.id);
+    const nm = p.display_name || '@' + p.username, ini = (p.display_name || p.username || '?').trim().charAt(0).toUpperCase();
+    const google = (C.user.identities || []).some(i => i.provider === 'google') || (C.user.app_metadata && C.user.app_metadata.provider === 'google');
+    body.innerHTML = `<div class="ahead"><div class="av">${esc(ini)}</div><div><b>${esc(nm)}</b><span>@${esc(p.username || '')}</span></div></div>
+      <div class="dnav aset">
+      <button class="ditem" data-v="profile">Edit profile${CHEV}</button>
+      <button class="ditem" data-v="username">Username<span class="v">@${esc(p.username || '')}</span>${CHEV}</button>
+      <button class="ditem" data-v="email">Email<span class="v">${esc(C.user.email || '')}</span>${CHEV}</button>
+      <button class="ditem" data-v="posts">Your posts<span class="v">${count || ''}</span>${CHEV}</button>
+      <div class="dsep"></div>
+      <button class="ditem" data-v="out">Log out</button>
+      <button class="ditem red" data-v="delete">Delete account</button></div>`;
+    const V = {
+      profile() {
+        subView(title, 'Edit profile', home);
+        body.innerHTML = `<div class="cf">
+          <label>Name<input type="text" id="pName" maxlength="60" value="${esc(p.display_name || '')}" autocomplete="name"></label>
+          <label>Neighborhood <small>optional</small><input type="text" id="pHood" maxlength="60" value="${esc(p.neighborhood || '')}" placeholder="e.g. Bed-Stuy"></label>
+          <label>About you <small>optional</small><textarea id="pBio" maxlength="300" placeholder="What you shoot, collect or love about the city">${esc(p.bio || '')}</textarea></label>
+          <button class="btn" id="pSave">Save</button><div id="pMsg"></div></div>`;
+        body.querySelector('#pSave').onclick = async () => {
+          const upd = { display_name: body.querySelector('#pName').value.trim() || null, neighborhood: body.querySelector('#pHood').value.trim() || null, bio: body.querySelector('#pBio').value.trim() || null };
+          const { error } = await C.sb.from('profiles').update(upd).eq('id', C.user.id);
+          if (error) { body.querySelector('#pMsg').innerHTML = '<p class="err">Couldn’t save. Check your connection and try again.</p>'; return; }
+          Object.assign(C.prof, upd); toast('Profile saved'); home();
+        };
+      },
+      username() {
+        subView(title, 'Username', home);
+        body.innerHTML = `<div class="cf"><p class="note">Your username shows on your posts and comments. If you change it, your old username can be taken by someone else.</p><div id="uBox"></div><button class="btn" id="uSave" disabled>Save</button><div id="pMsg"></div></div>`;
+        const btn = body.querySelector('#uSave'); let ok = false;
+        const inp = nameField(body.querySelector('#uBox'), p.username, v => { ok = v; btn.disabled = !v; });
+        const save = async () => { if (!ok) return; btn.disabled = true; const e = await saveName(inp.value); if (e) { body.querySelector('#pMsg').innerHTML = `<p class="err">${esc(e)}</p>`; return; } toast('Username changed to @' + inp.value); home(); };
+        btn.onclick = save; inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+      },
+      email() {
+        subView(title, 'Email', home);
+        body.innerHTML = `<div class="cf">
+          <label>Current email<input type="email" value="${esc(C.user.email || '')}" disabled></label>
+          <p class="note">${google ? 'You sign in with Google. You can also sign in with a one-time code sent to this email.' : 'You sign in with a one-time code we email you.'} PastPost doesn’t use passwords, so there’s no password to remember, change or have stolen.</p>
+          <label>New email<input type="email" id="eNew" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+          <button class="btn" id="eSave">Change email</button><div id="pMsg"></div></div>`;
+        body.querySelector('#eSave').onclick = async () => {
+          const em = body.querySelector('#eNew').value.trim(), msg = body.querySelector('#pMsg');
+          if (!/^\S+@\S+\.\S+$/.test(em)) { msg.innerHTML = '<p class="err">Enter a valid email address.</p>'; return; }
+          if (em.toLowerCase() === (C.user.email || '').toLowerCase()) { msg.innerHTML = '<p class="err">That’s already your email.</p>'; return; }
+          const { error } = await C.sb.auth.updateUser({ email: em }, { emailRedirectTo: backTo() });
+          if (error) { msg.innerHTML = `<p class="err">${/already|registered|exists/i.test(error.message) ? 'That email is already used by another account.' : /rate limit/i.test(error.message) ? 'Too many emails sent. Try again in a little while.' : 'Couldn’t send the confirmation. Try again.'}</p>`; return; }
+          msg.innerHTML = `<p class="ok">Almost done. We sent a confirmation link to <b>${esc(em)}</b> and to your current email. Open both links to finish the change.</p>`;
+        };
+      },
+      async posts() {
+        subView(title, 'Your posts', home);
+        body.innerHTML = '<p class="empty">Loading…</p>';
+        const { data: mine } = await C.sb.from('posts').select('id,title,status,thumb_key,image_key,created_at,mod_note,lat,lon').eq('user_id', C.user.id).order('created_at', { ascending: false });
+        body.innerHTML = (mine || []).length ? mine.map(m => `<div class="row2" data-cpost="${m.id}"><img src="${PUB + esc(m.thumb_key || m.image_key)}" alt=""><div><b>${esc(m.title)}<span class="cpill ${m.status}">${{ pending: 'In review', approved: 'Live', rejected: 'Not approved', removed: 'Removed' }[m.status]}</span></b><span>${new Date(m.created_at).toLocaleDateString()}${m.mod_note ? ' · ' + esc(m.mod_note) : ''}</span></div><button class="ico x" data-delpost="${m.id}" aria-label="Delete post">${IC.x}</button></div>`).join('') : '<p class="empty">Photos you post show up here. <a href="#" data-goadd>Post your first photo</a>.</p>';
+        const ga = body.querySelector('[data-goadd]'); if (ga) ga.onclick = e => { e.preventDefault(); openAdd(); };
+        body.querySelectorAll('[data-delpost]').forEach(b => b.onclick = async e => {
+          e.stopPropagation();
+          if (!await ask({ title: 'Delete this post?', message: 'It will be removed from the map. This can’t be undone.', ok: 'Delete', danger: true })) return;
+          const m = mine.find(x => x.id === b.dataset.delpost);
+          const { error } = await C.sb.from('posts').delete().eq('id', m.id);
+          if (error) { toast('Couldn’t delete it'); return; }
+          await C.sb.storage.from('uploads').remove([m.image_key, m.thumb_key].filter(Boolean));
+          C.posts = C.posts.filter(x => x.id !== m.id); if (C.layer) drawPosts();
+          b.closest('.row2').remove(); toast('Post deleted');
+        });
+        body.querySelectorAll('[data-cpost]').forEach(r => r.onclick = () => { const m0 = (mine || []).find(x => x.id === r.dataset.cpost); const post = C.posts.find(x => x.id === r.dataset.cpost) || m0; if (post) { closeDrawer(); setMode(C.mode === 'archive' ? 'both' : C.mode); map.setView([post.lat, post.lon], 18); } });
+      },
+      async out() { await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; toast('Logged out'); showNav(); buildNav(); },
+      async delete() {
+        if (!await ask({ title: 'Delete your account?', message: 'This permanently removes your profile, your posts, your comments and your saved shots. This can’t be undone.', ok: 'Delete account', danger: true })) return;
+        try {
+          const { data: files } = await C.sb.storage.from('uploads').list(C.user.id, { limit: 1000 });
+          if (files && files.length) await C.sb.storage.from('uploads').remove(files.map(f => C.user.id + '/' + f.name));
+        } catch (e) {}
+        const { error } = await C.sb.rpc('delete_my_account');
+        if (error) {
+          await C.sb.from('feedback').insert({ user_id: C.user.id, email: C.user.email, type: 'Delete my account', message: 'Please delete my account and everything I posted.' });
+          toast('Request sent. Your account will be deleted soon.');
+        } else toast('Your account was deleted');
+        await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; closeDrawer(); buildNav();
+      }
     };
-    body.insertAdjacentHTML('beforeend', `<div class="about"><p><button class="cdanger" id="pDel">Delete account</button></p></div>`);
-    body.querySelector('#pDel').onclick = async () => {
-      if (!await ask({ title: 'Delete your account?', message: 'This permanently removes your profile, the photos you posted, your comments and your saved shots. This can\u2019t be undone.', ok: 'Delete account', danger: true })) return;
-      try {
-        const { data: files } = await C.sb.storage.from('uploads').list(C.user.id, { limit: 1000 });
-        if (files && files.length) await C.sb.storage.from('uploads').remove(files.map(f => C.user.id + '/' + f.name));
-      } catch (e) {}
-      const { error } = await C.sb.rpc('delete_my_account');
-      if (error) {
-        await C.sb.from('feedback').insert({ user_id: C.user.id, email: C.user.email, type: 'Delete my account', message: 'Please delete my account and everything I shared.' });
-        toast('Request sent. Your account will be deleted soon.');
-      } else toast('Your account was deleted');
-      await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; closeDrawer(); buildNav();
-    };
-    body.querySelector('#pOut').onclick = async () => { await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; toast('Logged out'); showNav(); buildNav(); };
-    const ga = body.querySelector('[data-goadd]'); if (ga) ga.onclick = e => { e.preventDefault(); openAdd(); };
-    body.querySelectorAll('[data-delpost]').forEach(b => b.onclick = async e => {
-      e.stopPropagation();
-      if (!await ask({ title: 'Delete this photo?', message: 'It will be removed from the map. This can\u2019t be undone.', ok: 'Delete', danger: true })) return;
-      const m = mine.find(x => x.id === b.dataset.delpost);
-      const { error } = await C.sb.from('posts').delete().eq('id', m.id);
-      if (error) { toast('Couldn\u2019t delete it'); return; }
-      await C.sb.storage.from('uploads').remove([m.image_key, m.thumb_key].filter(Boolean));
-      C.posts = C.posts.filter(x => x.id !== m.id); if (C.layer) drawPosts();
-      b.closest('.row2').remove(); toast('Photo deleted');
-    });
-    body.querySelectorAll('[data-cpost]').forEach(r => r.onclick = () => { const m0 = (mine || []).find(x => x.id === r.dataset.cpost); const post = C.posts.find(x => x.id === r.dataset.cpost) || m0; if (post) { closeDrawer(); setMode(C.mode === 'archive' ? 'both' : C.mode); map.setView([post.lat, post.lon], 18); } });
+    body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => V[b.dataset.v]());
   }
 
   // ---------- add a photo ----------
