@@ -15,7 +15,7 @@
   const backTo = () => NATIVE ? APP_CB : location.origin + location.pathname;
   const C = { sb: null, user: null, prof: null, posts: [], layer: null, mode: 'archive', pending: 0 };
   const ADD = { kind: '', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' };
-  const KINDS = [['p', 'Photo'], ['c', 'Postcard'], ['i', 'Illustration or print'], ['m', 'Map'], ['b', 'Blueprint or plan'], ['d', 'Document']];
+  const KINDS = [['p', 'Photo'], ['c', 'Postcard'], ['i', 'Illustration or print'], ['m', 'Map'], ['b', 'Blueprint or plan'], ['d', 'Document'], ['f', 'Film or TV still']];
   const RIGHTS = [['own_photo', 'I took this photo'], ['family_photo', 'It is from my family’s collection'], ['permission', 'I have the owner’s permission'], ['public_domain', 'It is in the public domain']];
   const ICU = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
   const ICP = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>';
@@ -26,7 +26,7 @@
   .cf{display:grid;gap:12px;padding:8px 20px 20px}
   .cf label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink)}
   .cf label small{font-weight:400;color:var(--muted)}
-  .cf input[type=text],.cf input[type=email],.cf input[type=number],.cf select,.cf textarea{width:100%;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:15px;background:var(--paper);color:var(--ink)}
+  .cf input[type=text],.cf input[type=email],.cf input[type=number],.cf input[type=url],.cf select,.cf textarea{width:100%;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:15px;background:var(--paper);color:var(--ink)}
   .cf textarea{min-height:80px;resize:vertical}
   .cf .chk{display:flex;gap:8px;align-items:center;font-weight:400}
   .cf .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -34,7 +34,8 @@
   .cf .ok{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
   .cf .err{color:#b3261e;font-size:13px}
   .cdrop{display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:12px;min-height:150px;cursor:pointer;color:var(--muted);font-size:14px;text-align:center;overflow:hidden;background:var(--soft)}
-  .cdrop img{width:100%;max-height:260px;object-fit:contain;background:#000}
+  .cdrop svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cdrop img{width:100%;max-height:260px;object-fit:contain;background:#000}
   .cpill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--soft);color:var(--muted);margin-left:6px}
   .cpill.approved{background:#e3f4e8;color:#1b6b36}.cpill.rejected,.cpill.removed{background:#fbe4e2;color:#a3261d}
   #cpick{position:fixed;inset:0;z-index:3400;pointer-events:none}
@@ -127,6 +128,8 @@
   .frow{display:flex;align-items:center;gap:12px;padding:8px 16px;cursor:pointer}
   .frow:hover{background:var(--soft)}
   .frow .fn{flex:1;min-width:0}.frow .fn b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow .fn span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cask p{white-space:pre-line}
+  .cf .note a{color:var(--ink)}
   .cdanger{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#b3261e;cursor:pointer;text-decoration:underline}
   .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 20px}
   .cstats div{background:var(--soft);border-radius:12px;padding:10px;display:grid;gap:2px}
@@ -198,7 +201,7 @@
       el.innerHTML = `<div class="box">${o.title ? `<h3>${esc(o.title)}</h3>` : ''}${o.message ? `<p>${esc(o.message)}</p>` : ''}
         ${o.input ? `<textarea rows="2" maxlength="300" placeholder="${esc(o.input.placeholder || '')}">${esc(o.input.value || '')}</textarea>` : ''}
         <div class="opts">${opts.map((x, i) => `<button type="button" data-i="${i}" class="${x.danger ? 'dg' : ''}">${esc(x.label)}</button>`).join('')}</div>
-        <button type="button" class="cn">Cancel</button></div>`;
+        ${o.info ? '' : '<button type="button" class="cn">Cancel</button>'}</div>`;
       document.body.appendChild(el);
       const done = v => { el.remove(); document.removeEventListener('keydown', key, true); res(v); };
       const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } };
@@ -585,22 +588,25 @@
     title.textContent = 'New post';
     if (!C.user) { signInForm(body, 'post'); return; }
     body.innerHTML = `<div class="cf">
-      <p class="note">Share an old photo of the city, or one you took. It goes on the map after a quick review.</p>
+      <p class="note">Post an old photo of the city from 2010 or earlier. Film and TV stills can be from any year. It goes on the map after a quick review. <a href="#" id="aRules">What can I post?</a></p>
       <label class="cdrop" id="aDrop">${ADD.preview ? `<img src="${ADD.preview}" alt="">` : `${ICP}<span>Choose a photo<br><small>JPG, PNG or WebP</small></span>`}<input type="file" id="aFile" accept="image/jpeg,image/png,image/webp" hidden></label>
       <label>Title<input type="text" id="aTitle" maxlength="120" value="${esc(ADD.title)}" placeholder="e.g. Coney Island boardwalk"></label>
       <label>What is it?<select id="aKind"><option value="">Choose a type</option>${KINDS.map(([v, l]) => `<option value="${v}" ${ADD.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <div class="row"><label style="flex:1">Year taken <small>optional</small><input type="number" id="aYear" min="1830" max="2100" value="${esc(ADD.year)}" placeholder="1978"></label>
+      <div class="row"><label style="flex:1">Year taken<input type="number" id="aYear" min="1830" max="2100" inputmode="numeric" value="${esc(ADD.year)}" placeholder="1978"></label>
       <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="aApprox" ${ADD.approx ? 'checked' : ''}>Roughly</label></div>
       <label>Where was it taken?<input type="text" id="aPlace" value="${esc(ADD.place)}" placeholder="An address, or two cross streets like Bedford Ave and N 7th St"></label>
       <div class="row"><button class="btn ghost" id="aFind">Find it</button><button class="btn ghost" id="aPick">Pick on the map</button><button class="btn ghost" id="aHere">Use my location</button></div>
       <p class="note" id="aWhere">${ADD.ll ? `Pinned at ${ADD.ll[0].toFixed(5)}, ${ADD.ll[1].toFixed(5)}. <a href="#" id="aAdjust">Adjust on the map</a>` : 'No spot chosen yet.'}</p>
-      <label>Story or details <small>optional</small><textarea id="aDesc" maxlength="2000" placeholder="Who took it, what was going on, what's there now">${esc(ADD.desc)}</textarea></label>
+      <label>Caption <small>optional</small><textarea id="aDesc" maxlength="2000" placeholder="What's happening in the photo, who's in it, what's there now">${esc(ADD.desc)}</textarea></label>
+      <label>Photographer or collection <small>optional</small><input type="text" id="aBy" maxlength="120" value="${esc(ADD.by || '')}" placeholder="e.g. My grandfather, Sal Russo"></label>
+      <label>Link to the original <small>optional</small><input type="url" id="aSrc" maxlength="500" inputmode="url" value="${esc(ADD.src || '')}" placeholder="https://"></label>
       <label>Whose photo is this?<select id="aRights"><option value="">Choose one</option>${RIGHTS.map(([v, l]) => `<option value="${v}" ${ADD.rights === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <p class="note">Only post photos you have the right to share. By posting, you let PastPost show it on the map, credited to your username. Posts go live after a quick review, and you can delete them any time.</p>
+      <label class="chk"><input type="checkbox" id="aReal" ${ADD.real ? 'checked' : ''}>This is a real photo or scan. It wasn't made or changed with AI.</label>
+      <p class="note">Only post photos you have the right to share. By posting, you let PastPost show it on the map, credited to your username. You can delete it any time.</p>
       <button class="btn" id="aSend">Post</button>
       <div id="aMsg"></div></div>`;
     const $ = s => body.querySelector(s);
-    const keep = () => { ADD.kind = $('#aKind').value; ADD.title = $('#aTitle').value; ADD.year = $('#aYear').value; ADD.approx = $('#aApprox').checked; ADD.place = $('#aPlace').value; ADD.desc = $('#aDesc').value; ADD.rights = $('#aRights').value; };
+    const keep = () => { ADD.kind = $('#aKind').value; ADD.title = $('#aTitle').value; ADD.year = $('#aYear').value; ADD.approx = $('#aApprox').checked; ADD.place = $('#aPlace').value; ADD.desc = $('#aDesc').value; ADD.rights = $('#aRights').value; ADD.by = $('#aBy').value; ADD.src = $('#aSrc').value; ADD.real = $('#aReal').checked; };
     body.oninput = keep; body.onchange = keep;
     $('#aFile').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 25e6) { $('#aMsg').innerHTML = '<p class="err">That file is too big. Try one under 25 MB.</p>'; return; } ADD.file = f; ADD.preview = URL.createObjectURL(f); keep(); addPanel(body, title); };
     const setLL = (ll, method) => { ADD.ll = ll; ADD.method = method; keep(); addPanel(body, title); };
@@ -622,6 +628,10 @@
     const adj = $('#aAdjust'); if (adj) adj.onclick = e => { e.preventDefault(); pick(); };
     $('#aHere').onclick = () => { keep(); locate(ll => { setLL(ll, 'manual'); startPick(ll, l2 => setLL(l2, 'manual')); }); };
     $('#aSend').onclick = () => { keep(); submit($, body, title); };
+    $('#aRules').onclick = e => { e.preventDefault(); showRules(); };
+  }
+  function showRules() {
+    ask({ title: 'What can I post?', message: 'Real photos, postcards, maps and documents of New York from 2010 or earlier. Film and TV stills can be from any year.\n\nNo AI images, no photos edited to change what was there, no photos you found online and don’t have the right to share, no private people in private moments without consent, and nothing offensive.\n\nPin it to the spot it was taken, as close as you can, and add the year. If you know where it came from, add a link.', ok: 'Got it', info: true });
   }
   function startPick(start, done) {
     ADDV.hidden = true; document.body.style.overflow = '';
@@ -653,14 +663,22 @@
     if (ADD.ll[0] < 40.4 || ADD.ll[0] > 41 || ADD.ll[1] < -74.3 || ADD.ll[1] > -73.6) return err('That spot is outside New York City.');
     if (!ADD.rights) return err('Tell us whose photo it is.');
     const yr = ADD.year ? parseInt(ADD.year, 10) : null;
-    if (yr && (yr < 1830 || yr > new Date().getFullYear())) return err('Check the year.');
+    if (!yr) return err('Add the year it was taken. Check Roughly if you\u2019re not sure.');
+    if (yr < 1830 || yr > new Date().getFullYear()) return err('Check the year.');
+    if (yr > 2010 && ADD.kind !== 'f') return err('PastPost collects photos from 2010 or earlier. Film and TV stills can be from any year.');
+    const src = (ADD.src || '').trim();
+    if (src && !/^https?:\/\/\S+\.\S+/i.test(src)) return err('The link should start with https://');
+    if (!ADD.real) return err('Confirm the photo is real and not made with AI.');
     const btn = $('#aSend'); btn.disabled = true; btn.textContent = 'Posting…';
     try {
       const big = await shrink(ADD.file, 2000, 0.86), small = await shrink(ADD.file, 480, 0.8);
       const id = crypto.randomUUID(), key = `${C.user.id}/${id}.jpg`, tkey = `${C.user.id}/${id}_t.jpg`;
       let r = await C.sb.storage.from('uploads').upload(key, big.blob, { contentType: 'image/jpeg', upsert: false }); if (r.error) throw r.error;
       r = await C.sb.storage.from('uploads').upload(tkey, small.blob, { contentType: 'image/jpeg', upsert: false }); if (r.error) throw r.error;
-      r = await C.sb.from('posts').insert({ user_id: C.user.id, title: ADD.title.trim(), description: ADD.desc.trim() || null, year_taken: yr, year_approx: ADD.approx, lat: ADD.ll[0], lon: ADD.ll[1], place_label: ADD.place.trim() || null, pin_method: ADD.method || 'manual', image_key: key, thumb_key: tkey, width: big.w, height: big.h, rights: ADD.rights, kind: ADD.kind });
+      const row = { user_id: C.user.id, title: ADD.title.trim(), description: ADD.desc.trim() || null, year_taken: yr, year_approx: ADD.approx, lat: ADD.ll[0], lon: ADD.ll[1], place_label: ADD.place.trim() || null, pin_method: ADD.method || 'manual', image_key: key, thumb_key: tkey, width: big.w, height: big.h, rights: ADD.rights, kind: ADD.kind };
+      r = await C.sb.from('posts').insert({ ...row, source_url: src || null, photographer: (ADD.by || '').trim() || null, not_ai: true });
+      // until the new columns exist, keep the photographer and link in the caption
+      if (r.error && /source_url|photographer|not_ai|schema cache/i.test(r.error.message || '')) r = await C.sb.from('posts').insert({ ...row, kind: row.kind === 'f' ? 'p' : row.kind, description: [row.description, (ADD.by || '').trim() && 'Photo: ' + ADD.by.trim(), src && 'Source: ' + src].filter(Boolean).join('\n') || null });
       if (r.error) throw r.error;
       Object.assign(ADD, { kind: '', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' });
       body.innerHTML = `<div class="cf"><p class="ok"><b>Thanks, it’s posted.</b><br>It will show on the map once it’s reviewed. You can see its status under Your account.</p><div class="row"><button class="btn" id="aMore">Post another</button><button class="btn ghost" id="aAcct">Your account</button></div></div>`;
@@ -705,7 +723,7 @@
   }
   async function loadPosts() {
     if (C.loaded) return; C.loaded = true;
-    C.posts = await rest('posts?select=id,user_id,kind,title,description,year_taken,year_approx,lat,lon,place_label,image_key,thumb_key,created_at,profiles(username,display_name,avatar_key)&status=eq.approved&order=created_at.desc&limit=5000');
+    C.posts = await rest('posts?select=*,profiles(username,display_name,avatar_key)&status=eq.approved&order=created_at.desc&limit=5000');
     drawPosts();
   }
   function drawPosts() {
@@ -727,6 +745,7 @@
     d.innerHTML = `<a href="${PUB + esc(p.image_key)}" target="_blank" rel="noopener"><img src="${PUB + esc(p.thumb_key || p.image_key)}" alt="${esc(p.title)}"></a>
       <b>${esc(p.title)}</b><span>${[(KINDS.find(k => k[0] === p.kind) || [0, ''])[1], yr, p.place_label].filter(Boolean).map(esc).join(' · ')}</span>
       ${p.description ? `<p style="font-size:13px;margin:6px 0 0;line-height:1.45">${esc(p.description)}</p>` : ''}
+      ${p.photographer || p.source_url ? `<p style="font-size:12.5px;margin:6px 0 0;color:var(--muted)">${p.photographer ? 'Photo: ' + esc(p.photographer) : ''}${p.photographer && p.source_url ? ' · ' : ''}${p.source_url && /^https?:\/\//i.test(p.source_url) ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener nofollow ugc">Original source</a>` : ''}</p>` : ''}
       <div class="row"><span><button data-prof>${avatar(p.profiles, 22)}${esc(by)}</button></span><span><button data-cm>Comments</button> · <button data-rep>Report</button></span></div>`;
     d.querySelector('[data-rep]').onclick = () => report('post', p.id);
     d.querySelector('[data-cm]').onclick = () => openComments('post', p.id);
