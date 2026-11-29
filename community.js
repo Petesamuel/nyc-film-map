@@ -735,7 +735,6 @@
     return d;
   }
   async function report(type, id) {
-    if (!signedIn()) { PRV.hidden = true; CMV.hidden = true; openAuth('report'); return; }
     const r0 = await ask({ title: 'Why are you reporting this?', message: 'Your report is anonymous to the person who posted it.', options: [['wrong_location', 'Wrong location'], ['copyright', 'It\u2019s my photo or copyrighted'], ['offensive', 'Offensive or hateful'], ['spam', 'Spam'], ['privacy', 'Shows private information'], ['other', 'Something else']].map(([value, label]) => ({ value, label })) });
     if (!r0) return; const reason = r0;
     const r = await fetch(SB + '/rest/v1/reports', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(C.sb && C.user ? { Authorization: 'Bearer ' + (await C.sb.auth.getSession()).data.session.access_token } : {}) }, body: JSON.stringify({ target_type: type, target_id: id, reason, reporter_id: C.user ? C.user.id : null }) });
