@@ -94,7 +94,7 @@
 - Flag (do not drop) archive photos whose caption names one city but whose pin lands in another, so they can be reviewed.
 
 ## When Pete is back at the computer (also in his phone Reminders)
-1. Run supabase/migrations/0010_follows.sql and 0011_post_rules.sql in the Supabase SQL editor (Claude does it with Chrome open). Until then follow buttons stay hidden and new posts save photographer and source link inside the caption.
+1. Run supabase/migrations/0010_follows.sql, 0011_post_rules.sql and 0012_post_types.sql (in that order) in the Supabase SQL editor (Claude does it with Chrome open). Until then follow buttons stay hidden, new posts save photographer and source link inside the caption, Other isn't offered, and a decade shows as "about 1970".
 2. Send the Gmail permission drafts (Bowery Boys, MCNY, New-York Historical, Brooklyn Public Library, plus the older ones).
 3. New NYPL API key at api.repo.nypl.org (old one returns 401). Unlocks 2,442 NYPL photos for the public map.
 4. Stripe live activation, then live support links.
