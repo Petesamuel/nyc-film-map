@@ -307,6 +307,7 @@
       <input type="email" id="cEmail" autocomplete="email" placeholder="Email" inputmode="email">
       <button type="button" class="pri" data-email>Continue with email</button>
       <div class="err" id="cErr" role="alert"></div>
+      <p class="fine">New to PastPost? Continuing creates your free account. No password needed.</p>
       <p class="fine">By continuing, you agree to the <a href="terms/">Terms of Use</a> and acknowledge the <a href="privacy/">Privacy Policy</a>.</p>
     </div></div>`;
     AUTH.querySelector('[data-x]').onclick = closeAuth;
