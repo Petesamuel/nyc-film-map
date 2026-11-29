@@ -832,11 +832,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 .ditem:hover{background:var(--soft)}
 .ditem svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 21px;color:var(--muted)}
 .ditem .n{margin-left:auto;color:var(--muted);font-size:13px}
-.dsep{height:1px;background:var(--line);margin:8px 20px}
+.dsep{height:0;margin:10px 20px}
 .dhd{font-size:13px;font-weight:600;color:var(--muted);padding:18px 20px 4px}.dnav>.dhd:first-child{padding-top:6px}
 .dfoot{display:flex;gap:20px;padding:14px 20px 12px 55px;font-size:13px}.dfoot a{color:var(--muted);text-decoration:none}.dfoot a:hover{color:var(--ink)}
 .dpanel{display:flex;flex-direction:column;flex:1;min-height:0}
-.back{display:flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:700;font-size:16px;padding:14px 16px;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--line)}
+.back{display:flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-weight:700;font-size:16px;padding:14px 16px;cursor:pointer;color:var(--ink)}
 .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .dbody{overflow:auto;padding:8px 0 24px}
 .empty{color:var(--muted);font-size:14px;line-height:1.5;padding:18px 20px}
@@ -851,7 +851,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 .btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
 .seg{display:flex;gap:8px;padding:12px 20px;flex-wrap:wrap}
 .about{padding:6px 20px 20px;font-size:14px;line-height:1.55;color:var(--ink)}
-.about p{margin:0 0 12px}.about ul{margin:0;padding:0;list-style:none}.about li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.about li{gap:12px}.about li span{color:var(--muted);white-space:nowrap}.about li a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#c9c5be;text-underline-offset:3px}.about li a:hover{text-decoration-color:var(--ink)}
+.about p{margin:0 0 12px}.about ul{margin:0;padding:0;list-style:none}.about li{display:flex;justify-content:space-between;padding:8px 0;font-size:13.5px}.about li{gap:12px}.about li span{color:var(--muted);white-space:nowrap}.about li a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#c9c5be;text-underline-offset:3px}.about li a:hover{text-decoration-color:var(--ink)}
 /* bottom sheet */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:3100;background:var(--paper);border-radius:12px 12px 0 0;box-shadow:0 -6px 28px rgba(29,28,26,.18);max-height:72vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 @media (min-width:700px){#sheet{left:50%;right:auto;width:420px;transform:translateX(-50%);bottom:24px;border-radius:12px}}
@@ -929,7 +929,7 @@ html[data-theme=dark] .sc button.on{background:#44444a}
 </style>
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1795928175';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
+window.BUILD='1795928413';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">

@@ -52,11 +52,11 @@
   .cpop b{display:block;margin:8px 0 2px;font-size:14px}.cpop span{font-size:12.5px;color:var(--muted)}
   .cpop .row{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px}
   .cpop button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0}
-  .cadm{padding:10px 20px;border-bottom:1px solid var(--line)}
+  .cadm{padding:12px 20px}
   .cadm img{width:100%;max-height:240px;object-fit:contain;background:#000;border-radius:12px}
   .cadm b{display:block;margin-top:8px}.cadm p{margin:4px 0;font-size:13px;color:var(--muted)}
   .cadm .row{display:flex;gap:8px;margin-top:8px}
-  .cmsg{padding:10px 20px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}
+  .cmsg{padding:12px 20px;font-size:13.5px;line-height:1.45}
   .cmsg small{color:var(--muted);display:block}
   #cadd{position:fixed;inset:0;z-index:3500;background:var(--paper);display:flex;flex-direction:column}
   #cadd[hidden]{display:none}
