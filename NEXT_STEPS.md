@@ -109,6 +109,7 @@
    e. Developer contact email kept current; watch the inbox for Google's emails and answer within days.
    f. Submit with this note: "PastPost (pastpostapp.com) is a public map of historic New York photos. We use Supabase as our third-party authentication provider, so our OAuth redirect URI is on iurancbmhdizoafdhctq.supabase.co. We don't own supabase.co. The app name on our homepage and consent screen is PastPost." If rejected for a name mismatch, reply with the same explanation (others got approved this way). Last resort: Supabase custom domain (paid, needs Pete's OK).
    g. After approval, Claude tests Google sign-in on the website and checks the screen shows PastPost.
+9. Permission replies (Nov 29): MCNY declined, so its photos stay on the private map only (delete the unsent MCNY draft). MOCA offered 5 free images and $5 each after that, with a signed agreement; decide if you want it. National Archives approved an API key; when the key email arrives, add it yourself and I'll pull their NYC photos.
 
 ## Image rules (Nov 2026)
 - Public map: photos from 2010 or earlier. Film and TV stills and film location photos are the exception. Archive photos dated 2011+ stay private only (13,822 hidden on the public build).
