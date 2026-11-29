@@ -182,7 +182,7 @@
   #cauth .pri{width:100%;height:48px;margin-top:12px;border:0;border-radius:12px;background:#1d1c1a;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
   #cauth .pri:disabled{opacity:.5}
   #cauth .fine{font-size:12px;color:#6a6a6a;margin:16px 0 0;line-height:1.5}
-  #cauth .fine a{color:#222}
+  #cauth .fine a,#cauth p a{color:#222}
   #cauth .err{color:#c13515;font-size:13px;margin-top:8px}
   #cauth .lnk{border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;color:#222}
   @media (max-width:560px){#cauth{align-items:flex-end;padding:0}#cauth .box{max-width:none;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
@@ -235,6 +235,7 @@
   function refreshNav() { if (!dpanel.hidden) return; buildNav(); }
   const BLK = { get() { try { return JSON.parse(localStorage.getItem('cblocked') || '[]'); } catch (e) { return []; } }, has(id) { return this.get().includes(id); },
     add(id) { const a = this.get(); if (!a.includes(id)) a.push(id); try { localStorage.setItem('cblocked', JSON.stringify(a)); } catch (e) {} if (typeof touchPrefs === 'function') touchPrefs(); } };
+  const signedIn = () => !!C.user || hasSession();
   function hasSession() { try { return Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token')); } catch (e) { return false; } }
   // public reads without the SDK
   const rest = (path) => fetch(SB + '/rest/v1/' + path, { headers: { apikey: KEY } }).then(r => r.ok ? r.json() : []);
@@ -255,6 +256,7 @@
   openPanel = function (p) {
     document.getElementById('dback').onclick = showNav;
     if (p === 'addphoto') { openAdd(); return; }
+    if (['saved', 'liked', 'places'].includes(p) && !signedIn()) { openAuth(p); return; }
     if (p === 'account' && !C.user && !hasSession()) { openAuth(''); return; }
     if (p === 'account' || p === 'admin') {
       const body = dpanel.querySelector('.dbody'), title = dpanel.querySelector('.back span');
@@ -274,6 +276,12 @@
   // What the login screen says depends on why it opened, like other apps do
   const AUTH_CTX = {
     post: { title: 'Post your photos of the city', text: 'Log in to post your own photos and pin them to the corner where they were taken.' },
+    like: { title: 'Like what you find', text: 'Log in to like photos and find all of them again in one place.' },
+    liked: { title: 'Your liked photos', text: 'Log in to like photos and see them here on any device.' },
+    save: { title: 'Save it for later', text: 'Log in to save photos and find them again on your phone or computer.' },
+    saved: { title: 'Your saved photos', text: 'Log in to save photos and see them here on any device.' },
+    places: { title: 'Save your addresses', text: 'Log in to save places you care about, like home or a block you love, and jump back to them.' },
+    report: { title: 'Report a problem', text: 'Log in to report a photo, comment or profile. Rights holders can also use the <a href="takedown/">removal request form</a> without an account.' },
     follow: { title: 'Follow people you like', text: 'Log in to follow people and keep up with the photos they post.' },
     comment: { title: 'Join the conversation', text: 'Log in to comment on posts and share what you know about a place.' },
     '': { title: 'Welcome to PastPost', text: 'Log in to post your own photos of the city and see them on the map.' }
@@ -727,6 +735,7 @@
     return d;
   }
   async function report(type, id) {
+    if (!signedIn()) { PRV.hidden = true; CMV.hidden = true; openAuth('report'); return; }
     const r0 = await ask({ title: 'Why are you reporting this?', message: 'Your report is anonymous to the person who posted it.', options: [['wrong_location', 'Wrong location'], ['copyright', 'It\u2019s my photo or copyrighted'], ['offensive', 'Offensive or hateful'], ['spam', 'Spam'], ['privacy', 'Shows private information'], ['other', 'Something else']].map(([value, label]) => ({ value, label })) });
     if (!r0) return; const reason = r0;
     const r = await fetch(SB + '/rest/v1/reports', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(C.sb && C.user ? { Authorization: 'Bearer ' + (await C.sb.auth.getSession()).data.session.access_token } : {}) }, body: JSON.stringify({ target_type: type, target_id: id, reason, reporter_id: C.user ? C.user.id : null }) });
@@ -788,7 +797,11 @@
   }
   if (typeof doAct === 'function') {
     const _do = doAct;
-    doAct = function (btn, it, ll) { if (btn.dataset.cmt !== undefined) { openComments('archive', it.u); return; } return _do(btn, it, ll); };
+    doAct = function (btn, it, ll) {
+      if (btn.dataset.cmt !== undefined) { openComments('archive', it.u); return; }
+      if (!signedIn() && (btn.dataset.like !== undefined || btn.dataset.save !== undefined)) { openAuth(btn.dataset.like !== undefined ? 'like' : 'save'); return; }
+      return _do(btn, it, ll);
+    };
   }
 
   // ---------- keep everything in sync with the account (website and phone apps) ----------

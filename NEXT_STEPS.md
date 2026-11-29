@@ -84,3 +84,6 @@
 - Turn on in pages/community.js: const SSO = { apple: true/false, google: true, facebook: true/false }.
 - Apple: needs the Apple Developer account. Create a Services ID + Sign in with Apple key, add to Supabase Auth > Providers > Apple (Pete pastes the key). Required for the iOS app because Google sign-in is offered.
 - Facebook: Pete creates a Meta developer app (developers.facebook.com) with Facebook Login; add App ID + secret to Supabase Auth > Providers > Facebook; privacy policy URL https://pastpostapp.com/privacy/ and a data deletion page.
+
+## When Pete is next at the PC
+- Run supabase/migrations/0010_follows.sql in the Supabase SQL editor to switch on following, then check it on the live site.
