@@ -92,3 +92,16 @@
 - Pins outside NYC are fine and stay on the map (some already are).
 - For each new city: run scripts/pin_check.py on that city's name-only pins and add fixes to PIN_FIX in build_v2.py, the same way the NYC landmarks were checked.
 - Flag (do not drop) archive photos whose caption names one city but whose pin lands in another, so they can be reviewed.
+
+## When Pete is back at the computer (also in his phone Reminders)
+1. Run supabase/migrations/0010_follows.sql and 0011_post_rules.sql in the Supabase SQL editor (Claude does it with Chrome open). Until then follow buttons stay hidden and new posts save photographer and source link inside the caption.
+2. Send the Gmail permission drafts (Bowery Boys, MCNY, New-York Historical, Brooklyn Public Library, plus the older ones).
+3. New NYPL API key at api.repo.nypl.org (old one returns 401). Unlocks 2,442 NYPL photos for the public map.
+4. Stripe live activation, then live support links.
+5. Apple Developer and Google Play accounts.
+6. DMCA agent registration, then the address on the Terms page.
+7. Test with the real account: username picker, profile picture upload, a test post with the new form, new favicon.
+
+## Image rules (Nov 2026)
+- Public map: photos from 2010 or earlier. Film and TV stills and film location photos are the exception. Archive photos dated 2011+ stay private only (13,822 hidden on the public build).
+- No AI images or edits that change what was there. Posts need a year (exact or roughly), a type, a pin, a rights choice, and a "real photo, not AI" confirmation. Optional: caption, photographer or collection, link to the original.
