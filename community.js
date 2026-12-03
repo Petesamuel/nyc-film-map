@@ -245,24 +245,11 @@
     if (C.prof && C.prof.role === 'admin') { const r = await C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'pending'); C.pending = r.count || 0; }
     refreshNav(); syncDown(); notifyStatus();
     if (location.hash.includes('access_token')) { history.replaceState(null, '', location.pathname + location.search); toast('You’re signed in'); }
-    if (!C.resumed) { C.resumed = true; resumeAfterLogin(); }
   }
   function refreshNav() { if (!dpanel.hidden) return; buildNav(); }
   const BLK = { get() { try { return JSON.parse(localStorage.getItem('cblocked') || '[]'); } catch (e) { return []; } }, has(id) { return this.get().includes(id); },
     add(id) { const a = this.get(); if (!a.includes(id)) a.push(id); try { localStorage.setItem('cblocked', JSON.stringify(a)); } catch (e) {} if (typeof touchPrefs === 'function') touchPrefs(); } };
   const signedIn = () => !!C.user || hasSession();
-  // Remember the photo someone was looking at when a like, save or comment asked them to log in,
-  // so after logging in (by code, email link or Google) they land back on it and the action finishes.
-  function remember(act, cur) {
-    try { cur = cur || (window.PP_curShot && window.PP_curShot()); if (!cur || !window.PP_shareHash) return;
-      localStorage.setItem('pp.resume', JSON.stringify({ h: window.PP_shareHash(cur), act, t: Date.now() })); } catch (e) {}
-  }
-  function resumeAfterLogin() {
-    let r = null; try { r = JSON.parse(localStorage.getItem('pp.resume') || 'null'); localStorage.removeItem('pp.resume'); } catch (e) {}
-    const fresh = C.user && C.user.last_sign_in_at && Date.now() - Date.parse(C.user.last_sign_in_at) < 15 * 60e3;
-    if (!r || !r.h || !fresh || Date.now() - r.t > 3600e3 || !window.PP_resume) return;
-    closeAuth(true); setTimeout(() => window.PP_resume(r.h, r.act), 300);
-  }
   function hasSession() { try { return Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token')); } catch (e) { return false; } }
   // public reads without the SDK
   const rest = (path) => fetch(SB + '/rest/v1/' + path, { headers: { apikey: KEY } }).then(r => r.ok ? r.json() : []);
@@ -481,7 +468,7 @@
     };
     if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) setTimeout(() => inp.focus(), 60);
     go.onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); };
-    AUTH.querySelector('[data-out]').onclick = async () => { await C.sb.auth.signOut({ scope: 'local' }); C.user = null; C.prof = null; SYNC.ready = false; closeAuth(true); buildNav(); };
+    AUTH.querySelector('[data-out]').onclick = async () => { await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; closeAuth(true); buildNav(); };
   }
 
   // ---------- account ----------
@@ -590,7 +577,7 @@
         });
         body.querySelectorAll('[data-cpost]').forEach(r => r.onclick = () => { const m0 = (mine || []).find(x => x.id === r.dataset.cpost); const post = C.posts.find(x => x.id === r.dataset.cpost) || m0; if (post) { closeDrawer(); setMode(C.mode === 'archive' ? 'both' : C.mode); map.setView([post.lat, post.lon], 18); } });
       },
-      async out() { await C.sb.auth.signOut({ scope: 'local' }); C.user = null; C.prof = null; SYNC.ready = false; toast('Logged out'); showNav(); buildNav(); },
+      async out() { await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; toast('Logged out'); showNav(); buildNav(); },
       async delete() {
         if (!await ask({ title: 'Delete your account?', message: 'This permanently removes your profile, your posts, your comments and your saved shots. This can’t be undone.', ok: 'Delete account', danger: true })) return;
         try {
@@ -602,7 +589,7 @@
           await C.sb.from('feedback').insert({ user_id: C.user.id, email: C.user.email, type: 'Delete my account', message: 'Please delete my account and everything I posted.' });
           toast('Request sent. Your account will be deleted soon.');
         } else toast('Your account was deleted');
-        await C.sb.auth.signOut({ scope: 'local' }); C.user = null; C.prof = null; SYNC.ready = false; closeDrawer(); buildNav();
+        await C.sb.auth.signOut(); C.user = null; C.prof = null; SYNC.ready = false; closeDrawer(); buildNav();
       }
     };
     body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => V[b.dataset.v]());
@@ -814,13 +801,13 @@
     rows = rows.filter(r => !BLK.has(r.user_id));
     list.innerHTML = rows.length ? rows.map(r => { const n = r.profiles ? (r.profiles.display_name || r.profiles.username) : 'Someone'; return `<div class="cm" data-id="${r.id}"><button class="cmav" data-uid="${r.user_id}" aria-label="${esc(n)}">${avatar(r.profiles || { display_name: n }, 32)}</button><div class="cmb"><div><button class="cmn" data-uid="${r.user_id}">${esc(n)}</button> <small>${ago(r.created_at)}</small></div><p>${esc(r.body)}</p><div class="cma">${r.user_id === me || admin ? '<button data-del>Delete</button>' : ''}${r.user_id !== me ? `<button data-rep>Report</button><button data-blk="${r.user_id}">Block</button>` : ''}</div></div></div>`; }).join('') : '<p class="empty">No comments yet. Know something about this spot? Start the conversation.</p>';
     list.querySelectorAll('[data-uid]').forEach(el => el.onclick = () => { CMV.hidden = true; openProfile(el.dataset.uid); });
-    if (!C.user && !hasSession()) { foot.innerHTML = `<button type="button" class="cfoot-login">Log in to comment</button>`; foot.querySelector('button').onclick = () => { CMV.hidden = true; remember('cmt'); openAuth('comment'); }; }
+    if (!C.user && !hasSession()) { foot.innerHTML = `<button type="button" class="cfoot-login">Log in to comment</button>`; foot.querySelector('button').onclick = () => { CMV.hidden = true; openAuth('comment'); }; }
     else {
       foot.innerHTML = `<div class="cin"><textarea rows="1" maxlength="1000" placeholder="Add a comment…" aria-label="Add a comment"></textarea><button type="button" disabled>Post</button></div>`;
       const ta = foot.querySelector('textarea'), btn = foot.querySelector('button');
       ta.oninput = () => { btn.disabled = !ta.value.trim(); ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; };
       btn.onclick = async () => {
-        await loadSB(); if (!C.user) { CMV.hidden = true; remember('cmt'); openAuth('Log in to join the conversation.'); return; }
+        await loadSB(); if (!C.user) { CMV.hidden = true; openAuth('Log in to join the conversation.'); return; }
         btn.disabled = true;
         const { error } = await C.sb.from('comments').insert({ user_id: C.user.id, target_type: type, target_id: String(id), body: ta.value.trim() });
         if (error) { toast(/Slow down/.test(error.message) ? 'Slow down a little' : 'Couldn’t post that'); btn.disabled = false; return; }
@@ -854,7 +841,7 @@
     const _do = doAct;
     doAct = function (btn, it, ll) {
       if (btn.dataset.cmt !== undefined) { openComments('archive', it.u); return; }
-      if (!signedIn() && (btn.dataset.like !== undefined || btn.dataset.save !== undefined)) { const a = btn.dataset.like !== undefined ? 'like' : 'save'; remember(a, { it, ll }); openAuth(a); return; }
+      if (!signedIn() && (btn.dataset.like !== undefined || btn.dataset.save !== undefined)) { openAuth(btn.dataset.like !== undefined ? 'like' : 'save'); return; }
       return _do(btn, it, ll);
     };
   }
