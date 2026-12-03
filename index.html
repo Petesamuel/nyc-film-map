@@ -936,7 +936,7 @@ html[data-theme=dark] .sc button.on{background:#44444a}
 .set .reset{margin-top:22px;width:100%}
 </style>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796342047';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
+window.BUILD='1796342191';(function(){try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">
@@ -1122,7 +1122,10 @@ if(m=u.match(/^(https?:\/\/[^/]+)\/utils\/getthumbnail\/collection\/([^/]+)\/id\
 if(m=u.match(/^(https?:\/\/[^/]+)\/cgi-bin\/thumbnail\.exe\?CISOROOT=\/([^&]+)&CISOPTR=(\d+)/))return m[1].replace('http:','https:')+'/digital/iiif/'+m[2]+'/'+m[3]+'/full/!'+w+','+w+'/0/default.jpg';
 if(/thumbnails\.calisphere\.org\/clip\/\d+x\d+\//.test(u))return u.replace(/\/clip\/\d+x\d+\//,'/clip/'+w+'x'+w+'/');
 return u}
-function imgFb(el,orig){if(el.dataset.fb)return false;el.dataset.fb=1;if(el.src!==orig&&orig){el.src=orig;return true}return false}
+// when a photo won't load: try the original size, then a copy through an image proxy (some museums block other sites from showing their images)
+function imgFb(el,orig){const n=+(el.dataset.fb||0);if(n===0&&orig&&el.src!==orig){el.dataset.fb=1;el.src=orig;return true}
+  if(n<2&&orig&&/^https?:/.test(orig)&&!/images\.weserv\.nl/.test(orig)&&location.protocol.startsWith('http')){el.dataset.fb=2;el.src='https://images.weserv.nl/?url='+encodeURIComponent(orig.replace(/^https?:\/\//,''))+'&w=1400&we';return true}
+  el.dataset.fb=3;return false}
 const NA_C=new Map();function normAddr(l){const c=NA_C.get(l);if(c!==undefined)return c;const v=normAddr0(l);NA_C.set(l,v);return v}
 function normAddr0(l){const parts=l.split(/\s*&\s*/);if(parts.length>1)return parts.map(normAddr).sort().join(' & ');return l.toLowerCase().replace(/[.,']/g,'').replace(/\bstreet\b/g,'st').replace(/\bavenue\b/g,'ave').replace(/\bplace\b/g,'pl').replace(/\beast\b/g,'e').replace(/\bwest\b/g,'w').replace(/(\d+)(st|nd|rd|th)\b/g,'$1').replace(/\s+/g,' ').trim()}
 function makeTabs(list){const m=new Map();list.forEach(it=>{const k=normAddr(it.l);if(!m.has(k))m.set(k,{label:it.l,items:[]});m.get(k).items.push(it)});return [...m.values()].sort((a,b)=>b.items.length-a.items.length)}
@@ -1223,7 +1226,7 @@ function openLB(it){
 function showLB(){
   const s=seq[pos];if(!s)return;if(s.pin&&!s.pin._ok){need(s.pin).then(()=>{if(seq[pos]===s)showLB()});return}const it=s.it,f=FILMS[it.f];
   lbNo.hidden=true;lbImg.style.display='';
-  lbImg.dataset.fb='';lbImg.onerror=()=>{if(imgFb(lbImg,it.i))return;lbImg.style.display='none';lbNo.hidden=false;lbNo.innerHTML=`This viewer blocks photos from other websites, so the image can't load here.<br><br>Open the downloaded map file in your browser to see photos, or <a href="${esc(it.u)}" target="_blank" rel="noopener">view it on ${esc(SOURCES[it.s])}</a>.`};
+  lbImg.dataset.fb='';lbImg.onerror=()=>{if(imgFb(lbImg,it.i))return;lbImg.style.display='none';lbNo.hidden=false;lbNo.innerHTML=location.protocol.startsWith('http')?`This photo couldn’t load right now.<br><a href="${esc(it.u)}" target="_blank" rel="noopener">See it on ${esc(SOURCES[it.s])}</a>`:`This viewer blocks photos from other websites, so the image can't load here.<br><br>Open the downloaded map file in your browser to see photos, or <a href="${esc(it.u)}" target="_blank" rel="noopener">view it on ${esc(SOURCES[it.s])}</a>.`};
   zReset(false);lbImg.src=imgUrl(it.i,1400);
   lb.querySelector('.t').textContent=T(it);
   lb.querySelector('.m').textContent=metaOf(it);lb.querySelector('.m').hidden=!metaOf(it);lb.querySelector('.cr').textContent=creditOf(it);lb.querySelector('.cr').hidden=!creditOf(it);
