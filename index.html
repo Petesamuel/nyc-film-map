@@ -983,11 +983,12 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 .chip .cx:hover{background:rgba(255,255,255,.18)}
 .opt.zero{color:var(--muted);opacity:.55;cursor:default}
 .opt.zero:hover{background:none}
+@media (max-height:640px){#welcome .wimg{height:84px}#welcome .wb{padding:14px 18px 16px}#welcome .wsub{margin-bottom:12px}#welcome ul{gap:8px;margin-bottom:14px}#welcome li span.wi{flex-basis:32px;width:32px;height:32px}}
 @media (max-width:360px){.search input{font-size:15px}.chips{gap:6px}.chip{padding:0 12px;font-size:13.5px}#welcome .wimg{height:120px}}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796563538';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796569547';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1725,10 +1726,11 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   if(seen||/at=/.test(location.hash)||location.protocol==='file:')return;
   const W=document.createElement('div');W.id='welcome';W.setAttribute('role','dialog');W.setAttribute('aria-modal','true');W.setAttribute('aria-labelledby','wTitle');
   W.innerHTML=`<div class="wc"><img class="wimg" src="icons/welcome.jpg" alt="The Flatiron Building after a snowstorm, around 1905"><div class="wb">
-    <h2 id="wTitle">Old New York, on one map</h2><p class="wsub">Old photos, paintings and film scenes, pinned to the corner where they were taken.</p>
+    <h2 id="wTitle">Old New York, on one map</h2><p class="wsub">Old photos, paintings and film scenes, pinned to the corner where they were taken, plus photos shared by people like you.</p>
     <ul><li><span class="wi">${IC.pin}</span>Tap a pin to see what was there</li>
     <li><span class="wi"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>Swipe or tap the sides of a photo for the next one</li>
-    <li><span class="wi"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>Filter by type, decade or source at the top</li></ul>
+    <li><span class="wi"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>Filter by type, decade or source at the top</li>
+    <li><span class="wi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Have old photos of your own? Tap + to add them to the map</li></ul>
     <button class="btn" id="wGo">Start exploring</button><p class="wcr">Photo: Detroit Publishing Co., Library of Congress</p></div></div>`;
   const done=()=>{try{localStorage.setItem('pp.welcomed','1')}catch(e){}W.remove()};
   W.addEventListener('click',e=>{if(e.target===W||e.target.id==='wGo')done()});
