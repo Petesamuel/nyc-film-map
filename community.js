@@ -199,8 +199,36 @@
   #cauth .fine a,#cauth p a{color:#222}
   #cauth .err{color:#c13515;font-size:13px;margin-top:8px}
   #cauth .lnk{border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;color:#222}
+  html[data-theme=dark] #cauth .box{background:var(--paper);color:var(--ink)}
+  html[data-theme=dark] #cauth header{border-bottom-color:var(--line)}html[data-theme=dark] #cauth header button{color:var(--ink)}html[data-theme=dark] #cauth header button svg{stroke:currentColor}html[data-theme=dark] #cauth header button:hover{background:var(--soft)}
+  html[data-theme=dark] #cauth p,html[data-theme=dark] #cauth .fine,html[data-theme=dark] #cauth .or{color:var(--muted)}
+  html[data-theme=dark] #cauth .or:before,html[data-theme=dark] #cauth .or:after{background:var(--line)}
+  html[data-theme=dark] #cauth input{background:var(--soft);color:var(--ink);border-color:#55555b}html[data-theme=dark] #cauth input:focus{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+  html[data-theme=dark] #cauth .pri{background:var(--ink);color:var(--paper)}
+  html[data-theme=dark] #cauth .fine a,html[data-theme=dark] #cauth p a,html[data-theme=dark] #cauth .lnk,html[data-theme=dark] #cauth p b{color:var(--ink)!important}
+  html[data-theme=dark] .gbtn-g{background:#131314;border-color:#8e918f;color:#e3e3e3}html[data-theme=dark] .gbtn-g:hover{background:#1f1f21}
   @media (max-width:560px){#cauth{align-items:flex-end;padding:0}#cauth .box{max-width:none;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
   @media (prefers-reduced-motion:reduce){#cmode button{transition:none}}
+  .ptabs{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;margin:14px 0 10px}
+  .ptabs button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+  .ptabs button.on{background:var(--paper);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .ptabs button small{color:var(--muted);font-weight:500;margin-left:4px}
+  .pnote{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+  .done{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 24px 24px;gap:6px}
+  .done .dk{width:56px;height:56px;border-radius:50%;background:#1b6b36;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .done .dk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .done h3{margin:0;font-size:20px;font-weight:700}
+  .done p{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:var(--muted);max-width:320px}
+  .done .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #cnotice{position:fixed;z-index:4200;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 20px));background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center}
+  #cnotice .ni{flex:0 0 36px;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#e3f4e8;color:#1b6b36}
+  #cnotice.bad .ni{background:#fbe4e2;color:#a3261d}
+  #cnotice .ni svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  #cnotice .nt{flex:1;min-width:0;font-size:13.5px;line-height:1.4}#cnotice .nt b{display:block;font-size:14px}
+  #cnotice .btn{height:34px;padding:0 12px;font-size:13px;flex:none}
+  #cnotice .nx{flex:none;width:30px;height:30px;border:0;background:none;color:var(--muted);border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #cnotice .nx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  html[data-theme=dark] #cnotice .ni{background:#1f3a28;color:#8fd6a5}html[data-theme=dark] #cnotice.bad .ni{background:#4a2421;color:#f2a49c}
   </style>`);
 
 
@@ -349,7 +377,7 @@
       const { error } = await C.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: backTo() } });
       btn.disabled = false;
       if (error) { errEl.textContent = /rate limit/i.test(error.message) ? 'We can\u2019t send more emails right now. Try Continue with Google, or try again later.' : error.message; return; }
-      AUTH.querySelector('.in').innerHTML = `<h2>Check your email</h2><p>We sent a sign-in link and a 6-digit code to <b style="color:#222">${esc(email)}</b>. Tap the link, or enter the code here. It can take a minute, and might land in spam.</p><input type="text" id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="text-align:center;font-size:20px"><button type="button" class="pri" data-code>Sign in</button><div class="err" id="cErr" role="alert"></div><p class="fine"><button type="button" class="lnk" data-back>Use a different email</button></p>`;
+      AUTH.querySelector('.in').innerHTML = `<h2>Check your email</h2><p>We sent a sign-in link and a 6-digit code to <b>${esc(email)}</b>. Tap the link, or enter the code here. It can take a minute, and might land in spam.</p><input type="text" id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="text-align:center;font-size:20px"><button type="button" class="pri" data-code>Sign in</button><div class="err" id="cErr" role="alert"></div><p class="fine"><button type="button" class="lnk" data-back>Use a different email</button></p>`;
       const codeEl = AUTH.querySelector('#cCode'), codeBtn = AUTH.querySelector('[data-code]');
       const verify = async () => {
         const token = codeEl.value.replace(/\D/g, ''), err = AUTH.querySelector('#cErr');
@@ -716,9 +744,9 @@
       if (r.error && /source_url|photographer|not_ai|schema cache/i.test(r.error.message || '')) r = await C.sb.from('posts').insert({ ...row, kind: row.kind === 'f' ? 'p' : row.kind, description: [row.description, (ADD.by || '').trim() && 'Photo: ' + ADD.by.trim(), src && 'Source: ' + src].filter(Boolean).join('\n') || null });
       if (r.error) throw r.error;
       Object.assign(ADD, { kind: '', other: '', ymode: 'year', file: null, preview: '', title: '', year: '', approx: false, desc: '', rights: '', place: '', ll: null, method: '' });
-      body.innerHTML = `<div class="cf"><p class="ok"><b>Thanks, it’s posted.</b><br>It will show on the map once it’s reviewed. You can see its status under Your account.</p><div class="row"><button class="btn" id="aMore">Post another</button><button class="btn ghost" id="aAcct">Your account</button></div></div>`;
+      body.innerHTML = `<div class="done" role="status"><span class="dk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Submitted</h3><p>Thanks for sharing it. I review every photo, usually within a day or two. You’ll see a notice here when it’s live on the map.</p><div class="row"><button class="btn" id="aMore">Post another</button><button class="btn ghost" id="aAcct">See your posts</button></div></div>`;
       body.querySelector('#aMore').onclick = () => addPanel(ADDB, ADDT);
-      body.querySelector('#aAcct').onclick = () => { closeAdd(); openDrawer(); openPanel('account'); };
+      body.querySelector('#aAcct').onclick = () => { closeAdd(); if (C.user) openProfile(C.user.id); else { openDrawer(); openPanel('account'); } };
       if (C.prof && C.prof.role === 'admin') C.pending++;
     } catch (e) { btn.disabled = false; btn.textContent = 'Post'; err(esc(e.message || 'Couldn\u2019t post. Try again.')); }
   }
@@ -997,14 +1025,27 @@
       <div class="pstats">${stat(ps.length, 'post', 'posts', '')}${fol ? stat(nf, 'follower', 'followers', 'followers') + stat(nFollowing, 'following', 'following', 'following') : ''}</div>
       ${mine ? '<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button>' : fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}
       <p class="pst">Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
-      ${ps.length ? `<div class="pgrid">${ps.map(x => `<button data-go="${x.id}" aria-label="${esc(x.title)}"><img src="${PUB + esc(x.thumb_key || x.image_key)}" alt="" loading="lazy"></button>`).join('')}</div>` : '<p class="empty">No posts yet.</p>'}
+      ${mine ? `<div class="ptabs" role="tablist"><button role="tab" data-tab="posts" class="on" aria-selected="true">Posts<small>${ps.length}</small></button><button role="tab" data-tab="saved" aria-selected="false">Saved<small>${Object.keys(SAVES).length}</small></button><button role="tab" data-tab="liked" aria-selected="false">Liked<small>${Object.keys(LIKES).length}</small></button></div>` : ''}
+      <div class="pcont"></div>
       ${mine ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> · <button data-blk>Block</button></p>'}`;
     const back = () => openProfile(uid);
+    // Posts for everyone; your own Saved and Liked only show on your profile (they stay private)
+    const pc = b.querySelector('.pcont');
+    const tab = k => {
+      b.querySelectorAll('[data-tab]').forEach(t => { t.classList.toggle('on', t.dataset.tab === k); t.setAttribute('aria-selected', t.dataset.tab === k); });
+      if (k === 'posts') { pc.innerHTML = ps.length ? `<div class="pgrid">${ps.map(x => `<button data-go="${x.id}" aria-label="${esc(x.title)}"><img src="${PUB + esc(x.thumb_key || x.image_key)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('')}</div>` : `<p class="empty">${mine ? 'Photos you post show up here once they\u2019re approved.' : 'No posts yet.'}</p>`; }
+      else { const v = Object.values(k === 'saved' ? SAVES : LIKES).reverse();
+        pc.innerHTML = v.length ? `<div class="pgrid">${v.map(r => `<button data-shot="${esc(r.u)}" data-ll="${r.ll}" aria-label="${esc(r.t || '')}">${r.i ? `<img src="${esc(imgUrl(r.i, 420))}" alt="${esc(r.t || '')}" loading="lazy" onerror="this.remove()">` : ''}</button>`).join('')}</div><p class="pnote">Only you can see this.</p>`
+          : `<p class="empty">${k === 'saved' ? 'Nothing saved yet. Tap Save on any photo to keep it here.' : 'Nothing liked yet. Tap Like on any photo to find it here.'}</p>`; }
+    };
+    tab('posts');
+    b.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => tab(t.dataset.tab));
+    pc.addEventListener('click', e => { const sh = e.target.closest('[data-shot]'); if (sh) { PRV.hidden = true; openShot(sh.dataset.shot, sh.dataset.ll.split(',').map(Number)); } });
     b.querySelectorAll('[data-list]').forEach(el => el.onclick = () => followList(uid, p.username, el.dataset.list, back));
     const fb = b.querySelector('[data-follow]');
     if (fb) followBtn(fb, uid, p.username, amFollowing, on => { nf += on ? 1 : -1; const s0 = b.querySelector('[data-list=followers]'); s0.innerHTML = `<b>${nf.toLocaleString()}</b><span>${nf === 1 ? 'follower' : 'followers'}</span>`; });
     const ed = b.querySelector('[data-edit]'); if (ed) ed.onclick = () => { PRV.hidden = true; openDrawer(); openPanel('account'); };
-    b.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { const x = ps.find(q => q.id === el.dataset.go); PRV.hidden = true; if (C.mode === 'archive') setMode('both'); map.setView([x.lat, x.lon], 18); });
+    pc.addEventListener('click', e => { const el = e.target.closest('[data-go]'); if (!el) return; const x = ps.find(q => q.id === el.dataset.go); PRV.hidden = true; if (C.mode === 'archive') setMode('both'); map.setView([x.lat, x.lon], 18); });
     if (!b.querySelector('[data-rep]')) return;
     b.querySelector('[data-rep]').onclick = () => report('profile', uid);
     b.querySelector('[data-blk]').onclick = async () => {
@@ -1041,14 +1082,26 @@
     if (!C.user) return;
     const key = 'cseen_' + C.user.id; let seen = {};
     try { seen = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
-    const { data } = await C.sb.from('posts').select('id,title,status').eq('user_id', C.user.id).in('status', ['approved', 'rejected']);
+    const { data } = await C.sb.from('posts').select('id,title,status,lat,lon').eq('user_id', C.user.id).in('status', ['approved', 'rejected']);
     const fresh = (data || []).filter(p => seen[p.id] !== p.status);
     const first = !Object.keys(seen).length && !localStorage.getItem(key);
     (data || []).forEach(p => seen[p.id] = p.status);
     try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
     if (first || !fresh.length) return;
     const live = fresh.filter(p => p.status === 'approved'), no = fresh.filter(p => p.status === 'rejected');
-    setTimeout(() => toast(live.length ? (live.length === 1 ? `\u201c${live[0].title}\u201d is live on the map` : `${live.length} of your posts are live on the map`) : (no.length === 1 ? `\u201c${no[0].title}\u201d wasn\u2019t approved. See Your account` : `${no.length} photos weren\u2019t approved. See Your account`)), 1500);
+    setTimeout(() => {
+      if (live.length) notice(true, live.length === 1 ? 'Your photo is live' : `${live.length} of your photos are live`, live.length === 1 ? `\u201c${live[0].title}\u201d is now on the map.` : 'They\u2019re now on the map.', live.length === 1 ? 'See it' : 'See posts',
+        () => { if (live.length === 1 && live[0].lat) { if (C.mode === 'archive') setMode('both'); map.setView([live[0].lat, live[0].lon], 18); } else openProfile(C.user.id); });
+      else notice(false, no.length === 1 ? 'Your photo wasn\u2019t approved' : `${no.length} photos weren\u2019t approved`, 'See why under Your account.', 'View', () => { openDrawer(); openPanel('account'); });
+    }, 1200);
+  }
+  function notice(good, title, text, label, go) {
+    const old = document.getElementById('cnotice'); if (old) old.remove();
+    const n = document.createElement('div'); n.id = 'cnotice'; n.setAttribute('role', 'status'); if (!good) n.className = 'bad';
+    n.innerHTML = `<span class="ni"><svg viewBox="0 0 24 24">${good ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>'}</svg></span><div class="nt"><b>${esc(title)}</b>${esc(text)}</div><button class="btn">${esc(label)}</button><button class="nx" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    n.querySelector('.btn').onclick = () => { n.remove(); go(); };
+    n.querySelector('.nx').onclick = () => n.remove();
+    document.body.appendChild(n); setTimeout(() => { if (n.isConnected) n.remove(); }, 15000);
   }
 
   // ---------- admin ----------
