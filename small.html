@@ -713,7 +713,7 @@ html,body{margin:0;height:100%;touch-action:manipulation;font-family:Figtree,sys
 .pop .nav button{font:inherit;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:3px 10px;cursor:pointer}
 .pop .thumb{cursor:zoom-in;touch-action:pan-y}
 .pop .view{display:block;width:100%;margin-bottom:6px;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:7px;cursor:pointer}
-#lb{position:fixed;inset:0;z-index:5000;background:rgba(10,9,7,.96);display:none;flex-direction:column;color:var(--paper)}
+#lb{position:fixed;inset:0;z-index:5000;background:rgba(10,9,7,.96);display:none;flex-direction:column;color:#f4efe6}
 #lb.on{display:flex}
 #lb .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;touch-action:none;overflow:hidden}
 #lb img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;cursor:zoom-in}
@@ -728,7 +728,7 @@ html,body{margin:0;height:100%;touch-action:manipulation;font-family:Figtree,sys
 #lb .src{display:inline-block;margin:6px 0 10px;color:var(--accent);font-size:13px;text-decoration:none}
 #lb .m[hidden],#lb .cr[hidden]{display:none}
 #lb .row{display:flex;gap:8px;align-items:center}
-#lb button{font:inherit;font-size:14px;font-weight:600;border:1px solid #3a342c;background:#241f19;color:var(--paper);border-radius:12px;padding:8px 12px;cursor:pointer}
+#lb button{font:inherit;font-size:14px;font-weight:600;border:1px solid #3a342c;background:#241f19;color:#f4efe6;border-radius:12px;padding:8px 12px;cursor:pointer}
 #lb .row a{margin-left:auto;color:var(--accent);font-size:13px;text-decoration:none;white-space:nowrap}
 #lb .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:42px;height:42px;padding:0;font-size:22px;border-radius:12px;z-index:2}
 #lb .count{font-size:12px;color:#8f8573}
@@ -989,7 +989,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796666401';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796678018';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
