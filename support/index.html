@@ -14,13 +14,13 @@
 <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
 </head><body>
-<header class="top"><div class="in"><a class="mbtn" href="../#menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><nav aria-label="Site pages"><a href="../about/">About</a><a href="../feedback/">Feedback</a><a href="../takedown/">Request removal</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></nav></div></header>
+<header class="top"><div class="in"><a class="mbtn" href="../#menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><nav aria-label="Site pages"><a href="../about/">About</a><a href="../support/" aria-current=page>Support</a><a href="../feedback/">Feedback</a><a href="../takedown/">Request removal</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></nav></div></header>
 <main>
 
 <h1>Support PastPost</h1>
 <p class="lede">I want PastPost to stay free and open to everyone: researchers, historians, students, filmmakers, and anyone who just loves the old city. No ads, no paywall, nothing to sign up for to look around.</p>
 <p>Keeping it that way still costs money. The servers, photo storage, and the time spent placing thousands of images on the right corner all add up. If the map helped you discover something, any amount helps keep it running and growing.</p>
-<div class="give">
+<p><a class="btnlink" href="https://buy.stripe.com/bJe6oI8Cp1BSf2c9ungbm00" target="_blank" rel="noopener">Chip in</a></p><p class="small">You choose the amount on the next page. $10 is suggested, anything from $1 helps.</p><div class="give" hidden>
   <div class="seg" role="tablist" aria-label="How often">
     <button type="button" role="tab" aria-selected="true" data-mode="once">One time</button>
     <button type="button" role="tab" aria-selected="false" data-mode="monthly">Monthly</button>
@@ -31,7 +31,7 @@
       <a class="amt on" href="#" target="_blank" rel="noopener">$5</a>
       <a class="amt" href="#" target="_blank" rel="noopener">$10</a>
       <a class="amt" href="#" target="_blank" rel="noopener">$20</a>
-      <a class="amt" href="#" target="_blank" rel="noopener">Other</a>
+      <a class="amt" href="https://buy.stripe.com/bJe6oI8Cp1BSf2c9ungbm00" target="_blank" rel="noopener">Other</a>
     </div>
     <p><a class="btnlink" id="giveGo" href="#" target="_blank" rel="noopener">Continue to payment</a></p>
   </div>
@@ -47,7 +47,7 @@ g.querySelectorAll('.amt').forEach(function(a){a.addEventListener('click',functi
 g.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){g.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-selected',x===b)});g.querySelectorAll('.gpane').forEach(function(p){p.hidden=p.dataset.pane!==b.dataset.mode})})});})();
 </script>
 
-<footer><a href="../about/">About</a><a href="../feedback/">Feedback</a><a href="../takedown/">Request removal</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></footer>
+<footer><a href="../about/">About</a><a href="../support/">Support</a><a href="../feedback/">Feedback</a><a href="../takedown/">Request removal</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></footer>
 </main>
 
 </body></html>
