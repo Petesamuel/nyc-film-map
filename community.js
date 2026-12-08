@@ -304,7 +304,7 @@
       ${C.prof && C.prof.role === 'admin' ? `<div class="dhd">Admin</div><button class="ditem" data-p="admin">${ICS}Review and inbox<span class="n">${C.pending || ''}</span></button><a class="ditem" href="admin/">${ICS}Admin dashboard</a>` : ''}`;
     dnav.insertAdjacentHTML('afterbegin', top);
     const IOS = NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
-    if (SUPPORT_ON && !IOS) { const f = dnav.querySelector('.dfoot'); (f || dnav).insertAdjacentHTML(f ? 'beforebegin' : 'beforeend', `<a class="ditem" href="support/">${IC.heart || ''}Support PastPost</a>`); }
+    if (SUPPORT_ON && !IOS) { const item = `<a class="ditem" href="support/">${IC.heart || ''}Support PastPost</a>`; const h = [...dnav.querySelectorAll('.dhd')].find(x => /help and info/i.test(x.textContent)); if (h) h.insertAdjacentHTML('afterend', item); else { const f = dnav.querySelector('.dfoot'); (f || dnav).insertAdjacentHTML(f ? 'beforebegin' : 'beforeend', item); } } // first item under Help and info
   };
   const _openPanel = openPanel;
   openPanel = function (p) {
