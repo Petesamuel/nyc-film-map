@@ -988,7 +988,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796835539';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796836527';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1487,8 +1487,8 @@ dpanel.onclick=e=>{if(e.target.closest('[data-browse]')){closeDrawer();return}co
 function nearCount(ll){let n=0;PINS.forEach(p=>{if(map.distance(p.p,ll)<300)n+=p.x.length});return n}
 let mark=null;function dropMark(ll,label){if(mark)mark.remove();mark=L.circleMarker(ll,{radius:9,weight:3,color:'#fff',fillColor:'#1a73e8',fillOpacity:1}).addTo(map).bindTooltip(label||'',{permanent:!!label,direction:'top',offset:[0,-8]})}
 async function addPlace(){const inp=document.getElementById('placeIn'),q=inp.value.trim();if(!q)return;
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=-74.27,40.92,-73.68,40.49&bounded=1&q='+encodeURIComponent(q));const d=await r.json();
-    if(!d.length){toast('Address not found in New York City');return}
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const d=await r.json();
+    if(!d.length){toast('Address not found');return}
     PLACES.push({name:q,ll:[+d[0].lat,+d[0].lon]});store.set('places',PLACES);openPanel('places');toast('Address saved')}
   catch(e){toast('Address search is not available in this viewer. Open the map link in your browser.')}}
 function locate(cb){if(!navigator.geolocation){toast('Location is not available on this device');return}
@@ -1671,9 +1671,13 @@ function syncChips(){const v=id=>document.getElementById(id).value;
   document.getElementById('resetF').hidden=!(KINDSEL.size||SRCSEL.size||FILMSEL.size||DECSEL.size||document.getElementById('q').value)}
 const qIn=document.getElementById('q');qIn.addEventListener('input',()=>{document.getElementById('clearQ').hidden=!qIn.value;syncChips()});
 // Enter: go to an address (NYC address lookup), otherwise zoom to what the search matched
-async function goAddress(q){try{const r=await fetch('https://geosearch.planninglabs.nyc/v2/search?size=1&text='+encodeURIComponent(q));const d=await r.json();const f=d.features&&d.features[0];if(!f)return false;
-  const ll=[f.geometry.coordinates[1],f.geometry.coordinates[0]];if(!(ll[0]>40.45&&ll[0]<41)||!(ll[1]>-74.3&&ll[1]<-73.65))return false;
-  qIn.value='';document.getElementById('clearQ').hidden=true;render();syncChips();map.setView(ll,18);dropMark(ll,(f.properties.label||q).replace(/, USA$/,'').replace(/, NY$/,''));qIn.blur();setTimeout(()=>openNearest(ll),450);return true}catch(e){return false}}
+async function goAddress(q){try{
+  // NYC addresses first (NYC's own address search); anywhere else through OpenStreetMap
+  let ll=null,label=q;
+  const r=await fetch('https://geosearch.planninglabs.nyc/v2/search?size=1&text='+encodeURIComponent(q));const d=await r.json();const f=d.features&&d.features[0];
+  if(f&&(f.properties.confidence||0)>=0.8){const c=[f.geometry.coordinates[1],f.geometry.coordinates[0]];if(inNYC(c)){ll=c;label=(f.properties.label||q).replace(/, USA$/,'').replace(/, NY$/,'')}}
+  if(!ll){const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const d2=await r2.json();if(!d2.length)return false;ll=[+d2[0].lat,+d2[0].lon];label=q}
+  qIn.value='';document.getElementById('clearQ').hidden=true;render();syncChips();map.setView(ll,18);dropMark(ll,label);qIn.blur();setTimeout(()=>openNearest(ll),450);return true}catch(e){return false}}
 // open the pin at a searched place; if there's none right there, say how far the nearest photos are
 function openNearest(ll){let best=null,bd=1e9;markers.forEach(m=>{const d=map.distance(m.getLatLng(),ll);if(d<bd){bd=d;best=m}});
   if(best&&bd<=60){if(!map.hasLayer(best))best.addTo(layer);best.openPopup()}

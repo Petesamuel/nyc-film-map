@@ -651,7 +651,7 @@
         ? `<label style="flex:1">Decade<select id="aDecade"><option value="">Choose a decade</option>${DECADES.concat(ADD.kind === 'f' ? [2020] : []).map(d => `<option value="${d}" ${String(ADD.year) === String(d) ? 'selected' : ''}>${d}s</option>`).join('')}</select></label>`
         : `<label style="flex:1">Year taken<input type="number" id="aYear" min="1830" max="2100" inputmode="numeric" value="${esc(ADD.year)}" placeholder="1978"></label>
       <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="aApprox" ${ADD.approx ? 'checked' : ''}>Roughly</label>`}</div>
-      <label>Where was it taken?<input type="text" id="aPlace" value="${esc(ADD.place)}" placeholder="An address, or two cross streets like Bedford Ave and N 7th St"></label>
+      <label>Where was it taken?<input type="text" id="aPlace" value="${esc(ADD.place)}" placeholder="Address or cross streets. Outside NYC? Add the town"></label>
       <div class="row"><button class="btn ghost" id="aFind">Find it</button><button class="btn ghost" id="aPick">Pick on the map</button><button class="btn ghost" id="aHere">Use my location</button></div>
       <p class="note" id="aWhere">${ADD.ll ? `Pinned at ${ADD.ll[0].toFixed(5)}, ${ADD.ll[1].toFixed(5)}. <a href="#" id="aAdjust">Adjust on the map</a>` : 'No spot chosen yet.'}</p>
       <label>Caption <small>optional</small><textarea id="aDesc" maxlength="2000" placeholder="What's happening in the photo, who's in it, what's there now">${esc(ADD.desc)}</textarea></label>
@@ -675,8 +675,10 @@
       const isX = /\s(&|and|at|\/)\s/i.test(q);
       const qq = q.replace(/\s(&|at|\/)\s/i, ' and ');
       try {
-        const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=-74.27,40.92,-73.68,40.49&bounded=1&q=' + encodeURIComponent(qq + ', New York City'));
-        const d = await r.json();
+        // NYC first; if nothing matches there, search everywhere (type the town for places outside NYC)
+        let r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=-74.27,40.92,-73.68,40.49&bounded=1&q=' + encodeURIComponent(qq + ', New York City'));
+        let d = await r.json();
+        if (!d[0]) { r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(qq)); d = await r.json(); }
         if (d[0]) { setLL([+d[0].lat, +d[0].lon], isX ? 'intersection' : 'address'); map.setView(ADD.ll, 17); }
         else $('#aWhere').innerHTML = 'Couldn’t find that. Try another spelling, or <a href="#" id="aPick2">pick it on the map</a>.';
         const p2 = $('#aPick2'); if (p2) p2.onclick = e => { e.preventDefault(); pick(); };
@@ -690,7 +692,7 @@
     $('#aRules').onclick = e => { e.preventDefault(); showRules(); };
   }
   function showRules() {
-    ask({ title: 'What can I post?', message: 'Real photos, postcards, maps and documents of New York from 2010 or earlier. Film and TV stills can be from any year.\n\nNo AI images, no photos edited to change what was there, no photos you found online and don’t have the right to share, no private people in private moments without consent, and nothing offensive.\n\nPin it to the spot it was taken, as close as you can, and add the year. If you know where it came from, add a link.', ok: 'Got it', info: true });
+    ask({ title: 'What can I post?', message: 'Real photos, postcards, maps and documents from 2010 or earlier, in New York or anywhere else. Film and TV stills can be from any year.\n\nNo AI images, no photos edited to change what was there, no photos you found online and don’t have the right to share, no private people in private moments without consent, and nothing offensive.\n\nPin it to the spot it was taken, as close as you can, and add the year. If you know where it came from, add a link.', ok: 'Got it', info: true });
   }
   function startPick(start, done) {
     ADDV.hidden = true; document.body.style.overflow = '';
@@ -720,7 +722,6 @@
     if (!ADD.kind) return err('Choose what type of image it is.');
     if (ADD.kind === 'o' && (ADD.other || '').trim().length < 2) return err('Tell us what type of image it is.');
     if (!ADD.ll) return err('Choose where it was taken.');
-    if (ADD.ll[0] < 40.4 || ADD.ll[0] > 41 || ADD.ll[1] < -74.3 || ADD.ll[1] > -73.6) return err('That spot is outside New York City.');
     if (!ADD.rights) return err('Tell us whose photo it is.');
     const yr = ADD.year ? parseInt(ADD.year, 10) : null;
     if (!yr) return err(ADD.ymode === 'decade' ? 'Choose the decade it was taken.' : 'Add the year it was taken, or switch to Decade if you\u2019re not sure.');
@@ -1144,7 +1145,7 @@
           await C.sb.from('reports').update({ status: 'resolved' }).eq('id', rmb.dataset.rid);
           rmb.closest('.cmsg').remove(); C.posts = (C.posts || []).filter(x => x.id !== rmb.dataset.rmpost); if (C.layer) drawPosts(); toast('Photo removed'); return;
         }
-        if (e.target.closest('[data-rj]')) { const a = await ask({ title: 'Reject this photo?', message: 'Pick a reason. The uploader sees it.', options: ['Not in New York City', 'Wrong or unclear location', 'Copyright: not theirs to share', 'Low quality or duplicate', 'Breaks the rules'].map(v => ({ label: v, value: v })), input: { placeholder: 'Add a note (optional)' } }); if (!a) return; const note = a.text ? a.value + '. ' + a.text : a.value; const { error } = await C.sb.from('posts').update({ status: 'rejected', mod_note: note }).eq('id', id); if (error) return toast(error.message); card.remove(); toast('Rejected'); }
+        if (e.target.closest('[data-rj]')) { const a = await ask({ title: 'Reject this photo?', message: 'Pick a reason. The uploader sees it.', options: ['Wrong or unclear location', 'Copyright: not theirs to share', 'Low quality or duplicate', 'Breaks the rules'].map(v => ({ label: v, value: v })), input: { placeholder: 'Add a note (optional)' } }); if (!a) return; const note = a.text ? a.value + '. ' + a.text : a.value; const { error } = await C.sb.from('posts').update({ status: 'rejected', mod_note: note }).eq('id', id); if (error) return toast(error.message); card.remove(); toast('Rejected'); }
         C.pending = body.querySelectorAll('.cadm').length; return;
       }
       const d = e.target.closest('[data-done]');
