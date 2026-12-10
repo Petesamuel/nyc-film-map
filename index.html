@@ -713,7 +713,7 @@ html,body{margin:0;height:100%;touch-action:manipulation;font-family:Figtree,sys
 .pop .nav button{font:inherit;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:3px 10px;cursor:pointer}
 .pop .thumb{cursor:zoom-in;touch-action:pan-y}
 .pop .view{display:block;width:100%;margin-bottom:6px;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:7px;cursor:pointer}
-#lb{position:fixed;inset:0;z-index:5000;background:rgba(10,9,7,.96);display:none;flex-direction:column;color:#f4efe6}
+#lb{position:fixed;inset:0;z-index:5000;background:#0a0907;display:none;flex-direction:column;color:#f4efe6}
 #lb.on{display:flex}
 #lb .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;touch-action:none;overflow:hidden}
 #lb img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;cursor:zoom-in}
@@ -789,7 +789,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 .act.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .act.on svg{fill:currentColor}
 .act[data-like].on{background:#c7362f;border-color:#c7362f}
-.pop a.go{display:inline-block!important;margin:8px 0 0;background:none!important;color:var(--muted)!important;padding:0!important;font-weight:500!important;font-size:12.5px;text-decoration:underline!important;text-underline-offset:3px}
+.pop a.go{display:inline!important;background:none!important;color:var(--muted)!important;padding:0!important;font-weight:500!important;font-size:12.5px;text-decoration:underline!important;text-underline-offset:3px}
 .pop .nav{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .pop .nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pop .nav button{width:38px!important;height:38px;min-height:0!important;padding:0!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--paper);display:grid;place-items:center;cursor:pointer}
@@ -898,7 +898,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 #lb .act.on{background:#fff;color:#1d1c1a;border-color:#fff}#lb .act[data-like].on{background:#c7362f;color:#fff;border-color:#c7362f}#lb .act.ic{min-width:40px;height:40px;padding:0 11px;font-size:13px}
 @media (max-width:420px){#lb .row .count{display:none}}
 /* icons are the buttons: no outline or fill, just a soft highlight on hover; liked = red heart, saved = filled bookmark */
-.pop .acts{margin:6px 0 8px -9px;gap:4px}
+.pop .acts{margin:12px 0 8px -9px;gap:4px}
 .act.ic,.act.ic.on,.act.ic[data-like].on{border-color:transparent;background:transparent;color:var(--ink)}
 .act.ic{padding:0 9px}
 .act.ic.on svg{fill:currentColor}
@@ -1018,7 +1018,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796920931';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796921507';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1252,8 +1252,8 @@ function popupHTML(st){
       ${metaOf(it)?`<div class="addr">${esc(metaOf(it))}</div>`:''}
       ${it.d?`<p class="snip">${esc(it.d.length>170?it.d.slice(0,it.d.lastIndexOf(' ',165))+'…':it.d)}</p>`:''}
       ${creditOf(it)?`<div class="scene">${esc(creditOf(it))}</div>`:''}
-      <a class="go" href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>
       ${actsHTML(it)}
+      <a class="go" href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>
       <div class="nav"><button class="pj" data-pp="-1" aria-label="Previous nearby pin" title="Previous nearby pin"${TRAIL.i>0?'':' disabled'}>${IC.pprev}</button>${list.length>1?`<button data-d="-1" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${idx+1} of ${list.length}${st.n>1?`<small>${st.n} addresses here</small>`:''}</span><button data-d="1" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:`<span>1 photo here</span>`}<button class="pj" data-pp="1" aria-label="Next nearby pin" title="Next nearby pin">${IC.pnext}</button></div>
     </div></div>`;
 }
@@ -1349,7 +1349,13 @@ function closeLB(){const cur=seq[pos];lb.classList.remove('on');lbImg.removeAttr
 lb.querySelector('.x').onclick=closeLB;
 lb.querySelector('.lbacts').addEventListener('click',e=>{const t=e.target.closest('.act');if(t){const s=seq[pos];doAct(t,s.it,s.ll);lb.querySelector('.lbacts').innerHTML=actsHTML(s.it,true)}});
 lb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>step(+b.dataset.n));
-lb.querySelector('.stage').addEventListener('click',e=>{if(e.target===e.currentTarget&&Date.now()-lastTouch>700)closeLB()});
+// clicks around the photo (or around the "couldn't load" message): sides go back / next, links stay links
+function stZone(e){const r=lb.querySelector('.stage').getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;
+  if(fx<0.33&&pos>0)return 'prev';if(fx>0.67&&!(pos>=seq.length-1&&MI>=MSEQ.length))return 'next';return lbNo.hidden?'close':'none'}
+lb.querySelector('.stage').addEventListener('click',e=>{if(Date.now()-lastTouch<=700||e.target===lbImg||e.target.closest('a,button'))return;
+  if(e.target!==e.currentTarget&&!lbNo.contains(e.target))return;const z=stZone(e);if(z==='prev')step(-1);else if(z==='next')step(1);else if(z==='close')closeLB()});
+lb.querySelector('.stage').addEventListener('mousemove',e=>{const t=e.target,stg=e.currentTarget;if(t===lbImg)return;
+  if(t.closest('a,button')){return}if(t!==stg&&!lbNo.contains(t))return;const z=stZone(e),c=z==='prev'?CUR.prev:z==='next'?CUR.next:'';stg.style.cursor=c;lbNo.style.cursor=c||'default'});
 // mouse: which part of the photo you're on decides the cursor and what a click does
 const CUR=(()=>{const c=d=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='${d}' fill='none' stroke='#000' stroke-opacity='.55' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><path d='${d}' fill='none' stroke='#fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}") 16 16`;
   return {prev:c('M19 8l-8 8 8 8')+',w-resize',next:c('M13 8l8 8-8 8')+',e-resize'}})();
@@ -1810,6 +1816,6 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796918641"></script>
+<script src="community.js?v=1796921507"></script>
 </body>
 </html>
