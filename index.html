@@ -886,7 +886,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 .acts{gap:8px}
 .act.ic{flex:0 0 auto;min-width:38px;height:38px;padding:0 10px;gap:6px;border-radius:12px;font-size:13px;font-variant-numeric:tabular-nums}
 .act.ic svg{width:18px;height:18px;flex:0 0 18px}
-.act .lc:empty{display:none}
+.act .lc{line-height:1}.act .lc:empty{display:none}
 .pop .nav .pj svg{width:20px;height:20px}
 .pop .nav button:disabled{opacity:.35;cursor:default}
 #lb .row{display:flex;align-items:center;gap:8px}
@@ -897,6 +897,21 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 #lb .nv:disabled{opacity:.35;cursor:default}
 #lb .act.on{background:#fff;color:#1d1c1a;border-color:#fff}#lb .act[data-like].on{background:#c7362f;color:#fff;border-color:#c7362f}#lb .act.ic{min-width:40px;height:40px;padding:0 11px;font-size:13px}
 @media (max-width:420px){#lb .row .count{display:none}}
+/* icons are the buttons: no outline or fill, just a soft highlight on hover; liked = red heart, saved = filled bookmark */
+.pop .acts{margin:12px 0 8px -9px;gap:4px}
+.act.ic,.act.ic.on,.act.ic[data-like].on{border-color:transparent;background:transparent;color:var(--ink)}
+.act.ic{padding:0 9px}
+.act.ic.on svg{fill:currentColor}
+.act.ic[data-like].on{color:#e0453c}
+.act.ic:hover{background:rgba(127,127,127,.13)}
+.pop .nav button{border-color:transparent!important;background:transparent!important}
+.pop .nav button:hover:not(:disabled){background:rgba(127,127,127,.13)!important}
+.pop .nav{margin-left:-9px;margin-right:-9px}
+#lb .row .lbacts{margin-left:-10px;gap:4px}
+#lb .act.ic,#lb .act.on,#lb .act[data-like].on,#lb .nv{border-color:transparent;background:transparent;color:#f4efe6}
+#lb .act[data-like].on{color:#ff5a4f}
+#lb .act.ic:hover,#lb .nv:hover:not(:disabled){background:rgba(255,255,255,.1)}
+#lb .row .nv:last-child{margin-right:-10px}
 .pop .thumb.ld{min-height:220px;background:linear-gradient(100deg,#1d1c1a 30%,#2b2926 50%,#1d1c1a 70%) 0 0/300% 100%;animation:shim 1.2s linear infinite}
 @keyframes shim{to{background-position:-100% 0}}
 .pop .thumbx{padding:28px 52px 56px;background:#1d1c1a;color:#bdb7ad;font-size:13px;line-height:1.45;text-align:center}
@@ -1003,7 +1018,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796913663';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796917695';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1440,8 +1455,8 @@ const IC={heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4
  layers:'<svg viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg>',info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>',
  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
- pnext:'<svg viewBox="0 0 24 24"><path d="M8.5 20s-5.5-4.6-5.5-8.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 8.8-5.5 8.8z"/><circle cx="8.5" cy="11.2" r="1.7"/><path d="M17 8l4 4-4 4"/></svg>',
- pprev:'<svg viewBox="0 0 24 24"><path d="M15.5 20s-5.5-4.6-5.5-8.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 8.8-5.5 8.8z"/><circle cx="15.5" cy="11.2" r="1.7"/><path d="M7 8l-4 4 4 4"/></svg>',
+ pnext:'<svg viewBox="0 0 24 24"><path d="M7.5 20s-5.5-4.6-5.5-8.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 8.8-5.5 8.8z"/><circle cx="7.5" cy="11.2" r="1.7"/><path d="M18 8l4 4-4 4"/></svg>',
+ pprev:'<svg viewBox="0 0 24 24"><path d="M16.5 20s-5.5-4.6-5.5-8.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 8.8-5.5 8.8z"/><circle cx="16.5" cy="11.2" r="1.7"/><path d="M6 8l-4 4 4 4"/></svg>',
  book:'<svg viewBox="0 0 24 24"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>',
  flag:'<svg viewBox="0 0 24 24"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h12l-2.5 4 2.5 4h-12"/></svg>'};
@@ -1786,6 +1801,6 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796913663"></script>
+<script src="community.js?v=1796917695"></script>
 </body>
 </html>
