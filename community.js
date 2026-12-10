@@ -870,13 +870,15 @@
     const r = await fetch(`${SB}/rest/v1/comments?select=id&target_type=eq.${type}&target_id=eq.${encodeURIComponent(id)}&status=eq.visible`, { method: 'HEAD', headers: { apikey: KEY, Prefer: 'count=exact' } });
     const n = parseInt((r.headers.get('content-range') || '/0').split('/')[1], 10) || 0; CCOUNT.set(k, n); return n;
   }
+  // public like count for a photo (likes are readable by everyone; saves are private)
+  window.PP_likeCount = async u => { const r = await fetch(`${SB}/rest/v1/reactions?select=user_id&kind=eq.like&target_type=eq.archive&target_id=eq.${encodeURIComponent(u)}`, { method: 'HEAD', headers: { apikey: KEY, Prefer: 'count=exact' } }); if (!r.ok) return null; return parseInt((r.headers.get('content-range') || '/0').split('/')[1], 10) || 0; };
   // add a Comment button next to Like / Save / Share on every photo
   if (typeof actsHTML === 'function') {
     const _acts = actsHTML;
     actsHTML = function (it, dark) {
       const h = _acts(it, dark), key = 'archive' + it.u, n = CCOUNT.get(key);
-      if (!CCOUNT.has(key)) commentCount('archive', it.u).then(c => { if (c) document.querySelectorAll('[data-cmt]').forEach(b => { if (b.dataset.cmt === it.u) b.querySelector('span').textContent = 'Comments (' + c + ')'; }); });
-      return h.replace(/<\/div>$/, `<button class="act" data-cmt="${esc(it.u)}">${ICC}<span>${n ? 'Comments (' + n + ')' : 'Comment'}</span></button></div>`);
+      if (!CCOUNT.has(key)) commentCount('archive', it.u).then(c => { if (c) document.querySelectorAll('[data-cmt]').forEach(b => { if (b.dataset.cmt === it.u) b.querySelector('span').textContent = c; }); });
+      return h.replace(/<\/div>$/, `<button class="act ic" data-cmt="${esc(it.u)}" aria-label="Comments" title="Comments">${ICC}<span class="lc">${n || ''}</span></button></div>`);
     };
   }
   if (typeof doAct === 'function') {
