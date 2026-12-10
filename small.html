@@ -1061,7 +1061,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796936730';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796937932';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1655,11 +1655,15 @@ function glStyle(pal,minimal){if(pal==='sat')return satStyle();const P=PAL[pal],
       if(l.type==='symbol'&&l.layout&&/^label_(other|village|borough)$/.test(l.id))l.layout['text-transform']='none'}
   }
   // "park" also holds protected areas such as historic districts (NoHo, SoHo): only shade real parks
+  // the park outline is drawn in the base map's own bright green, which looks noisy outside the city: parks keep only the dark fill
+  st.layers=st.layers.filter(l=>l.id!=='park_outline');
   st.layers.forEach(l=>{if(l.id==='park'||l.id==='park_outline')l.filter=['all',l.filter||true,['!',['in',['get','class'],['literal',['protected_area','historic_district','national_monument']]]]]});
   for(const l of st.layers){const id=l.id,p=l.paint=l.paint||{};
     if(l.type==='background')p['background-color']=P.land;
     else if(l.type==='fill'){const c=id==='water'?P.water:/park/.test(id)?P.park:/wood/.test(id)?P.wood:/grass|pitch|track/.test(id)?P.grass:/residential/.test(id)?P.res:/sand|ice/.test(id)?P.sand:/cemetery|wetland/.test(id)?P.cem:/hospital/.test(id)?P.hosp:/school/.test(id)?P.school:/aeroway/.test(id)?P.aero:/building/.test(id)?P.bld:/road_area/.test(id)?P.path:null;
-      if(c){p['fill-color']=c;delete p['fill-pattern']}if(id==='building'){p['fill-outline-color']=P.bldL;p['fill-opacity']=1}}
+      if(c){p['fill-color']=c;delete p['fill-pattern']}
+      // no bright edges from the base map (parks had a neon green outline): every edge matches its own fill
+      if(id==='building'){p['fill-outline-color']=P.bldL;p['fill-opacity']=1}else if(p['fill-outline-color']!==undefined)p['fill-outline-color']=c||p['fill-color']}
     else if(l.type==='line'){let c;
       if(/^waterway/.test(id))c=P.water2;else if(/park_outline/.test(id))c=P.park2;else if(/boundary/.test(id))c=P.bound;else if(/aeroway/.test(id))c=P.aero;
       else if(/rail/.test(id))c=P.rail;
@@ -1867,7 +1871,7 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796936730"></script>
+<script src="community.js?v=1796937932"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
