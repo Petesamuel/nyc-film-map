@@ -897,6 +897,39 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 #lb .nv:disabled{opacity:.35;cursor:default}
 #lb .act.on{background:#fff;color:#1d1c1a;border-color:#fff}#lb .act[data-like].on{background:#c7362f;color:#fff;border-color:#c7362f}#lb .act.ic{min-width:40px;height:40px;padding:0 11px;font-size:13px}
 @media (max-width:420px){#lb .row .count{display:none}}
+#sv{position:fixed;inset:0;z-index:6000;pointer-events:none}
+#sv.on{pointer-events:auto}
+#sv .svbg{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .3s ease}
+#sv.on .svbg{opacity:1}
+#sv .svs{position:absolute;left:0;right:0;bottom:0;height:calc(100% - max(env(safe-area-inset-top),12px) - 10px);background:var(--paper);color:var(--ink);border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);will-change:transform}
+#sv.on .svs{transform:translateY(0)}
+@media (min-width:900px){#sv .svs{left:50%;right:auto;width:min(1100px,92vw);height:88vh;bottom:6vh;border-radius:12px;transform:translate(-50%,110vh)}#sv.on .svs{transform:translate(-50%,0)}}
+#sv .svh{flex:0 0 auto;padding:8px 10px 8px;border-bottom:1px solid var(--line);touch-action:none;cursor:grab;user-select:none}
+#sv .svgrab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+#sv .svrow{display:flex;align-items:center;gap:4px}
+#sv .svb{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);border-radius:12px;cursor:pointer;padding:0}
+#sv .svb:hover{background:rgba(127,127,127,.13)}#sv .svb:focus:not(:focus-visible){outline:none}@media (min-width:900px){#sv .svgrab{display:none}#sv .svh{cursor:default}}
+#sv .svb svg,#sv .svd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sv .svu{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink);padding:2px 6px;border-radius:12px}
+#sv .svt{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sv .svd{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);max-width:100%;overflow:hidden}
+#sv .svd svg{width:11px;height:11px;flex:0 0 11px}
+#sv .svd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sv .svbody{position:relative;flex:1;min-height:0;background:var(--paper)}
+#sv .svf{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#sv .svspin{position:absolute;left:50%;top:40%;margin:-19px 0 0 -19px;border-color:rgba(127,127,127,.25);border-top-color:var(--ink);display:none;z-index:1}
+#sv.ld .svspin{display:block}
+#sv.ld .svf{opacity:0}
+#sv .svf{transition:opacity .2s}
+#sv .svno{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#sv .svno img{max-width:min(420px,100%);max-height:42vh;border-radius:12px;object-fit:contain}
+#sv .svnt{font-weight:600;font-size:16px;max-width:420px}
+#sv .svno p{margin:0;color:var(--muted);font-size:14px;max-width:340px}
+#sv .svopen,#sv .svcopy{width:min(320px,100%);height:44px;border-radius:12px;font:inherit;font-weight:600;font-size:15px;display:grid;place-items:center;text-decoration:none;cursor:pointer}
+#sv .svopen{background:var(--ink);color:var(--paper);border:0}
+#sv .svcopy{background:transparent;color:var(--ink);border:1px solid var(--line)}
+body.sv-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){#sv .svs,#sv .svbg{transition:none}}
 /* loading circle, centered on the photo while it loads */
 .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -907,7 +940,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 #lb .stage.loading .lbs{display:block}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}}
 /* icons are the buttons: no outline or fill, just a soft highlight on hover; liked = red heart, saved = filled bookmark */
-.pop .acts{margin:12px 0 8px -9px;gap:4px}
+.pop .acts{margin:8px 0 6px -9px;gap:4px}
 .act.ic,.act.ic.on,.act.ic[data-like].on{border-color:transparent;background:transparent;color:var(--ink)}
 .act.ic{padding:0 9px}
 .act.ic.on svg{fill:currentColor}
@@ -1027,7 +1060,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796932113';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796933099';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1252,7 +1285,7 @@ function jumpPin(d){let m=null;
     for(const x of markers){const p=mLL(x);if(TRAIL.p.some(t=>sameP(t,p)))continue;const dd=dist(p,cur);if(dd<bd){bd=dd;m=x}}
     if(!m){toast('No more pins nearby');return}TRAIL.p.push(mLL(m));TRAIL.i++}
   if(!m)return;if(!map.hasLayer(m))m.addTo(layer);m._st.i=0;JUMP=true;map.closePopup();map.panTo(m.getLatLng());m.openPopup();JUMP=false}
-function popupHTML(st){
+function popupHTML(st){setTimeout(()=>typeof keepPlace==='function'&&keepPlace(),0);
   const list=st.items,idx=st.i,it=list[idx],f=FILMS[it.f],src=SOURCES[it.s];
   return `<div class="pop">
     ${it.i?`<div class="tw"><span class="spin tws" aria-hidden="true"></span><img class="blurph" src="${esc(imgUrl(it.i,420))}" alt="" aria-hidden="true" onerror="this.remove()"><img class="thumb ld" data-lb="1" src="${esc(imgUrl(it.i,1100))}" alt="${esc(T(it))}" onload="this.classList.remove('ld');const b=this.parentNode.querySelector('.blurph');if(b)setTimeout(()=>b.remove(),260);popFit()" data-o="${esc(it.i)}" onerror="if(!imgFb(this,this.dataset.o)){const b=this.parentNode.querySelector('.blurph');if(b)b.remove();this.replaceWith(Object.assign(document.createElement('div'),{className:'thumbx',textContent:'This photo could not load. Use the link below to see it on the source site.'}));popFit()}"><button class="fsbtn" data-lb="1" data-fs="1" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>${list.length>1?GBTN(list.length):''}</div>`:(list.length>1?`<div class="tw" style="height:44px">${GBTN(list.length)}</div>`:'')}
@@ -1261,8 +1294,8 @@ function popupHTML(st){
       ${metaOf(it)?`<div class="addr">${esc(metaOf(it))}</div>`:''}
       ${it.d?`<p class="snip">${esc(it.d.length>170?it.d.slice(0,it.d.lastIndexOf(' ',165))+'…':it.d)}</p>`:''}
       ${creditOf(it)?`<div class="scene">${esc(creditOf(it))}</div>`:''}
-      ${actsHTML(it)}
       <a class="go" href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>
+      ${actsHTML(it)}
       <div class="nav"><button class="pj" data-pp="-1" aria-label="Previous nearby pin" title="Previous nearby pin"${TRAIL.i>0?'':' disabled'}>${IC.pprev}</button>${list.length>1?`<button data-d="-1" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${idx+1} of ${list.length}${st.n>1?`<small>${st.n} addresses here</small>`:''}</span><button data-d="1" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:`<span>1 photo here</span>`}<button class="pj" data-pp="1" aria-label="Next nearby pin" title="Next nearby pin">${IC.pnext}</button></div>
     </div></div>`;
 }
@@ -1343,14 +1376,14 @@ function showLB(){
   zReset(false);{const stg=lb.querySelector('.stage'),bl=stg.querySelector('.lbblur');bl.style.backgroundImage=it.i?`url("${imgUrl(it.i,420).replace(/"/g,'%22')}")`:'';stg.classList.add('loading');lbImg.onload=()=>stg.classList.remove('loading');lbImg.alt=T(it)}if(it.i){lbImg.src=imgUrl(it.i,1400);if(lbImg.complete&&lbImg.naturalWidth)lb.querySelector('.stage').classList.remove('loading')}else{lb.querySelector('.stage').classList.remove('loading');lbImg.removeAttribute('src');lbImg.style.display='none';lbNo.hidden=false;lbNo.innerHTML=`There’s no photo for this one.<br><a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>`}
   lb.querySelector('.t').textContent=T(it);
   lb.querySelector('.m').textContent=metaOf(it);lb.querySelector('.m').hidden=!metaOf(it);lb.querySelector('.cr').textContent=creditOf(it);lb.querySelector('.cr').hidden=!creditOf(it);
-  lb.querySelector('.snip').textContent=it.d||'';lb.querySelector('.snip').hidden=!it.d;lb.querySelector('.src').href=it.u;lb.querySelector('.src').textContent=seeOn(it);lb.querySelector('.lbacts').innerHTML=actsHTML(it,true);
+  if(typeof keepPlace==='function')keepPlace();lb.querySelector('.snip').textContent=it.d||'';lb.querySelector('.snip').hidden=!it.d;lb.querySelector('.src').href=it.u;lb.querySelector('.src').textContent=seeOn(it);lb.querySelector('.lbacts').innerHTML=actsHTML(it,true);
   lb.querySelector('.count').textContent=(s.m&&s.m!==seq[0].m?'Nearby pin · ':'')+`${s.k+1} of ${s.n}`;
   lb.querySelector('[data-n="-1"]').disabled=pos===0;lb.querySelector('[data-n="1"]').disabled=pos>=seq.length-1&&MI>=MSEQ.length;
   map.panTo(s.ll,{animate:false});
   [1,2].forEach(k=>{const n=seq[pos+k];if(n)need(n.pin).then(()=>{if(n.it.i){const im=new Image();im.src=imgUrl(n.it.i,1400)}})});
 }
 function step(n){const p=pos+n;lbMore(p);if(p<0||p>=seq.length)return;pos=p;showLB()}
-function closeLB(){const cur=seq[pos];lb.classList.remove('on');lbImg.removeAttribute('src');if(typeof zReset==='function')zReset(false);
+function closeLB(){const cur=seq[pos];setTimeout(()=>typeof keepPlace==='function'&&keepPlace(),50);lb.classList.remove('on');lbImg.removeAttribute('src');if(typeof zReset==='function')zReset(false);
   if(RET){const r=RET;RET=null;const m=cur&&cur.m&&markers.includes(cur.m)?cur.m:r.m,st=m._st,k=cur?st.items.indexOf(cur.it):-1;if(k>=0)st.i=k;
     if(m===r.m)map.setView(r.c,r.z,{animate:false});else{if(!map.hasLayer(m))m.addTo(layer);map.setView(m.getLatLng(),Math.max(r.z,17),{animate:false});pinTrail(m)}
     if(r.pop.isOpen()&&r.pop._source===m)r.pop.setContent(popupHTML(st));else{map.closePopup();m.openPopup()}
@@ -1777,12 +1810,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeD
 // ===== open a shared view: #at=lat,lon,zoom =====
 if(location.hash==='#menu'){history.replaceState(null,'',location.pathname+location.search);addEventListener('load',()=>setTimeout(openDrawer,0))}
 // open the map at a shared spot, and the exact photo when the link names one; returns a promise of the opened item
-function openAtHash(hash){const m=(hash||'').match(/at=(-?[\d.]+),(-?[\d.]+),?(\d+)?,?([0-9a-z]+)?/);if(!m)return Promise.resolve(null);const ll=[+m[1],+m[2]];map.setView(ll,+(m[3]||18),{animate:false});
+function openAtHash(hash){const m=(hash||'').match(/at=(-?[\d.]+),(-?[\d.]+),?(\d+)?,?([0-9a-z]+)?(,p)?/);if(!m)return Promise.resolve(null);const ll=[+m[1],+m[2]];map.setView(ll,+(m[3]||18),{animate:false});
   if(!m[4])return Promise.resolve(null);
   const h=m[4],near=PINS.filter(p=>Math.abs(p.p[0]-ll[0])<0.0008&&Math.abs(p.p[1]-ll[1])<0.0008).sort((a,b)=>(Math.abs(a.p[0]-ll[0])+Math.abs(a.p[1]-ll[1]))-(Math.abs(b.p[0]-ll[0])+Math.abs(b.p[1]-ll[1])));
-  return Promise.all(near.map(need)).then(()=>{for(const p of near){const it=p.x.find(x=>x.u&&uh(x.u)===h);if(it){if(!SHOTS.find(s=>s.it===it))SHOTS.push({it,ll:p.p,pin:p});openLB(it);return it}}return null})}
+  return Promise.all(near.map(need)).then(()=>{for(const p of near){const it=p.x.find(x=>x.u&&uh(x.u)===h);if(it){if(!SHOTS.find(s=>s.it===it))SHOTS.push({it,ll:p.p,pin:p});
+    if(m[5]){const mk=markers.find(x=>x._st&&x._st._l.includes(it));if(mk){if(!map.hasLayer(mk))mk.addTo(layer);const k=mk._st.items.indexOf(it);if(k>=0)mk._st.i=k;mk.openPopup();return it}}
+    openLB(it);return it}}return null})}
 openAtHash(location.hash);
 // the photo being looked at right now (full screen or in a pin), so logging in can bring you back to it
+let HT=0;function keepPlace(){clearTimeout(HT);HT=setTimeout(()=>{let h='';const z=Math.max(map.getZoom(),17);
+  if(lb.classList.contains('on')&&seq[pos])h=shareURL(seq[pos].ll,z,seq[pos].it).split('#')[1];
+  else if(OPENPOP&&OPENPOP.isOpen()&&OPENPOP._source&&OPENPOP._source._st){const st=OPENPOP._source._st,c=OPENPOP._source.getLatLng();h=shareURL([c.lat,c.lng],z,st.items[st.i]).split('#')[1]+',p'}
+  if(document.body.classList.contains('sv-open'))return;
+  const cur=location.hash.slice(1);if(h){if(cur!==h)history.replaceState(history.state,'','#'+h)}else if(/^at=/.test(cur))history.replaceState(history.state,'',location.pathname+location.search)},250)}
+map.on('popupopen popupclose',keepPlace);
 window.PP_curShot=()=>{if(lb.classList.contains('on')&&seq[pos])return{it:seq[pos].it,ll:seq[pos].ll};
   if(OPENPOP&&OPENPOP.isOpen()&&OPENPOP._source&&OPENPOP._source._st){const st=OPENPOP._source._st,c=OPENPOP.getLatLng();return{it:st.items[st.i],ll:[c.lat,c.lng]}}return null};
 window.PP_shareHash=(c)=>shareURL(c.ll,18,c.it).split('#')[1]||'';
@@ -1825,6 +1866,49 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796932113"></script>
+<script src="community.js?v=1796933099"></script>
+<div id="sv" aria-hidden="true"><div class="svbg"></div>
+<div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
+  <div class="svh"><div class="svgrab" aria-hidden="true"></div>
+    <div class="svrow"><button class="svb svx" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <a class="svu" target="_blank" rel="noopener" title="Open in browser"><span class="svt"></span><span class="svd"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span></span></a>
+      <button class="svb svc" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+      <a class="svb svo" target="_blank" rel="noopener" aria-label="Open in browser" title="Open in browser"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a></div></div>
+  <div class="svbody"><span class="spin svspin"></span><iframe class="svf" title="Source page" referrerpolicy="no-referrer-when-downgrade" loading="eager" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+    <div class="svno" hidden><img alt=""><div class="svnt"></div><p>This site only opens in your browser.</p><a class="svopen" target="_blank" rel="noopener">Open in browser</a><button class="svcopy">Copy link</button></div></div>
+</div></div>
+<script>/* in-app viewer: "See it on" slides up a sheet instead of leaving the app */
+(()=>{const sv=document.getElementById('sv'),sh=sv.querySelector('.svs'),fr=sv.querySelector('.svf'),no=sv.querySelector('.svno');
+// sites that allow being shown inside another page (checked Dec 10); the rest get a card with Open in browser / Copy link
+const FRAME_OK=/(^|\.)(nypl\.org|lunaimaging\.com|onthesetofnewyork\.com|blogspot\.com|pastperfectonline\.com|untappedcities\.com|brownstoner\.com|wordpress\.com|movie-locations\.com|filminspector\.com|welcome2thebronx\.com|scoutingny\.com|nysed\.gov|tumblr\.com|thennowmovielocations\.com|silentlocations\.com|evgrieve\.com|digitalcommonwealth\.org|lostnewengland\.com|uwm\.edu|popspotsnyc\.com|contentdm\.oclc\.org|temple\.edu|clevelandart\.org|reelsf\.com|6sqft\.com|villagepreservation\.org|duke\.edu|huntington\.org|unt\.edu|umass\.edu)$/;
+let cur=null,openState=false;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+function open(u,title,img){cur=u;const h=host(u);sv.querySelector('.svt').textContent=title||h;sv.querySelector('.svd span').textContent=h;
+  for(const a of sv.querySelectorAll('.svu,.svo,.svopen'))a.href=u;
+  const ok=FRAME_OK.test(h)&&/^https:/.test(u);sv.classList.toggle('noframe',!ok);sv.classList.add('ld');
+  if(ok){no.hidden=true;fr.hidden=false;fr.src=u;fr.onload=()=>sv.classList.remove('ld')}
+  else{fr.hidden=true;fr.removeAttribute('src');no.hidden=false;sv.classList.remove('ld');const im=no.querySelector('img');im.src=img||'';im.hidden=!img;no.querySelector('.svnt').textContent=title||''}
+  sh.style.transform='';sv.classList.add('on');sv.setAttribute('aria-hidden','false');document.body.classList.add('sv-open');
+  if(!openState){openState=true;history.pushState({sv:1},'',location.href)}
+}
+function close(fromPop){if(!sv.classList.contains('on'))return;sv.classList.remove('on');sv.setAttribute('aria-hidden','true');document.body.classList.remove('sv-open');sh.style.transform='';
+  setTimeout(()=>{if(!sv.classList.contains('on')){fr.removeAttribute('src')}},360);
+  if(openState){openState=false;if(!fromPop)history.back()}}
+addEventListener('popstate',()=>{if(openState)close(true)});
+sv.querySelector('.svx').onclick=()=>close();sv.querySelector('.svbg').onclick=()=>close();
+const copy=()=>{const done=()=>window.toast&&toast('Link copied');if(navigator.clipboard)navigator.clipboard.writeText(cur).then(done,()=>{});else{const t=document.createElement('textarea');t.value=cur;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}};
+sv.querySelector('.svc').onclick=copy;sv.querySelector('.svcopy').onclick=copy;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sv.classList.contains('on')){e.stopImmediatePropagation();close()}},true);
+// swipe the header down to close
+let d=null;const hd=sv.querySelector('.svh');
+hd.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;d={y:e.clientY,t:Date.now(),dy:0};hd.setPointerCapture(e.pointerId);sh.style.transition='none'});
+hd.addEventListener('pointermove',e=>{if(!d)return;d.dy=Math.max(0,e.clientY-d.y);sh.style.transform=`translateY(${d.dy}px)`});
+const end=()=>{if(!d)return;const v=d.dy/Math.max(1,Date.now()-d.t);sh.style.transition='';if(d.dy>120||v>.6)close();else sh.style.transform='';d=null};
+hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+// every "See it on" link opens here
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.go,#lb a.src');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  e.preventDefault();let title='',img='';const c=window.PP_curShot&&PP_curShot();if(c&&c.it&&c.it.u===a.getAttribute('href')){title=(window.T?T(c.it):'');img=c.it.i?(window.imgUrl?imgUrl(c.it.i,600):''):''}
+  open(a.href,title||a.textContent,img)},true);
+window.PP_openSource=open;})();</script>
 </body>
 </html>
