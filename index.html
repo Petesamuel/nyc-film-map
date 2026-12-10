@@ -717,7 +717,7 @@ html,body{margin:0;height:100%;touch-action:manipulation;font-family:Figtree,sys
 #lb.on{display:flex}
 #lb .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;touch-action:none;overflow:hidden}
 #lb img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;cursor:zoom-in}
-#lb img.zoomed{cursor:grab}
+
 #lb img.anim{transition:transform .22s ease}
 #lb .noimg{max-width:320px;text-align:center;color:#cfc5b3;font-size:14px;line-height:1.5;padding:20px}
 #lb .noimg a{color:var(--accent)}
@@ -1018,7 +1018,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796917695';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796918641';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1350,7 +1350,15 @@ lb.querySelector('.x').onclick=closeLB;
 lb.querySelector('.lbacts').addEventListener('click',e=>{const t=e.target.closest('.act');if(t){const s=seq[pos];doAct(t,s.it,s.ll);lb.querySelector('.lbacts').innerHTML=actsHTML(s.it,true)}});
 lb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>step(+b.dataset.n));
 lb.querySelector('.stage').addEventListener('click',e=>{if(e.target===e.currentTarget&&Date.now()-lastTouch>700)closeLB()});
-lbImg.addEventListener('click',e=>{if(Date.now()-lastTouch<700||Z.s>1.01)return;const r=lbImg.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;if(fx<0.33)step(-1);else if(fx>0.67)step(1)});
+// mouse: which part of the photo you're on decides the cursor and what a click does
+const CUR=(()=>{const c=d=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='${d}' fill='none' stroke='#000' stroke-opacity='.55' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><path d='${d}' fill='none' stroke='#fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}") 16 16`;
+  return {prev:c('M19 8l-8 8 8 8')+',w-resize',next:c('M13 8l8 8-8 8')+',e-resize'}})();
+function lbZone(e){if(Z.s>1.01)return 'out';const r=lbImg.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;
+  if(fx<0.33&&pos>0)return 'prev';if(fx>0.67&&!(pos>=seq.length-1&&MI>=MSEQ.length))return 'next';return 'in'}
+function lbCursor(e){if(md)return;const z=lbZone(e);lbImg.style.cursor=z==='prev'?CUR.prev:z==='next'?CUR.next:z==='out'?'zoom-out':'zoom-in'}
+lbImg.addEventListener('mousemove',lbCursor);
+lbImg.addEventListener('click',e=>{if(Date.now()-lastTouch<700||Date.now()-lastDrag<250)return;const z=lbZone(e);
+  if(z==='prev')step(-1);else if(z==='next')step(1);else if(z==='out')zReset(true);else zoomAt(e.clientX,e.clientY,2.5,true);lbCursor(e)});
 document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLB();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='+'||e.key==='='){const r=st.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,Z.s*1.5,true)}if(e.key==='-'){const r=st.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,Z.s/1.5,true)}if(e.key==='0')zReset(true)});
 // ---- photo viewer gestures: pinch / double-tap / wheel zoom, drag to pan, swipe to change photo ----
 const st=lb.querySelector('.stage');
@@ -1391,11 +1399,11 @@ st.addEventListener('touchend',e=>{if(!g)return;const ct=e.changedTouches[0];
       tapTimer=setTimeout(()=>{if(Z.s>1.01)return;if(fx<0.33)step(-1);else if(fx>0.67)step(1);else if(!onImg)closeLB()},onImg?300:0)}}
   g=null});
 // mouse: double-click to zoom, wheel to zoom, drag to pan
-lbImg.addEventListener('dblclick',e=>{e.preventDefault();if(Date.now()-lastTouch<700)return;Z.s>1.01?zReset(true):zoomAt(e.clientX,e.clientY,2.5,true)});
+lbImg.addEventListener('dblclick',e=>e.preventDefault());
 st.addEventListener('wheel',e=>{if(!lb.classList.contains('on'))return;e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);zoomAt(e.clientX,e.clientY,Z.s*Math.exp(-Math.max(-120,Math.min(120,dy))*(e.ctrlKey?.01:.003)),false)},{passive:false});
-let md=null;lbImg.addEventListener('mousedown',e=>{if(Z.s<=1.01)return;e.preventDefault();md={sx:e.clientX,sy:e.clientY,x0:Z.x,y0:Z.y}});
-window.addEventListener('mousemove',e=>{if(!md)return;Z.x=md.x0+e.clientX-md.sx;Z.y=md.y0+e.clientY-md.sy;zClamp();zApply(false)});
-window.addEventListener('mouseup',()=>{md=null});
+let md=null,lastDrag=0;lbImg.addEventListener('mousedown',e=>{if(Z.s<=1.01)return;e.preventDefault();md={sx:e.clientX,sy:e.clientY,x0:Z.x,y0:Z.y,moved:false}});
+window.addEventListener('mousemove',e=>{if(!md)return;if(Math.abs(e.clientX-md.sx)+Math.abs(e.clientY-md.sy)>4){md.moved=true;lbImg.style.cursor='grabbing'}Z.x=md.x0+e.clientX-md.sx;Z.y=md.y0+e.clientY-md.sy;zClamp();zApply(false)});
+window.addEventListener('mouseup',()=>{if(md&&md.moved)lastDrag=Date.now();md=null});
 function render(){
   const kv=document.getElementById('kind').value,dv=DECSEL,q=document.getElementById('q').value.trim().toLowerCase(),fi=sel.value,si=document.getElementById('src').value;
   layer.clearLayers();markers=[];SHOTS=[];let shots=0;
@@ -1416,6 +1424,7 @@ function render(){
     const m=L.circleMarker([pin.p[0],pin.p[1]],{radius:rad(list.length),weight:pinW(rad(list.length)),color:'#16130f',fillColor:colorFor(y),fillOpacity:pinOp()});
     const st={i:0,_l:list,get items(){if(!this._it){const t=makeTabs(this._l);this._it=t.flatMap(tb=>tb.items);this._n=t.length}return this._it},get n(){this.items;return this._n}};m._st=st;m.on('popupopen',()=>addRecent(st.items[0],pin.p));
     m.bindPopup(()=>st.items.every(it=>it._p._ok)?popupHTML(st):'<div class="pop"><div class="thumb ld" style="width:100%;height:240px"></div><div class="meta"><div class="scene">Loading photos…</div></div></div>',{maxWidth:600,minWidth:260,autoPanPaddingTopLeft:[12,124],autoPanPaddingBottomRight:[12,24],className:'wide'});
+    m.on('popupopen',e=>{const pe=e.popup.getElement();if(pe&&!pe._cur){pe._cur=1;pe.addEventListener('mousemove',ev=>{const th=ev.target.closest&&ev.target.closest('.thumb');if(!th)return;const r=th.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width,many=st.items.length>1;th.style.cursor=many&&fx<0.3?CUR.prev:many&&fx>0.7?CUR.next:'zoom-in'})}});
     m.on('popupopen',e=>{OPENPOP=e.popup;pinTrail(m);if(st.items.every(it=>it._p._ok))e.popup.setContent(popupHTML(st));if(!st.items.every(it=>it._p._ok))needAll(st.items).then(()=>{if(e.popup.isOpen())e.popup.setContent(popupHTML(st))});const el=e.popup.getElement();
       let sw=null;el.ontouchstart=ev=>{if(ev.touches.length===1&&ev.target.closest('.thumb'))sw={x:ev.touches[0].clientX,y:ev.touches[0].clientY};else sw=null};
       el.ontouchend=ev=>{if(!sw)return;const dx=ev.changedTouches[0].clientX-sw.x,dy=ev.changedTouches[0].clientY-sw.y;sw=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3&&st.items.length>1){ev.preventDefault();st.i=(st.i+(dx<0?1:-1)+st.items.length)%st.items.length;el._swiped=Date.now();setTimeout(()=>e.popup.setContent(popupHTML(st)),0)}};L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);el.onclick=ev=>{const t=ev.target.closest&&ev.target.closest('[data-g],[data-lb],[data-d],[data-pp],[data-t],[data-like],[data-save],[data-share],[data-cmt]');if(!t)return;if(t.dataset.pp){ev.preventDefault();ev.stopPropagation();if(!t.disabled)jumpPin(+t.dataset.pp);return}if(t.dataset.like!==undefined||t.dataset.save!==undefined||t.dataset.share!==undefined||t.dataset.cmt!==undefined){ev.preventDefault();ev.stopPropagation();doAct(t,st.items[st.i],pin.p);return}ev.preventDefault();ev.stopPropagation();
@@ -1801,6 +1810,6 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796917695"></script>
+<script src="community.js?v=1796918641"></script>
 </body>
 </html>
