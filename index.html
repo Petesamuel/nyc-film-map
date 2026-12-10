@@ -897,6 +897,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 #lb .nv:disabled{opacity:.35;cursor:default}
 #lb .act.on{background:#fff;color:#1d1c1a;border-color:#fff}#lb .act[data-like].on{background:#c7362f;color:#fff;border-color:#c7362f}#lb .act.ic{min-width:40px;height:40px;padding:0 11px;font-size:13px}
 @media (max-width:420px){#lb .row .count{display:none}}
+/* loading circle, centered on the photo while it loads */
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pholder{display:grid!important;place-items:center;animation:none!important;background:#1d1c1a!important;border-radius:0}
+.tw .tws{position:absolute;left:50%;top:50%;margin:-19px 0 0 -19px;z-index:3;display:none;pointer-events:none}
+.tw:has(img.thumb.ld) .tws{display:block}
+#lb .lbs{position:absolute;left:50%;top:50%;margin:-19px 0 0 -19px;z-index:1;display:none;pointer-events:none}
+#lb .stage.loading .lbs{display:block}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}}
 /* icons are the buttons: no outline or fill, just a soft highlight on hover; liked = red heart, saved = filled bookmark */
 .pop .acts{margin:12px 0 8px -9px;gap:4px}
 .act.ic,.act.ic.on,.act.ic[data-like].on{border-color:transparent;background:transparent;color:var(--ink)}
@@ -1018,7 +1027,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796921507';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796921752';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1055,7 +1064,7 @@ window.BUILD='1796921507';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.n
   <div class="gbody"></div>
 </div>
 <div id="lb" role="dialog" aria-modal="true">
-  <div class="stage"><div class="lbblur"></div><button class="x" aria-label="Close">&times;</button><img alt=""><div class="noimg" hidden></div></div>
+  <div class="stage"><div class="lbblur"></div><span class="spin lbs" role="status" aria-label="Loading photo"></span><button class="x" aria-label="Close">&times;</button><img alt=""><div class="noimg" hidden></div></div>
   <div class="bar"><div class="t"></div><div class="m"></div><p class="snip"></p><div class="cr"></div><a class="src" target="_blank" rel="noopener"></a><div class="row"><div class="lbacts"></div><span class="count"></span><button class="nv" data-n="-1" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="nv" data-n="1" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
 </div>
 <div id="scrim" hidden></div>
@@ -1246,7 +1255,7 @@ function jumpPin(d){let m=null;
 function popupHTML(st){
   const list=st.items,idx=st.i,it=list[idx],f=FILMS[it.f],src=SOURCES[it.s];
   return `<div class="pop">
-    ${it.i?`<div class="tw"><img class="blurph" src="${esc(imgUrl(it.i,420))}" alt="" aria-hidden="true" onerror="this.remove()"><img class="thumb ld" data-lb="1" src="${esc(imgUrl(it.i,1100))}" alt="${esc(T(it))}" onload="this.classList.remove('ld');const b=this.parentNode.querySelector('.blurph');if(b)setTimeout(()=>b.remove(),260);popFit()" data-o="${esc(it.i)}" onerror="if(!imgFb(this,this.dataset.o)){const b=this.parentNode.querySelector('.blurph');if(b)b.remove();this.replaceWith(Object.assign(document.createElement('div'),{className:'thumbx',textContent:'This photo could not load. Use the link below to see it on the source site.'}));popFit()}"><button class="fsbtn" data-lb="1" data-fs="1" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>${list.length>1?GBTN(list.length):''}</div>`:(list.length>1?`<div class="tw" style="height:44px">${GBTN(list.length)}</div>`:'')}
+    ${it.i?`<div class="tw"><span class="spin tws" aria-hidden="true"></span><img class="blurph" src="${esc(imgUrl(it.i,420))}" alt="" aria-hidden="true" onerror="this.remove()"><img class="thumb ld" data-lb="1" src="${esc(imgUrl(it.i,1100))}" alt="${esc(T(it))}" onload="this.classList.remove('ld');const b=this.parentNode.querySelector('.blurph');if(b)setTimeout(()=>b.remove(),260);popFit()" data-o="${esc(it.i)}" onerror="if(!imgFb(this,this.dataset.o)){const b=this.parentNode.querySelector('.blurph');if(b)b.remove();this.replaceWith(Object.assign(document.createElement('div'),{className:'thumbx',textContent:'This photo could not load. Use the link below to see it on the source site.'}));popFit()}"><button class="fsbtn" data-lb="1" data-fs="1" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>${list.length>1?GBTN(list.length):''}</div>`:(list.length>1?`<div class="tw" style="height:44px">${GBTN(list.length)}</div>`:'')}
     <div class="body">
       <div class="film">${esc(T(it))}</div>
       ${metaOf(it)?`<div class="addr">${esc(metaOf(it))}</div>`:''}
@@ -1429,7 +1438,7 @@ function render(){
     const ys=list.map(Y).filter(Boolean);const y=ys.length?Math.min(...ys):0;
     const m=L.circleMarker([pin.p[0],pin.p[1]],{radius:rad(list.length),weight:pinW(rad(list.length)),color:'#16130f',fillColor:colorFor(y),fillOpacity:pinOp()});
     const st={i:0,_l:list,get items(){if(!this._it){const t=makeTabs(this._l);this._it=t.flatMap(tb=>tb.items);this._n=t.length}return this._it},get n(){this.items;return this._n}};m._st=st;m.on('popupopen',()=>addRecent(st.items[0],pin.p));
-    m.bindPopup(()=>st.items.every(it=>it._p._ok)?popupHTML(st):'<div class="pop"><div class="thumb ld" style="width:100%;height:240px"></div><div class="meta"><div class="scene">Loading photos…</div></div></div>',{maxWidth:600,minWidth:260,autoPanPaddingTopLeft:[12,124],autoPanPaddingBottomRight:[12,24],className:'wide'});
+    m.bindPopup(()=>st.items.every(it=>it._p._ok)?popupHTML(st):'<div class="pop"><div class="thumb ld pholder" style="width:100%;height:240px" role="status" aria-label="Loading photos"><span class="spin"></span></div></div>',{maxWidth:600,minWidth:260,autoPanPaddingTopLeft:[12,124],autoPanPaddingBottomRight:[12,24],className:'wide'});
     m.on('popupopen',e=>{const pe=e.popup.getElement();if(pe&&!pe._cur){pe._cur=1;pe.addEventListener('mousemove',ev=>{const th=ev.target.closest&&ev.target.closest('.thumb');if(!th)return;const r=th.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width,many=st.items.length>1;th.style.cursor=many&&fx<0.3?CUR.prev:many&&fx>0.7?CUR.next:'zoom-in'})}});
     m.on('popupopen',e=>{OPENPOP=e.popup;pinTrail(m);if(st.items.every(it=>it._p._ok))e.popup.setContent(popupHTML(st));if(!st.items.every(it=>it._p._ok))needAll(st.items).then(()=>{if(e.popup.isOpen())e.popup.setContent(popupHTML(st))});const el=e.popup.getElement();
       let sw=null;el.ontouchstart=ev=>{if(ev.touches.length===1&&ev.target.closest('.thumb'))sw={x:ev.touches[0].clientX,y:ev.touches[0].clientY};else sw=null};
@@ -1816,6 +1825,6 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796921507"></script>
+<script src="community.js?v=1796921752"></script>
 </body>
 </html>
