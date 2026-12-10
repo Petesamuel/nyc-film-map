@@ -1027,7 +1027,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796921752';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796928101';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1227,7 +1227,7 @@ let OPENPOP=null,RET=null;function popFit(){const p=OPENPOP;if(p&&p.isOpen()&&p.
 const GBTN=n=>`<button class="gbtn" data-g="1" aria-label="See all ${n} photos in a grid"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.3"/></svg>${n} photos</button>`;
 // credit lines some archives ask for, shown instead of "via ..."
 // Each institution's own preferred credit line. Blogs and film sites are credited by name.
-const CREDIT={'Library of Congress':'Library of Congress, Prints & Photographs Division','NYPL':'The New York Public Library','Brooklyn Historical Society':'Center for Brooklyn History','Brooklyn Public Library':'Brooklyn Public Library','New-York Historical Society':'New-York Historical Society','National Archives':'National Archives','Smithsonian NMAH':'National Museum of American History, Smithsonian','Queens Public Library':'Queens Public Library Archives','Museum of the City of New York':'Museum of the City of New York','NYC Municipal Archives':'Courtesy NYC Municipal Archives','NYC Landmarks Preservation Commission':'NYC Landmarks Preservation Commission','The Metropolitan Museum of Art':'The Metropolitan Museum of Art','Art Institute of Chicago':'The Art Institute of Chicago','Cleveland Museum of Art':'The Cleveland Museum of Art'};
+const CREDIT={'Library of Congress':'Library of Congress, Prints & Photographs Division','NYPL':'The New York Public Library','Brooklyn Historical Society':'Center for Brooklyn History, Brooklyn Public Library','Brooklyn Public Library':'Brooklyn Public Library','New-York Historical Society':'New-York Historical Society','National Archives':'National Archives','Smithsonian NMAH':'National Museum of American History, Smithsonian','Queens Public Library':'Queens Public Library Archives','Museum of the City of New York':'Museum of the City of New York','NYC Municipal Archives':'Courtesy NYC Municipal Archives','NYC Landmarks Preservation Commission':'NYC Landmarks Preservation Commission','The Metropolitan Museum of Art':'The Metropolitan Museum of Art','Art Institute of Chicago':'The Art Institute of Chicago','Cleveland Museum of Art':'The Cleveland Museum of Art'};
 // collection inside a source, e.g. "Gottscho-Schleisner Collection" at the Library of Congress
 function collOf(it){if(!it.h)return '';const f=FILMS[it.f];if(!f)return '';let t=f.t.replace(/ archive$/,'');const m=t.match(/^(.*) \(Library of Congress\)$/);if(m)t=m[1];return t===SOURCES[it.s]||/^Library of Congress/.test(t)?'':t}
 function creditOf(it){const src=SOURCES[it.s];
@@ -1825,6 +1825,6 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796921752"></script>
+<script src="community.js?v=1796928101"></script>
 </body>
 </html>
