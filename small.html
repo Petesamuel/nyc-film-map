@@ -1061,7 +1061,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796936383';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796936503';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1867,7 +1867,7 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796936383"></script>
+<script src="community.js?v=1796936503"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
@@ -1908,7 +1908,8 @@ hd.addEventListener('pointermove',e=>{if(!d)return;d.dy=Math.max(0,e.clientY-d.y
 const end=()=>{if(!d)return;const v=d.dy/Math.max(1,Date.now()-d.t);sh.style.transition='';if(d.dy>120||v>.6)close();else sh.style.transform='';d=null};
 hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
 // every "See it on" link opens here
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.go,#lb a.src');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+const SV_ON=false; // in-app viewer switched off for now (Dec 10): source links open in a new tab again
+document.addEventListener('click',e=>{if(!SV_ON)return;const a=e.target.closest&&e.target.closest('a.go,#lb a.src');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
   e.preventDefault();let title='',img='';const c=window.PP_curShot&&PP_curShot();if(c&&c.it&&c.it.u===a.getAttribute('href')){title=(window.T?T(c.it):'');img=c.it.i?(window.imgUrl?imgUrl(c.it.i,600):''):''}
   open(a.href,title||a.textContent,img)},true);
 window.PP_openSource=open;})();</script>
