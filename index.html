@@ -789,7 +789,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 .act.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .act.on svg{fill:currentColor}
 .act[data-like].on{background:#c7362f;border-color:#c7362f}
-.pop a.go{display:inline!important;background:none!important;color:var(--muted)!important;padding:0!important;font-weight:500!important;font-size:12.5px;text-decoration:underline!important;text-underline-offset:3px}
+.pop a.go{display:inline-block!important;margin:8px 0 0;background:none!important;color:var(--muted)!important;padding:0!important;font-weight:500!important;font-size:12.5px;text-decoration:underline!important;text-underline-offset:3px}
 .pop .nav{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .pop .nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pop .nav button{width:38px!important;height:38px;min-height:0!important;padding:0!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--paper);display:grid;place-items:center;cursor:pointer}
@@ -898,7 +898,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 #lb .act.on{background:#fff;color:#1d1c1a;border-color:#fff}#lb .act[data-like].on{background:#c7362f;color:#fff;border-color:#c7362f}#lb .act.ic{min-width:40px;height:40px;padding:0 11px;font-size:13px}
 @media (max-width:420px){#lb .row .count{display:none}}
 /* icons are the buttons: no outline or fill, just a soft highlight on hover; liked = red heart, saved = filled bookmark */
-.pop .acts{margin:12px 0 8px -9px;gap:4px}
+.pop .acts{margin:6px 0 8px -9px;gap:4px}
 .act.ic,.act.ic.on,.act.ic[data-like].on{border-color:transparent;background:transparent;color:var(--ink)}
 .act.ic{padding:0 9px}
 .act.ic.on svg{fill:currentColor}
@@ -1018,7 +1018,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796918641';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796920931';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1252,8 +1252,8 @@ function popupHTML(st){
       ${metaOf(it)?`<div class="addr">${esc(metaOf(it))}</div>`:''}
       ${it.d?`<p class="snip">${esc(it.d.length>170?it.d.slice(0,it.d.lastIndexOf(' ',165))+'…':it.d)}</p>`:''}
       ${creditOf(it)?`<div class="scene">${esc(creditOf(it))}</div>`:''}
-      ${actsHTML(it)}
       <a class="go" href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>
+      ${actsHTML(it)}
       <div class="nav"><button class="pj" data-pp="-1" aria-label="Previous nearby pin" title="Previous nearby pin"${TRAIL.i>0?'':' disabled'}>${IC.pprev}</button>${list.length>1?`<button data-d="-1" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${idx+1} of ${list.length}${st.n>1?`<small>${st.n} addresses here</small>`:''}</span><button data-d="1" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:`<span>1 photo here</span>`}<button class="pj" data-pp="1" aria-label="Next nearby pin" title="Next nearby pin">${IC.pnext}</button></div>
     </div></div>`;
 }
