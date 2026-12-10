@@ -1061,7 +1061,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796933099';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796936383';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1867,7 +1867,7 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796933099"></script>
+<script src="community.js?v=1796936383"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
@@ -1881,7 +1881,8 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
 <script>/* in-app viewer: "See it on" slides up a sheet instead of leaving the app */
 (()=>{const sv=document.getElementById('sv'),sh=sv.querySelector('.svs'),fr=sv.querySelector('.svf'),no=sv.querySelector('.svno');
 // sites that allow being shown inside another page (checked Dec 10); the rest get a card with Open in browser / Copy link
-const FRAME_OK=/(^|\.)(nypl\.org|lunaimaging\.com|onthesetofnewyork\.com|blogspot\.com|pastperfectonline\.com|untappedcities\.com|brownstoner\.com|wordpress\.com|movie-locations\.com|filminspector\.com|welcome2thebronx\.com|scoutingny\.com|nysed\.gov|tumblr\.com|thennowmovielocations\.com|silentlocations\.com|evgrieve\.com|digitalcommonwealth\.org|lostnewengland\.com|uwm\.edu|popspotsnyc\.com|contentdm\.oclc\.org|temple\.edu|clevelandart\.org|reelsf\.com|6sqft\.com|villagepreservation\.org|duke\.edu|huntington\.org|unt\.edu|umass\.edu)$/;
+// NYPL and the Landmarks site (lunaimaging) run bot checks that never finish inside another page, so they use the card
+const FRAME_OK=/(^|\.)(onthesetofnewyork\.com|blogspot\.com|pastperfectonline\.com|untappedcities\.com|brownstoner\.com|wordpress\.com|movie-locations\.com|filminspector\.com|welcome2thebronx\.com|scoutingny\.com|nysed\.gov|tumblr\.com|thennowmovielocations\.com|silentlocations\.com|evgrieve\.com|digitalcommonwealth\.org|lostnewengland\.com|uwm\.edu|popspotsnyc\.com|contentdm\.oclc\.org|temple\.edu|clevelandart\.org|reelsf\.com|6sqft\.com|villagepreservation\.org|duke\.edu|huntington\.org|unt\.edu|umass\.edu)$/;
 let cur=null,openState=false;
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 function open(u,title,img){cur=u;const h=host(u);sv.querySelector('.svt').textContent=title||h;sv.querySelector('.svd span').textContent=h;
