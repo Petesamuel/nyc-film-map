@@ -56,6 +56,11 @@
   #cmode{position:fixed;z-index:1000;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;background:var(--paper);border-radius:12px;box-shadow:var(--shadow);padding:3px}
   #cmode button{border:0;background:none;font:600 13px Figtree,sans-serif;color:var(--muted);height:34px;padding:0 14px;border-radius:9px;cursor:pointer}
   #cmode button.on{background:var(--ink);color:var(--paper)}
+  .pop .cby{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+  .pop .cby [data-prof]{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-width:0}
+  .pop .cby [data-prof] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pop .cby .crep{border:0;background:none;padding:6px 0;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .pop .cby .crep:hover{color:var(--ink)}
   .cpopw .leaflet-popup-content-wrapper{background:var(--paper);color:var(--ink)}
   .cpopw .leaflet-popup-content{width:min(calc(100vw - 48px),320px)!important}
   .cpop{padding:12px}
@@ -796,16 +801,79 @@
   function drawPosts() {
     if (!C.layer) C.layer = L.layerGroup();
     C.layer.clearLayers();
-    const sel = (typeof KINDSEL !== 'undefined') ? KINDSEL : new Set();
-    C.posts.filter(p => (!sel.size || sel.has(p.kind || 'p')) && !BLK.has(p.user_id)).forEach(p => {
+    C.shown = C.posts.filter(p => postOk(p) && !BLK.has(p.user_id));
+    C.shown.forEach(p => {
       const m = L.circleMarker([p.lat, p.lon], { pane: 'cpane', radius: 8, weight: 3, color: '#f2b705', fillColor: '#1d1c1a', fillOpacity: 1 });
-      m.bindPopup(() => postPopup(p), { maxWidth: 300, minWidth: 240, className: 'cpopw' });
+      m.bindPopup(() => postPopup(p), { maxWidth: 600, minWidth: 260, autoPanPaddingTopLeft: [12, 124], autoPanPaddingBottomRight: [12, 24], className: 'wide' });
+      m.on('popupopen', e => { try { OPENPOP = e.popup; } catch (x) {} wirePost(e.popup, p); });
       C.layer.addLayer(m);
     });
   }
   if (typeof render === 'function') { const _aa = render; render = function () { const r = _aa.apply(this, arguments); if (C.loaded && C.posts.length) drawPosts(); return r; }; }
   map.createPane('cpane'); map.getPane('cpane').style.zIndex = 640;
+  function openPostLink() {
+    const m = location.hash.match(/^#post=([\w-]+)/); if (!m) return;
+    if (C.mode === 'archive') setMode('both');
+    loadPosts().then(() => { setTimeout(() => {
+      const p = C.posts.find(x => String(x.id) === m[1]); if (!p) return;
+      map.setView([p.lat, p.lon], Math.max(map.getZoom(), 17), { animate: false });
+      C.layer.eachLayer(l => { const ll = l.getLatLng(); if (Math.abs(ll.lat - p.lat) < 1e-9 && Math.abs(ll.lng - p.lon) < 1e-9) l.openPopup(); });
+    }, 300); });
+  }
+  setTimeout(openPostLink, 1200); addEventListener('hashchange', openPostLink);
+  // the map's filters apply to community posts too
+  function postOk(p) {
+    const ks = (typeof KINDSEL !== 'undefined') ? KINDSEL : new Set();
+    if (ks.size && !ks.has(p.kind || 'p')) return false;
+    if (typeof DECSEL !== 'undefined' && DECSEL.size && !decOk(p.year_taken || 0, DECSEL)) return false;
+    if ((typeof FILMSEL !== 'undefined' && FILMSEL.size) || (typeof SRCSEL !== 'undefined' && SRCSEL.size)) return false;
+    const qe = document.getElementById('q'), q = qe ? qe.value.trim().toLowerCase() : '';
+    if (q && !([p.title, p.description, p.place_label, p.photographer, p.profiles && p.profiles.display_name, p.profiles && p.profiles.username].filter(Boolean).join(' ').toLowerCase().includes(q))) return false;
+    return true;
+  }
+  // a post shaped like an archive photo, so likes, saves, share and full screen all work the same way
+  function postItem(p) {
+    if (p._it) return p._it;
+    const by = p.profiles ? (p.profiles.display_name || '@' + p.profiles.username) : 'a contributor';
+    return p._it = { cm: p, h: 1, t: p.title, i: PUB + (p.image_key || ''), u: 'post:' + p.id, d: p.description || '', y: p.year_taken || 0, k: p.kind, l: p.place_label || '',
+      cmMeta: [kindLabel(p), yearLabel(p, 'around '), p.place_label].filter(Boolean).join(' · '),
+      cmCredit: ['Posted by ' + by, p.photographer ? 'Photo: ' + p.photographer : ''].filter(Boolean).join(' · '),
+      cmSrc: p.source_url && /^https?:\/\//i.test(p.source_url) ? p.source_url : '' };
+  }
+  const FS_ICON = '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   function postPopup(p) {
+    const it = postItem(p), thumb = PUB + esc(p.thumb_key || p.image_key);
+    const d = document.createElement('div');
+    d.innerHTML = `<div class="pop">
+      <div class="tw"><span class="spin tws" aria-hidden="true"></span><img class="thumb ld" data-lb="1" src="${PUB + esc(p.image_key)}" alt="${esc(p.title)}" onload="this.classList.remove('ld');if(window.popFit)popFit()" onerror="this.src='${thumb}'"><button class="fsbtn" data-lb="1" aria-label="Full screen">${FS_ICON}</button></div>
+      <div class="body">
+        <div class="film">${esc(p.title)}</div>
+        ${it.cmMeta ? `<div class="addr">${esc(it.cmMeta)}</div>` : ''}
+        ${p.description ? `<p class="snip">${esc(p.description)}</p>` : ''}
+        ${p.photographer ? `<div class="scene">Photo: ${esc(p.photographer)}</div>` : ''}
+        ${it.cmSrc ? `<a class="go" href="${esc(it.cmSrc)}" target="_blank" rel="noopener nofollow ugc">See the original source</a>` : ''}
+        ${actsHTML(it)}
+        <div class="cby"><button data-prof>${avatar(p.profiles, 24)}<span>${esc(p.profiles ? (p.profiles.display_name || '@' + p.profiles.username) : 'a contributor')}</span></button><button class="crep" data-rep>Report</button></div>
+      </div></div>`;
+    return d.firstElementChild;
+  }
+  function wirePost(pop, p) {
+    const el = pop.getElement(); if (!el || el._wired) return; el._wired = 1;
+    L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el);
+    el.addEventListener('click', ev => {
+      const t = ev.target.closest && ev.target.closest('[data-lb],[data-like],[data-save],[data-share],[data-cmt],[data-prof],[data-rep]'); if (!t) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const it = postItem(p);
+      if (t.dataset.prof !== undefined) return openProfile(p.user_id);
+      if (t.dataset.rep !== undefined) return report('post', p.id);
+      if (t.dataset.lb) {   // full screen: this post first, then the nearest posts that match the filters
+        const list = (C.shown || [p]).map(q => ({ it: postItem(q), ll: [q.lat, q.lon], d: (q.lat - p.lat) ** 2 + ((q.lon - p.lon) * Math.cos(p.lat * Math.PI / 180)) ** 2 })).sort((a, b) => a.d - b.d);
+        return window.PP_openLBList(list, 0);
+      }
+      doAct(t, it, [p.lat, p.lon]);
+    });
+  }
+  function postPopupOld(p) {
     const by = p.profiles ? (p.profiles.display_name || '@' + p.profiles.username) : 'a contributor';
     const yr = yearLabel(p, 'around ');
     const d = document.createElement('div'); d.className = 'cpop';
@@ -876,15 +944,17 @@
   if (typeof actsHTML === 'function') {
     const _acts = actsHTML;
     actsHTML = function (it, dark) {
-      const h = _acts(it, dark), key = 'archive' + it.u, n = CCOUNT.get(key);
-      if (!CCOUNT.has(key)) commentCount('archive', it.u).then(c => { if (c) document.querySelectorAll('[data-cmt]').forEach(b => { if (b.dataset.cmt === it.u) b.querySelector('span').textContent = c; }); });
+      const ty = it.cm ? 'post' : 'archive', id = it.cm ? it.cm.id : it.u;
+      const h = _acts(it, dark), key = ty + id, n = CCOUNT.get(key);
+      if (!CCOUNT.has(key)) commentCount(ty, id).then(c => { if (c) document.querySelectorAll('[data-cmt]').forEach(b => { if (b.dataset.cmt === it.u) b.querySelector('span').textContent = c; }); });
       return h.replace(/<\/div>$/, `<button class="act ic" data-cmt="${esc(it.u)}" aria-label="Comments" title="Comments">${ICC}<span class="lc">${n || ''}</span></button></div>`);
     };
   }
   if (typeof doAct === 'function') {
     const _do = doAct;
     doAct = function (btn, it, ll) {
-      if (btn.dataset.cmt !== undefined) { openComments('archive', it.u); return; }
+      if (btn.dataset.cmt !== undefined) { if (it.cm) openComments('post', it.cm.id); else openComments('archive', it.u); return; }
+      if (btn.dataset.share !== undefined && it.cm) { const url = location.href.split('#')[0] + '#post=' + it.cm.id; if (navigator.share) navigator.share({ title: it.t, url }).catch(() => {}); else { try { navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) {} } return; }
       if (!signedIn() && (btn.dataset.like !== undefined || btn.dataset.save !== undefined)) { const a = btn.dataset.like !== undefined ? 'like' : 'save'; remember(a, { it, ll }); openAuth(a); return; }
       return _do(btn, it, ll);
     };

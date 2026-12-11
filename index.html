@@ -1060,7 +1060,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796998638';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797003675';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1263,16 +1263,16 @@ const GBTN=n=>`<button class="gbtn" data-g="1" aria-label="See all ${n} photos i
 const CREDIT={'Library of Congress':'Library of Congress, Prints & Photographs Division','NYPL':'The New York Public Library','Brooklyn Historical Society':'Center for Brooklyn History, Brooklyn Public Library','Brooklyn Public Library':'Brooklyn Public Library','New-York Historical Society':'New-York Historical Society','National Archives':'National Archives','Smithsonian NMAH':'National Museum of American History, Smithsonian','Queens Public Library':'Queens Public Library Archives','Museum of the City of New York':'Museum of the City of New York','NYC Municipal Archives':'Courtesy NYC Municipal Archives','NYC Landmarks Preservation Commission':'NYC Landmarks Preservation Commission','The Metropolitan Museum of Art':'The Metropolitan Museum of Art','Art Institute of Chicago':'The Art Institute of Chicago','Cleveland Museum of Art':'The Cleveland Museum of Art'};
 // collection inside a source, e.g. "Gottscho-Schleisner Collection" at the Library of Congress
 function collOf(it){if(!it.h)return '';const f=FILMS[it.f];if(!f)return '';let t=f.t.replace(/ archive$/,'');const m=t.match(/^(.*) \(Library of Congress\)$/);if(m)t=m[1];return t===SOURCES[it.s]||/^Library of Congress/.test(t)?'':t}
-function creditOf(it){const src=SOURCES[it.s];
+function creditOf(it){if(it.cm)return it.cmCredit||'';const src=SOURCES[it.s];
   if(!it.h)return '';
   const inst=CREDIT[src],coll=collOf(it),base=inst?(coll&&!inst.includes(coll)?coll+', '+inst.replace(', Prints & Photographs Division',''):inst):src;
   return it.p?(inst?`${it.p} / ${base}`:`Photo: ${it.p}, via ${src}`):(base===src?'':base)}
-function metaOf(it){const f=FILMS[it.f];
+function metaOf(it){if(it.cm)return it.cmMeta||'';const f=FILMS[it.f];
   if(!it.h)return [(T(it)||'').includes(String(f.y))?'':f.y,it.c?'Scene: '+it.c:'',it.l].filter(Boolean).join(' · ');
   const t=(T(it)||'').toLowerCase(),l=it.l||'';
   return [l&&!t.includes(l.toLowerCase())?l:'',it.y||''].filter(Boolean).join(' · ')}
 const COURTESY=new Set(['The Bronx County Historical Society']);
-const seeOn=it=>COURTESY.has(SOURCES[it.s])?'Courtesy of '+SOURCES[it.s]:(it.d?'See more on ':'See it on ')+SOURCES[it.s];
+const seeOn=it=>it.cm?(it.cmSrc?'See the original source':''):COURTESY.has(SOURCES[it.s])?'Courtesy of '+SOURCES[it.s]:(it.d?'See more on ':'See it on ')+SOURCES[it.s];
 // "next nearby pin": walks outward to the closest pin not visited yet; "previous" walks back along the same trail
 const TRAIL={p:[],i:-1};let JUMP=false;
 const sameP=(a,b)=>a&&b&&Math.abs(a[0]-b[0])<1e-7&&Math.abs(a[1]-b[1])<1e-7;
@@ -1361,6 +1361,8 @@ const mLL=m=>{const l=m.getLatLng();return [l.lat,l.lng]};
 const markerOf=it=>markers.find(m=>m._st&&m._st._l.includes(it));
 function lbAdd(m){const ll=mLL(m),its=m._st.items;its.forEach((x,k)=>seq.push({it:x,ll,pin:x._p,m,k,n:its.length}))}
 function lbMore(p){while(seq.length<=p+3&&MI<MSEQ.length)lbAdd(MSEQ[MI++])}
+// full screen for a ready-made list (community posts): same viewer, same order as given
+window.PP_openLBList=(list,idx)=>{seq=list.map((x,k)=>({it:x.it,ll:x.ll,pin:null,k,n:list.length}));pos=Math.max(0,idx||0);MSEQ=[];MI=0;RET=null;showLB();lb.classList.add('on')};
 function openLB(it){
   const mk=markerOf(it),c=map.getCenter(),start=mk?mLL(mk):((SHOTS.find(s=>s.it===it)||{}).ll||[c.lat,c.lng]);
   seq=[];pos=0;
@@ -1376,7 +1378,7 @@ function showLB(){
   zReset(false);{const stg=lb.querySelector('.stage'),bl=stg.querySelector('.lbblur');bl.style.backgroundImage=it.i?`url("${imgUrl(it.i,420).replace(/"/g,'%22')}")`:'';stg.classList.add('loading');lbImg.onload=()=>stg.classList.remove('loading');lbImg.alt=T(it)}if(it.i){lbImg.src=imgUrl(it.i,1400);if(lbImg.complete&&lbImg.naturalWidth)lb.querySelector('.stage').classList.remove('loading')}else{lb.querySelector('.stage').classList.remove('loading');lbImg.removeAttribute('src');lbImg.style.display='none';lbNo.hidden=false;lbNo.innerHTML=`There’s no photo for this one.<br><a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>`}
   lb.querySelector('.t').textContent=T(it);
   lb.querySelector('.m').textContent=metaOf(it);lb.querySelector('.m').hidden=!metaOf(it);lb.querySelector('.cr').textContent=creditOf(it);lb.querySelector('.cr').hidden=!creditOf(it);
-  if(typeof keepPlace==='function')keepPlace();lb.querySelector('.snip').textContent=it.d||'';lb.querySelector('.snip').hidden=!it.d;lb.querySelector('.src').href=it.u;lb.querySelector('.src').textContent=seeOn(it);lb.querySelector('.lbacts').innerHTML=actsHTML(it,true);
+  if(typeof keepPlace==='function')keepPlace();lb.querySelector('.snip').textContent=it.d||'';lb.querySelector('.snip').hidden=!it.d;lb.querySelector('.src').href=it.cm?(it.cmSrc||''):it.u;lb.querySelector('.src').textContent=seeOn(it);lb.querySelector('.src').hidden=!!it.cm&&!it.cmSrc;lb.querySelector('.lbacts').innerHTML=actsHTML(it,true);
   lb.querySelector('.count').textContent=(s.m&&s.m!==seq[0].m?'Nearby pin · ':'')+`${s.k+1} of ${s.n}`;
   lb.querySelector('[data-n="-1"]').disabled=pos===0;lb.querySelector('[data-n="1"]').disabled=pos>=seq.length-1&&MI>=MSEQ.length;
   map.panTo(s.ll,{animate:false});
@@ -1823,6 +1825,7 @@ function openAtHash(hash){const m=(hash||'').match(/at=(-?[\d.]+),(-?[\d.]+),?(\
 openAtHash(location.hash);
 // the photo being looked at right now (full screen or in a pin), so logging in can bring you back to it
 let HT=0;function keepPlace(){clearTimeout(HT);HT=setTimeout(()=>{let h='';const z=Math.max(map.getZoom(),17);
+  if(lb.classList.contains('on')&&seq[pos]&&seq[pos].it.cm)return;
   if(lb.classList.contains('on')&&seq[pos])h=shareURL(seq[pos].ll,z,seq[pos].it).split('#')[1];
   else if(OPENPOP&&OPENPOP.isOpen()&&OPENPOP._source&&OPENPOP._source._st){const st=OPENPOP._source._st,c=OPENPOP._source.getLatLng();h=shareURL([c.lat,c.lng],z,st.items[st.i]).split('#')[1]+',p'}
   if(document.body.classList.contains('sv-open'))return;
@@ -1870,7 +1873,7 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796998638"></script>
+<script src="community.js?v=1797003675"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
