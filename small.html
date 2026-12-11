@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>@font-face{font-family:Figtree;font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/figtree-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Figtree;font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/figtree-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Figtree;font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/figtree-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Figtree;font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/figtree-latin-700-normal.woff2) format('woff2')}#count{display:none!important}
-@media (hover:none) and (pointer:coarse){.leaflet-control-zoom{display:none!important}}
+
 .leaflet-control-attribution{display:none!important}
 body.attr-open .leaflet-control-attribution{display:block!important;position:fixed;z-index:1100;left:10px;bottom:calc(62px + env(safe-area-inset-bottom));margin:0!important;max-width:min(300px,calc(100vw - 20px));background:var(--paper)!important;color:var(--muted);border-radius:12px;padding:10px 12px!important;font-size:12px;line-height:1.5;white-space:normal;box-shadow:var(--shadow)}
 body.attr-open .leaflet-control-attribution a{color:inherit!important;text-decoration:underline;text-underline-offset:2px}
@@ -1061,7 +1061,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1796986550';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1796998638';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1871,7 +1871,7 @@ requestAnimationFrame(()=>{const b=document.getElementById('boot');if(b){b.class
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},450)})();
 </script>
-<script src="community.js?v=1796986550"></script>
+<script src="community.js?v=1796998638"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
