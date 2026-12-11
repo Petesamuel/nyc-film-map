@@ -769,7 +769,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #1d1c
 .leaflet-bottom.leaflet-left .leaflet-control-attribution{margin-bottom:0}
 .leaflet-bar{border:0!important;box-shadow:var(--shadow)!important;border-radius:12px!important;overflow:hidden}
 .leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important;color:var(--ink)!important;border-bottom-color:var(--line)!important;font-size:20px!important}
-.locbtn{display:grid!important;place-items:center}
+.locbtn{display:grid!important;place-items:center}.leaflet-control-zoom a{display:grid!important;place-items:center}.leaflet-control-zoom a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .locbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .leaflet-control-attribution{font-size:10px}
 /* popup */
@@ -1061,7 +1061,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1797006317';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797010241';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1712,7 +1712,7 @@ function appearHTML(){
   <button class="btn ghost reset" data-resetpref>Reset to defaults</button></div>`}
 
 // ===== map controls: zoom + locate =====
-L.control.zoom({position:'bottomright'}).addTo(map);
+L.control.zoom({position:'bottomright',zoomInText:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20M8 10.5h5M10.5 8v5"/></svg>',zoomOutText:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20M8 10.5h5"/></svg>'}).addTo(map);
 map.attributionControl.setPrefix(false);map.attributionControl.setPosition('bottomleft');
 const AttrBtn=L.Control.extend({options:{position:'bottomleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar');const a=L.DomUtil.create('a','attrbtn',d);a.href='#';a.textContent='i';a.title='Map credits';a.setAttribute('role','button');a.setAttribute('aria-label','Map credits');
   L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);document.body.classList.toggle('attr-open')});map.on('click movestart',()=>document.body.classList.remove('attr-open'));document.addEventListener('click',e=>{if(!e.target.closest('.attrbtn,.leaflet-control-attribution'))document.body.classList.remove('attr-open')},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('attr-open')});L.DomEvent.disableClickPropagation(d);return d}});new AttrBtn().addTo(map);
@@ -1880,7 +1880,7 @@ window.showWelcome=function(force){let seen=false;try{seen=!!localStorage.getIte
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},force?0:450)};
 showWelcome(false);
 </script>
-<script src="community.js?v=1797006317"></script>
+<script src="community.js?v=1797010241"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
