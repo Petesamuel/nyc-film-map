@@ -1023,6 +1023,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 /* welcome card, shown once */
 #welcome{position:fixed;inset:0;z-index:4500;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,19,17,.45)}
 #welcome .wc{width:min(380px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden}
+#welcome .wimgb{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;position:relative}#welcome .wimgb:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 #welcome .wimg{display:block;width:100%;height:150px;object-fit:cover;background:#2a2926;filter:grayscale(1)}
 #welcome .wb{padding:18px 20px 20px}
 #welcome h2{margin:0 0 4px;font-size:20px;font-weight:700;line-height:1.25}
@@ -1030,6 +1031,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 #welcome ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
 #welcome li{display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.4}
 #welcome li span.wi{flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+#welcome li svg.wdot circle{fill:#8b5cf6;stroke:var(--paper);stroke-width:2.2}
 #welcome li span.wi.wadd{background:var(--accent,#f2b705);color:#1d1c1a}#welcome li span.wi.wadd svg{stroke-width:2.6}
 #welcome li svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #welcome .btn{width:100%;height:44px;font-size:15px}
@@ -1062,7 +1064,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 <script>window.PREF_OVERRIDE={pins:'s',show:'zoom'};</script>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1797010241';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797010772';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1091,7 +1093,7 @@ window.BUILD='1797010241';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.n
 <div id="map"></div>
 <div id="boot" role="status" aria-live="polite"><i class="mk" aria-hidden="true"></i><p>Loading the map</p><div class="bar"><i></i></div></div>
 </div>
-<div id="gal" role="dialog" aria-modal="true" aria-label="All photos at this pin">
+<div id="gal" role="dialog" aria-modal="true" aria-label="All photos at this dot">
   <div class="ghead"><button class="gx" aria-label="Close gallery"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="gt"><b></b><small></small></div>
     <div class="gseg" role="group" aria-label="Gallery layout"><button data-gv="grid" aria-label="Grid"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.3"/></svg></button><button data-gv="large" aria-label="Large photos"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="6" rx="1.3"/><rect x="1" y="9" width="14" height="6" rx="1.3"/></svg></button></div></div>
@@ -1285,7 +1287,7 @@ function jumpPin(d){let m=null;
   else if(TRAIL.i<TRAIL.p.length-1){TRAIL.i++;m=markerAt(TRAIL.p[TRAIL.i])}
   else{const cur=TRAIL.p[TRAIL.i];if(!cur)return;let bd=Infinity;
     for(const x of markers){const p=mLL(x);if(TRAIL.p.some(t=>sameP(t,p)))continue;const dd=dist(p,cur);if(dd<bd){bd=dd;m=x}}
-    if(!m){toast('No more pins nearby');return}TRAIL.p.push(mLL(m));TRAIL.i++}
+    if(!m){toast('No more dots nearby');return}TRAIL.p.push(mLL(m));TRAIL.i++}
   if(!m)return;if(!map.hasLayer(m))m.addTo(layer);m._st.i=0;JUMP=true;map.closePopup();map.panTo(m.getLatLng());m.openPopup();JUMP=false}
 function popupHTML(st){setTimeout(()=>typeof keepPlace==='function'&&keepPlace(),0);
   const list=st.items,idx=st.i,it=list[idx],f=FILMS[it.f],src=SOURCES[it.s];
@@ -1298,7 +1300,7 @@ function popupHTML(st){setTimeout(()=>typeof keepPlace==='function'&&keepPlace()
       ${creditOf(it)?`<div class="scene">${esc(creditOf(it))}</div>`:''}
       <a class="go" href="${esc(it.u)}" target="_blank" rel="noopener">${esc(seeOn(it))}</a>
       ${actsHTML(it)}
-      <div class="nav"><button class="pj" data-pp="-1" aria-label="Previous nearby pin" title="Previous nearby pin"${TRAIL.i>0?'':' disabled'}>${IC.pprev}</button>${list.length>1?`<button data-d="-1" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${idx+1} of ${list.length}${st.n>1?`<small>${st.n} addresses here</small>`:''}</span><button data-d="1" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:`<span>1 photo here</span>`}<button class="pj" data-pp="1" aria-label="Next nearby pin" title="Next nearby pin">${IC.pnext}</button></div>
+      <div class="nav"><button class="pj" data-pp="-1" aria-label="Previous nearby dot" title="Previous nearby dot"${TRAIL.i>0?'':' disabled'}>${IC.pprev}</button>${list.length>1?`<button data-d="-1" aria-label="Previous photo" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${idx+1} of ${list.length}${st.n>1?`<small>${st.n} addresses here</small>`:''}</span><button data-d="1" aria-label="Next photo" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:`<span>1 photo here</span>`}<button class="pj" data-pp="1" aria-label="Next nearby dot" title="Next nearby dot">${IC.pnext}</button></div>
     </div></div>`;
 }
 
@@ -1381,7 +1383,7 @@ function showLB(){
   lb.querySelector('.t').textContent=T(it);
   lb.querySelector('.m').textContent=metaOf(it);lb.querySelector('.m').hidden=!metaOf(it);lb.querySelector('.cr').textContent=creditOf(it);lb.querySelector('.cr').hidden=!creditOf(it);
   if(typeof keepPlace==='function')keepPlace();lb.querySelector('.snip').textContent=it.d||'';lb.querySelector('.snip').hidden=!it.d;lb.querySelector('.src').href=it.cm?(it.cmSrc||''):it.u;lb.querySelector('.src').textContent=seeOn(it);lb.querySelector('.src').hidden=!!it.cm&&!it.cmSrc;lb.querySelector('.lbacts').innerHTML=actsHTML(it,true);
-  lb.querySelector('.count').textContent=(s.m&&s.m!==seq[0].m?'Nearby pin · ':'')+`${s.k+1} of ${s.n}`;
+  lb.querySelector('.count').textContent=(s.m&&s.m!==seq[0].m?'Nearby dot · ':'')+`${s.k+1} of ${s.n}`;
   lb.querySelector('[data-n="-1"]').disabled=pos===0;lb.querySelector('[data-n="1"]').disabled=pos>=seq.length-1&&MI>=MSEQ.length;
   map.panTo(s.ll,{animate:false});
   [1,2].forEach(k=>{const n=seq[pos+k];if(n)need(n.pin).then(()=>{if(n.it.i){const im=new Image();im.src=imgUrl(n.it.i,1400)}})});
@@ -1583,7 +1585,7 @@ function openPanel(p){const body=dpanel.querySelector('.dbody'),title=dpanel.que
   const emptySt=(ic,h,t)=>`<div class="emptyst"><span class="ei">${ic}</span><b>${h}</b><p>${t}</p><button class="btn ghost" data-browse>Explore the map</button></div>`;
   if(p==='saved'){title.textContent='Saved';list(SAVES,'save',emptySt(IC.save,'No saved photos yet','Tap Save on any photo to keep it here for later.'))}
   if(p==='liked'){title.textContent='Liked';list(LIKES,'like',emptySt(IC.heart,'No liked photos yet','Tap Like on photos you love and find them all here.'))}
-  if(p==='recent'){title.textContent='Recently viewed';list(RECENT,'',emptySt(IC.clock,'Nothing here yet','Pins you open show up here so you can find them again.'));if(RECENT.length)body.insertAdjacentHTML('beforeend','<div class="form"><button class="btn ghost" data-clear="recent">Clear history</button></div>')}
+  if(p==='recent'){title.textContent='Recently viewed';list(RECENT,'',emptySt(IC.clock,'Nothing here yet','Dots you open show up here so you can find them again.'));if(RECENT.length)body.insertAdjacentHTML('beforeend','<div class="form"><button class="btn ghost" data-clear="recent">Clear history</button></div>')}
   if(p==='places'){title.textContent='Your addresses';
     body.innerHTML=`<div class="form"><input id="placeIn" placeholder="Add an address, e.g. 165 Mott St"><button class="btn" id="placeAdd">Add</button></div>
       <div class="form" style="padding-top:0"><button class="btn ghost" id="placeHere">${'Add my current location'}</button></div>`+
@@ -1708,8 +1710,8 @@ function appearHTML(){
   return `<div class="set">
   <h4>Theme</h4>${seg('theme',[['light','Light'],['gray','Gray'],['dark','Dark'],['auto','Auto']])}
   <p class="hint">Auto uses Gray or Dark to match your device.</p>
-  <h4>Show pins</h4>${seg('show',[['always','Always'],['close','Up close']])}
-  <p class="hint">Always shows pins at every zoom level. Up close shows them once you zoom in a few blocks. Searches and filters always show their pins.</p>
+  <h4>Show dots</h4>${seg('show',[['always','Always'],['close','Up close']])}
+  <p class="hint">Always shows dots at every zoom level. Up close shows them once you zoom in a few blocks. Searches and filters always show their dots.</p>
   <button class="btn ghost reset" data-resetpref>Reset to defaults</button></div>`}
 
 // ===== map controls: zoom + locate =====
@@ -1738,7 +1740,7 @@ const HEATBTN=new HeatBtn().addTo(map);
     const T={minimal:sv(0),detailed:sv(1),satellite:'url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12318/9650)'};
     const cur=PREF.map;
     card.innerHTML=`<div class="lchead"><b>Map type</b><button class="lcx" aria-label="Close">${IC.close||'×'}</button></div><div class="lcrow">${[['minimal','Minimal'],['detailed','Detailed'],['satellite','Satellite']].map(([v,n])=>`<button class="lct${cur===v?' on':''}" data-map="${v}" aria-pressed="${cur===v}"><i style="background:${T[v]} center/cover"></i><span>${n}</span></button>`).join('')}</div>
-      <div class="lchead sub"><b>Pin size</b></div><div class="psl"><i class="d1"></i><input type="range" id="pscale" min="0.6" max="2.6" step="0.05" value="${PS()}" aria-label="Pin size"><i class="d2"></i></div>`;
+      <div class="lchead sub"><b>Dot size</b></div><div class="psl"><i class="d1"></i><input type="range" id="pscale" min="0.6" max="2.6" step="0.05" value="${PS()}" aria-label="Dot size"><i class="d2"></i></div>`;
     const sl=card.querySelector('#pscale');sl.oninput=()=>{PREF.pscale=+sl.value;markers.forEach(m=>{const r=rad(m._n||1);m.setRadius(r);m.setStyle({weight:pinW(r)})})};sl.onchange=()=>{savePref();render()}};
   const open=o=>{card.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o)draw()};
   btn.onclick=e=>{e.preventDefault();e.stopPropagation();open(card.hidden)};
@@ -1868,20 +1870,22 @@ window.showWelcome=function(force){let seen=false;try{seen=!!localStorage.getIte
   if(document.getElementById('welcome'))return;
   if(!force&&(seen||/at=|post=/.test(location.hash)||location.protocol==='file:'))return;
   const W=document.createElement('div');W.id='welcome';W.setAttribute('role','dialog');W.setAttribute('aria-modal','true');W.setAttribute('aria-labelledby','wTitle');
-  W.innerHTML=`<div class="wc"><img class="wimg" src="icons/welcome.jpg" alt="The Flatiron Building after a snowstorm, around 1905"><div class="wb">
+  W.innerHTML=`<div class="wc"><button type="button" class="wimgb" id="wImg" aria-label="See this photo on the map"><img class="wimg" src="icons/welcome.jpg" alt="The Flatiron Building after a snowstorm, around 1905"></button><div class="wb">
     <h2 id="wTitle">Old New York, on one map</h2><p class="wsub">Old photos, paintings and film scenes, pinned to the corner where they were taken, plus photos shared by people like you.</p>
-    <ul><li><span class="wi">${IC.pin}</span>Tap a pin to see what was there</li>
+    <ul><li><span class="wi"><svg viewBox="0 0 24 24" class="wdot"><circle cx="12" cy="12" r="5"/></svg></span>Tap a dot to see what was there</li>
     <li><span class="wi"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>Swipe or tap the sides of a photo for the next one</li>
     <li><span class="wi"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>Filter by type, decade or source at the top</li>
-    <li><span class="wi wadd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Have old photos of your own? Tap the yellow + to add them to the map</li></ul>
+    <li><span class="wi wadd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Have old photos of your own? Tap the yellow + to post them</li></ul>
     <button class="btn" id="wGo">Start exploring</button><p class="wcr">Photo: Detroit Publishing Co., Library of Congress</p></div></div>`;
   const done=()=>{try{localStorage.setItem('pp.welcomed','1')}catch(e){}W.remove()};
   W.addEventListener('click',e=>{if(e.target===W||e.target.id==='wGo')done()});
+  // the photo on top opens its own dot: Flatiron Building after a snowstorm (Library of Congress)
+  W.querySelector('#wImg').onclick=()=>{done();const u='https://www.loc.gov/item/2016809413/';map.setView([40.741059,-73.989642],18,{animate:false});setTimeout(()=>openAtHash('#at=40.741059,-73.989642,18,'+uh(u)+',p'),300)};
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&W.isConnected){done();document.removeEventListener('keydown',k)}});
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},force?0:450)};
 showWelcome(false);
 </script>
-<script src="community.js?v=1797010241"></script>
+<script src="community.js?v=1797010772"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
