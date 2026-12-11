@@ -8,68 +8,115 @@
 @font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(../vendor/fonts/figtree-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(../vendor/fonts/figtree-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(../vendor/fonts/figtree-latin-700-normal.woff2) format("woff2")}
-:root{--ink:#1d1c1a;--paper:#fff;--accent:#f2b705;--muted:#6f6b64;--line:#e7e4df;--soft:#f5f4f1;--good:#2f7d4f;--bad:#b3261e;--warn:#9a6700}
+:root{--ink:#1d1c1a;--paper:#fff;--accent:#f2b705;--muted:#6f6b64;--line:#e7e4df;--soft:#f5f4f1;--good:#2f7d4f;--bad:#b3261e;--warn:#9a6700;--hd:56px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--soft);color:var(--ink);font:400 15px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
-header.bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
-header.bar b{font-size:17px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+header.bar{position:sticky;top:0;z-index:30;height:var(--hd);background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px}
+header.bar b{font-size:17px;white-space:nowrap}
+header.bar a,header.bar button{white-space:nowrap}
 header.bar .sp{flex:1}
-header.bar a,header.bar button{color:#fff;background:none;border:0;cursor:pointer;font-size:14px;text-decoration:none;padding:6px 10px;border-radius:12px}
+header.bar a,header.bar button{color:#fff;background:none;border:0;cursor:pointer;font-size:14px;text-decoration:none;padding:7px 12px;border-radius:12px}
 header.bar a:hover,header.bar button:hover{background:rgba(255,255,255,.12)}
 header.bar .who{font-size:13px;opacity:.75}
-.wrap{max-width:1280px;margin:0 auto;padding:18px}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - var(--hd))}
+.side{background:#fff;border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:var(--hd);height:calc(100vh - var(--hd));overflow:auto}
+.side h4{font-size:12px;font-weight:600;color:var(--muted);margin:16px 12px 6px}
+.side h4:first-child{margin-top:4px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:9px 12px;border-radius:12px;cursor:pointer;text-align:left;font-weight:600;color:var(--ink)}
+.nav:hover{background:var(--soft)}
+.nav[aria-current=page]{background:var(--ink);color:#fff}
+.nav span{flex:1}
+.nav .c{flex:none;font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--accent);color:var(--ink);font-size:12px;font-weight:700;line-height:22px;text-align:center}
+.nav .c.red{background:var(--bad);color:#fff}
+main{min-width:0;padding:22px 26px 60px}
+.ttl{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.ttl h1{font-size:24px;margin:0;line-height:1.2}
+.ttl p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.ttl .sp{flex:1}
 .gate{max-width:420px;margin:12vh auto;background:#fff;border-radius:12px;padding:28px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .gate h1{font-size:24px;margin:0 0 8px}
 .gate p{color:var(--muted);margin:0 0 18px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #dadce0;border-radius:12px;padding:10px 18px;font-weight:600;cursor:pointer}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .kpi{background:#fff;border-radius:12px;padding:12px 14px}
 .kpi .n{font-size:26px;font-weight:700;line-height:1.1}
 .kpi .l{font-size:13px;color:var(--muted)}
 .kpi .s{font-size:12px;color:var(--good)}
-.needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px}
-.need{background:#fff;border-radius:12px;padding:14px;border-left:5px solid var(--accent);cursor:pointer;text-align:left;border-top:0;border-right:0;border-bottom:0;width:100%}
-.need.zero{border-left-color:var(--line);opacity:.7}
-.need b{display:block;font-size:22px}
+.needs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.need{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px;border:0;cursor:pointer;text-align:left;width:100%}
+.need .ic{width:40px;height:40px;border-radius:12px;background:#fff4cc;color:var(--warn);display:grid;place-items:center;flex:none}
+.need.red .ic{background:#fbe4e2;color:var(--bad)}
+.need.zero .ic{background:var(--soft);color:var(--muted)}
+.need b{display:block;font-size:20px;line-height:1.1}
 .need span{color:var(--muted);font-size:13px}
-.need em{display:block;font-style:normal;font-size:12px;color:var(--bad);font-weight:600;margin-top:2px}
+.need:hover{box-shadow:0 0 0 1px var(--line)}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px}
 .card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
 .card h2 .sp{flex:1}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:400}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .chart svg{width:100%;height:170px;display:block}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
-.tabs button{border:0;background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
-.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
-.tabs button .c{margin-left:6px;font-size:12px;background:var(--accent);color:var(--ink);border-radius:12px;padding:1px 7px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.tools input,.tools select{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.tools input,.tools select{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:40px}
 .tools input{flex:1;min-width:180px}
+.seg{display:flex;background:#fff;border-radius:12px;padding:3px;gap:2px;border:1px solid var(--line)}
+.seg button{border:0;background:none;border-radius:9px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.count{color:var(--muted);font-size:14px;margin-left:auto}
+.bulk{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:8px 10px 8px 16px;margin-bottom:10px;position:sticky;top:calc(var(--hd) + 8px);z-index:12}
+.bulk span{flex:1;font-weight:600}
+.bulk .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.bulk .btn.no{background:var(--bad);border-color:var(--bad);color:#fff}
 table{width:100%;border-collapse:collapse;background:#fff}
 .tbl{background:#fff;border-radius:12px;overflow:clip}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--muted);font-weight:600;background:#fbfaf8;position:sticky;top:52px;cursor:pointer;user-select:none;white-space:nowrap}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fbfaf8;position:sticky;top:var(--hd);z-index:2;white-space:nowrap}
+th[data-sort]{cursor:pointer;user-select:none}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:#fbfaf6}
+tbody tr.sel{background:#fff9e3}
 td small{display:block;color:var(--muted);font-size:12px}
-.th{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--soft);display:block}
+td.ck,th.ck{width:42px;padding-right:0}
+td.ra{width:1%;white-space:nowrap;text-align:right}
+.ckb{width:18px;height:18px;accent-color:var(--ink);cursor:pointer;display:block}
+.th{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--soft);display:block}
 .pill{display:inline-block;font-size:12px;font-weight:600;border-radius:12px;padding:2px 8px;background:var(--soft);white-space:nowrap}
 .pill.pending,.pill.new,.pill.open,.pill.in_progress{background:#fff4cc;color:var(--warn)}
 .pill.approved,.pill.done,.pill.resolved,.pill.visible{background:#e3f3e8;color:var(--good)}
-.pill.rejected,.pill.removed,.pill.banned,.pill.declined,.pill.hidden{background:#fbe4e2;color:var(--bad)}
+.pill.rejected,.pill.removed,.pill.banned,.pill.declined,.pill.hidden,.pill.flag{background:#fbe4e2;color:var(--bad)}
 .pill.dmca{background:var(--bad);color:#fff}
-.empty{color:var(--muted);padding:24px;text-align:center;background:#fff;border-radius:12px}
+.pill.fresh{background:var(--accent);color:var(--ink)}
+.ib{width:34px;height:34px;border-radius:12px;border:0;background:none;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;padding:0;vertical-align:middle}
+.ib svg.i{width:18px;height:18px}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.ib.no:hover{background:#fbe4e2;color:var(--bad)}
+.ib.ok:hover{background:#e3f3e8;color:var(--good)}
+.empty{color:var(--muted);padding:40px 24px;text-align:center;background:#fff;border-radius:12px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .more{display:block;margin:10px auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;cursor:pointer}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.qc{background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.qc .im{position:relative;background:var(--soft);aspect-ratio:4/3;cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+.qc .im img{width:100%;height:100%;object-fit:contain;display:block}
+.qc .im .pill{position:absolute;left:10px;top:10px}
+.qc .bd{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:4px}
+.qc .bd b{font-size:15px}
+.qc .bd p{margin:0;font-size:13px;color:var(--muted)}
+.qc .bd .st{color:var(--ink);font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qc .bd .fr{color:var(--bad);font-weight:600}
+.qc .ac{display:flex;gap:8px;padding:0 14px 14px}
+.qc .ac .btn{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.qc .ac .btn.sq{flex:0 0 40px;padding:0}
 .panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#fff;z-index:40;box-shadow:-8px 0 30px rgba(0,0,0,.15);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s}
 .panel.open{transform:none}
 .panel header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .panel header b{flex:1;font-size:16px}
-.panel header button{border:0;background:var(--soft);border-radius:12px;width:34px;height:34px;cursor:pointer;font-size:18px}
+.panel header button{border:0;background:var(--soft);border-radius:12px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center;padding:0}
 .panel .bd{overflow:auto;padding:16px;flex:1}
 .panel .big{width:100%;max-height:340px;object-fit:contain;background:var(--soft);border-radius:12px;margin-bottom:12px}
 .panel dl{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;margin:0 0 14px;font-size:14px}
@@ -77,17 +124,20 @@ td small{display:block;color:var(--muted);font-size:12px}
 .panel dd{margin:0;word-break:break-word}
 .panel h3{font-size:14px;margin:18px 0 8px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.btn svg.i{width:17px;height:17px}
 a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.ok{background:var(--good);color:#fff;border-color:var(--good)}
 .btn.no{color:var(--bad);border-color:#f0c4c0}
+.btn.nofill{background:var(--bad);color:#fff;border-color:var(--bad)}
 .note{background:var(--soft);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px}
 .note small{display:block;color:var(--muted);font-size:12px}
+.note.warn{background:#fbe4e2}
 .ef{display:grid;gap:12px;margin:0 0 14px}
 .ef label{display:grid;gap:5px;font-size:13px;font-weight:600}
 .ef label[hidden]{display:none}
-.ef input[type=text],.ef input[type=number],.ef select{width:100%;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;background:#fff}
+.ef input[type=text],.ef input[type=number],.ef select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;background:#fff}
 .ef .er{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .ef .ck{display:flex;align-items:center;gap:6px;font-weight:400;min-height:40px}
 .ef .hint{margin:0;font-size:13px;color:var(--muted)}
@@ -101,16 +151,34 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .reasons.on{display:flex}
 .reasons button{text-align:left}
 .srcbar{height:8px;background:var(--accent);border-radius:4px}
-.cols2{display:grid;grid-template-columns:2fr 1fr;gap:14px}
-@media (max-width:860px){.cols2{grid-template-columns:1fr}.hide-sm{display:none}th{top:48px}}
-@media (max-width:600px){header.bar .who{display:none}.wrap{padding:12px}.kpis,.needs{grid-template-columns:1fr 1fr;gap:8px}.kpi .n{font-size:22px}.need{padding:10px 12px}.need b{font-size:20px}th,td{padding:8px 6px;font-size:14px}.th{width:44px;height:44px}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none}}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.word{display:inline-flex;align-items:center;gap:2px;background:var(--soft);border-radius:12px;padding:3px 3px 3px 12px;font-size:14px}
+.word .ib{width:28px;height:28px}
+.word .ib svg.i{width:15px;height:15px}
+.addw{display:flex;gap:8px}
+.addw input{flex:1;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}
+.hide-sm{}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:sticky;top:var(--hd);z-index:20;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .side h4{display:none}
+  .side{align-items:center}
+  .nav{flex:none;width:auto;padding:8px 12px;white-space:nowrap}
+  .nav svg.i{display:none}
+  th{top:calc(var(--hd) + 58px)}
+  .bulk{top:calc(var(--hd) + 64px)}
+  main{padding:16px 14px 60px}
+  .hide-sm{display:none}
+}
+@media (max-width:600px){header.bar .who,header.bar .lg{display:none}header.bar{gap:6px;padding:0 10px}.kpis,.needs{grid-template-columns:1fr 1fr;gap:8px}.kpi .n{font-size:22px}.need{padding:10px}.need .ic{width:34px;height:34px}.need b{font-size:18px}th,td{padding:8px 6px;font-size:14px}.th{width:44px;height:44px}.ttl h1{font-size:21px}}
 </style>
 </head>
 <body>
-<header class="bar"><img src="../icons/mark-white.svg" alt="" style="width:30px;height:auto;display:block"><b>PastPost admin</b><span class="sp"></span><span class="who" id="who"></span><a href="../">Map</a><button id="out" hidden>Log out</button></header>
-<div class="wrap" id="app"><div class="gate"><h1>Loading…</h1></div></div>
+<header class="bar"><img src="../icons/mark-white.svg" alt="" style="width:30px;height:auto;display:block"><b><span class="lg">PastPost </span>Admin</b><span class="sp"></span><span class="who" id="who"></span><a href="../"><span class="lg">Back to the </span>Map</a><button id="out" hidden>Log out</button></header>
+<div id="app"><div class="gate"><h1>Loading…</h1></div></div>
 <div class="shade" id="shade"></div>
-<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Details"><header><b id="ptitle"></b><button id="pclose" aria-label="Close">×</button></header><div class="bd" id="pbody"></div></aside>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Details"><header><b id="ptitle"></b><button id="pclose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="bd" id="pbody"></div></aside>
 <div class="toast" id="toast" role="status"></div>
 <script src="../vendor/supabase.js"></script>
 <script>
@@ -123,15 +191,30 @@ const kindLabel = p => p.kind === 'o' ? 'Other: ' + (p.kind_other || '?') : (KIN
 const yearLabel = p => !p.year_taken ? '' : p.year_decade ? p.year_taken + 's' : (p.year_approx ? 'About ' : '') + p.year_taken;
 const DECADES = Array.from({ length: 20 }, (_, i) => 1830 + i * 10);
 const RIGHTS = { own_photo: 'Took it themselves', family_photo: 'Family collection', permission: 'Has permission', public_domain: 'Public domain' };
-const REJECT = ['Not in New York City', 'Wrong or unclear location', 'Copyright: not theirs to share', 'Low quality or duplicate', 'Breaks the rules'];
+const REJECT = ['Wrong or unclear location', 'Copyright: not theirs to share', 'Low quality or duplicate', 'Breaks the rules'];
 const REMOVE = ['Copyright: removed after a rights complaint', 'Breaks the rules', 'Removed by moderator'];
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => (n || 0).toLocaleString('en-US');
 const when = d => { if (!d) return '—'; const t = new Date(d), s = (Date.now() - t) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; if (s < 86400 * 7) return Math.round(s / 86400) + ' d ago'; return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: t.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
-const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200); };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2400); };
 const sb = window.SB_CLIENT = supabase.createClient(SB, KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
-const S = { tab: new URLSearchParams(location.search).get('tab') || 'review', data: {}, users: [], q: '', f: '', sort: null, shown: 100 };
+const SEEN_KEY = 'pp_admin_seen_comments';
+const S = { tab: new URLSearchParams(location.search).get('tab') || 'overview', data: {}, users: [], q: '', f: null, sort: null, shown: 100, sel: new Set(),
+  seenC: (() => { try { return +localStorage.getItem(SEEN_KEY) || 0; } catch (e) { return 0; } })() };
+const I = {
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', review: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+  flag: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>', report: '<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17v.2"/>',
+  shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>', posts: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+  comment: '<path d="M4 5h16v11H9l-5 4z"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.5 2.4 3.5 5.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', words: '<path d="M4 6h16M7 12h10M10 18h4"/>', archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', check: '<path d="M5 12l5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  hide: '<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.5M6.1 7.6C4 9.2 3 12 3 12s4 6 9 6c1.5 0 2.9-.4 4.1-1"/>',
+  show: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  open: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const ib = (a, k, label, cls) => `<button type="button" class="ib ${cls || ''}" data-qa="${a}" aria-label="${esc(label)}" title="${esc(label)}">${ic(k)}</button>`;
 
 // ---------- sign in ----------
 async function start() {
@@ -139,7 +222,7 @@ async function start() {
   if (!session) return gate('Sign in with your admin Google account to continue.', true);
   const { data: prof } = await sb.from('profiles').select('role,banned,username').eq('id', session.user.id).maybeSingle();
   $('#who').textContent = session.user.email; $('#out').hidden = false;
-  if (!prof || prof.role !== 'admin' || prof.banned) return gate('This account doesn’t have admin access.', false);
+  if (!prof || prof.role !== 'admin' || prof.banned) return gate('This page is only for the PastPost admin.', false);
   await load(); render();
 }
 function gate(msg, showBtn) {
@@ -153,59 +236,104 @@ async function load() {
   const q = (t, f) => f(sb.from(t)).then(r => r.data || []);
   const tt = await sb.from('post_types').select('code,label,sort').order('sort');
   if (!tt.error && tt.data && tt.data.length) { TYPES_TABLE = true; KIND = Object.fromEntries(tt.data.map(t => [t.code, t.label])); }
-  const [stats, act, users, posts, reports, takedowns, feedback, comments, notes, archive] = await Promise.all([
+  const [stats, act, users, posts, reports, takedowns, feedback, comments, notes, archive, fprof, words] = await Promise.all([
     sb.rpc('admin_stats').then(r => r.data || {}),
     sb.rpc('admin_activity', { days: 30 }).then(r => r.data || []),
     sb.rpc('admin_users').then(r => r.data || []),
-    q('posts', t => t.select('*').order('created_at', { ascending: false }).limit(2000)),
+    q('posts', t => t.select('*').order('created_at', { ascending: false }).limit(3000)),
     q('reports', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
     q('takedown_requests', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
     q('feedback', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
-    q('comments', t => t.select('*').order('created_at', { ascending: false }).limit(1000)),
+    q('comments', t => t.select('*').order('created_at', { ascending: false }).limit(3000)),
     q('admin_notes', t => t.select('*').order('created_at', { ascending: true }).limit(5000)),
-    fetch('../d/stats.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    fetch('../d/stats.json').then(r => r.ok ? r.json() : null).catch(() => null),
+    sb.from('profiles').select('id,flagged,flag_reason,bio').eq('flagged', true).then(r => r.error ? [] : r.data || []),
+    sb.from('flag_words').select('word').order('word').then(r => r.error ? null : (r.data || []).map(x => x.word))
   ]);
   const byId = {}; users.forEach(u => byId[u.id] = u);
-  Object.assign(S, { stats, act, users, byId, archive, data: { posts, reports, takedowns, feedback, comments }, notes });
+  fprof.forEach(f => { if (byId[f.id]) Object.assign(byId[f.id], { flagged: true, flag_reason: f.flag_reason, bio: f.bio }); });
+  Object.assign(S, { stats, act, users, byId, archive, words, data: { posts, reports, takedowns, feedback, comments }, notes });
 }
-const uname = id => { const u = S.byId[id]; return u ? (u.display_name || '@' + u.username) : 'Deleted user'; };
+const uname = id => { const u = S.byId[id]; return u ? (u.display_name || '@' + u.username) : 'Deleted account'; };
 const notesFor = (t, id) => S.notes.filter(n => n.target_type === t && n.target_id === String(id));
 const isDmca = t => t.goodfaith && t.perjury && t.signature;
+const flaggedRows = () => [
+  ...S.data.posts.filter(p => p.flagged && p.status !== 'removed' && p.status !== 'rejected').map(r => ({ ft: 'post', r, when: r.created_at, reason: r.flag_reason })),
+  ...S.data.comments.filter(c => c.flagged).map(r => ({ ft: 'comment', r, when: r.created_at, reason: r.flag_reason })),
+  ...S.users.filter(u => u.flagged).map(r => ({ ft: 'user', r, when: r.created_at, reason: r.flag_reason }))
+].sort((a, b) => new Date(b.when) - new Date(a.when));
+const newComments = () => S.data.comments.filter(c => new Date(c.created_at).getTime() > S.seenC);
 
-// ---------- page ----------
-const TABS = [
-  ['review', 'Review photos', () => S.data.posts.filter(p => p.status === 'pending').length],
-  ['reports', 'Reports', () => S.data.reports.filter(r => r.status === 'open').length],
-  ['takedowns', 'Removal requests', () => S.data.takedowns.filter(r => r.status === 'new' || r.status === 'in_progress').length],
-  ['feedback', 'Feedback', () => S.data.feedback.filter(r => r.status === 'new').length],
-  ['photos', 'All photos', () => 0], ['people', 'People', () => 0], ['comments', 'Comments', () => 0], ['archive', 'Archive', () => 0]];
+// ---------- navigation ----------
+const NAV = [
+  ['', [['overview', 'Overview', 'home', () => 0]]],
+  ['Moderation', [
+    ['review', 'Review queue', 'review', () => S.data.posts.filter(p => p.status === 'pending').length],
+    ['flagged', 'Flagged', 'flag', () => flaggedRows().length, true],
+    ['reports', 'Reports', 'report', () => S.data.reports.filter(r => r.status === 'open').length, true],
+    ['takedowns', 'Removal requests', 'shield', () => S.data.takedowns.filter(r => r.status === 'new' || r.status === 'in_progress').length, true]]],
+  ['Content', [
+    ['photos', 'Posts', 'posts', () => 0],
+    ['comments', 'Comments', 'comment', () => newComments().length]]],
+  ['Community', [
+    ['people', 'People', 'people', () => 0],
+    ['feedback', 'Feedback', 'mail', () => S.data.feedback.filter(r => r.status === 'new').length]]],
+  ['Settings', [
+    ['words', 'Flag words', 'words', () => 0],
+    ['archive', 'Archive', 'archive', () => 0]]]
+];
+const TITLES = {
+  overview: ['Overview', 'What needs you, and how PastPost is doing.'],
+  review: ['Review queue', 'New posts wait here until you approve them.'],
+  flagged: ['Flagged', 'Posts, comments and profiles the word check caught. Flagged comments stay hidden until you decide.'],
+  reports: ['Reports', 'Things people reported from the map.'],
+  takedowns: ['Removal requests', 'Requests from rights holders and people in photos.'],
+  photos: ['Posts', 'Every community post, live or not. Delete anything, any time.'],
+  comments: ['Comments', 'Every comment on the map, newest first.'],
+  people: ['People', 'Everyone with an account.'],
+  feedback: ['Feedback', 'Messages sent from the feedback form.'],
+  words: ['Flag words', 'Posts, comments and profiles that use these words are flagged for you. Add * to the end to catch longer words (fuck* catches fucking).'],
+  archive: ['Archive', 'The historic photos on the map, by source.']
+};
 function render() {
-  const st = S.stats, a = S.archive, d = S.data;
-  const dm = d.takedowns.filter(t => (t.status === 'new' || t.status === 'in_progress') && isDmca(t)).length;
-  const need = [['review', 'photos waiting for review'], ['reports', 'open reports'], ['takedowns', 'removal requests'], ['feedback', 'new feedback']];
-  app.innerHTML = `
-  <div class="kpis">
-    ${kpi(st.users, 'People signed up', st.users_7d ? '+' + st.users_7d + ' this week' : '')}
-    ${kpi(st.posts_live, 'Community photos live')}
-    ${kpi(st.comments, 'Comments', st.comments_7d ? '+' + st.comments_7d + ' this week' : '')}
-    ${kpi(st.likes, 'Likes')}${kpi(st.saves, 'Saves')}
-    ${a ? kpi(a.images, 'Archive images on the map') + kpi(a.pins, 'Places') + kpi(a.films, 'Films') : ''}
-  </div>
-  <div class="needs">${need.map(([t, l]) => { const n = TABS.find(x => x[0] === t)[2](); return `<button class="need${n ? '' : ' zero'}" data-go="${t}"><b>${n}</b><span>${l}</span>${t === 'takedowns' && dm ? `<em>${dm} formal DMCA notice${dm > 1 ? 's' : ''}: act quickly</em>` : ''}</button>`; }).join('')}</div>
-  <div class="card chart"><h2>Last 30 days<span class="sp"></span><span class="legend"><span><i style="background:var(--ink)"></i>Sign ups</span><span><i style="background:var(--accent)"></i>Photos</span><span><i style="background:#8fb3a0"></i>Comments</span></span></h2>${chart(S.act)}</div>
-  <div class="tabs" role="tablist">${TABS.map(([k, l, c]) => { const n = c(); return `<button role="tab" aria-selected="${S.tab === k}" data-tab="${k}">${l}${n ? `<span class="c">${n}</span>` : ''}</button>`; }).join('')}</div>
-  <div id="list"></div>`;
+  const allTabs = NAV.flatMap(g => g[1]);
+  if (!allTabs.some(t => t[0] === S.tab)) S.tab = 'overview';
+  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Admin sections">${NAV.map(([g, items]) => (g ? `<h4>${g}</h4>` : '') + items.map(([k, l, icon, c, red]) => { const n = c(); return `<button class="nav" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(icon)}<span>${l}</span>${n ? `<i class="c${red ? ' red' : ''}">${n > 999 ? '999+' : n}</i>` : ''}</button>`; }).join('')).join('')}</nav>
+    <main><div class="ttl"><div><h1>${TITLES[S.tab][0]}</h1><p>${TITLES[S.tab][1]}</p></div><span class="sp"></span><button class="ib" id="reload" aria-label="Refresh" title="Refresh"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></button></div><div id="list"></div></main></div>`;
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { setTab(b.dataset.go); $('#list').scrollIntoView({ behavior: 'smooth' }); });
+  $('#reload').onclick = async () => { await load(); render(); toast('Up to date'); };
+  const cur = app.querySelector('.nav[aria-current]'); if (cur && window.innerWidth <= 900) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
   list();
 }
+function setTab(t) {
+  if (S.tab === 'comments' && t !== 'comments') markCommentsSeen();
+  S.tab = t; S.q = ''; S.f = null; S.sort = null; S.shown = 100; S.sel.clear();
+  history.replaceState(null, '', '?tab=' + t); render(); window.scrollTo(0, 0);
+}
+function markCommentsSeen() { S.seenC = Date.now(); try { localStorage.setItem(SEEN_KEY, String(S.seenC)); } catch (e) {} }
+window.addEventListener('pagehide', () => { if (S.tab === 'comments') markCommentsSeen(); });
 const kpi = (n, l, s) => `<div class="kpi"><div class="n">${fmt(n)}</div><div class="l">${l}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
-function setTab(t) { S.tab = t; S.q = ''; S.f = ''; S.sort = null; S.shown = 100; history.replaceState(null, '', '?tab=' + t); render(); }
+function overview(box) {
+  const st = S.stats, a = S.archive, d = S.data;
+  const dm = d.takedowns.filter(t => (t.status === 'new' || t.status === 'in_progress') && isDmca(t)).length;
+  const need = [['review', 'review', 'posts to review'], ['flagged', 'flag', 'flagged items', true], ['reports', 'report', 'open reports', true], ['takedowns', 'shield', dm ? `removal requests, ${dm} formal DMCA` : 'removal requests', true], ['comments', 'comment', 'new comments'], ['feedback', 'mail', 'new feedback']];
+  const cnt = k => NAV.flatMap(g => g[1]).find(x => x[0] === k)[3]();
+  box.innerHTML = `<div class="needs">${need.map(([t, icon, l, red]) => { const n = cnt(t); return `<button class="need${n ? (red ? ' red' : '') : ' zero'}" data-go="${t}"><span class="ic">${ic(icon)}</span><span><b>${n}</b><span>${l}</span></span></button>`; }).join('')}</div>
+  <div class="kpis">
+    ${kpi(st.users, 'People signed up', st.users_7d ? '+' + st.users_7d + ' this week' : '')}
+    ${kpi(st.posts_live, 'Community posts live')}
+    ${kpi(st.comments, 'Comments', st.comments_7d ? '+' + st.comments_7d + ' this week' : '')}
+    ${kpi(st.likes, 'Likes')}${kpi(st.saves, 'Saves')}
+    ${a ? kpi(a.images, 'Archive images') + kpi(a.pins, 'Places') + kpi(a.films, 'Films') : ''}
+  </div>
+  <div class="card chart"><h2>Last 30 days<span class="sp"></span><span class="legend"><span><i style="background:var(--ink)"></i>Sign ups</span><span><i style="background:var(--accent)"></i>Posts</span><span><i style="background:#8fb3a0"></i>Comments</span></span></h2>${chart(S.act)}</div>`;
+  box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go));
+}
 function chart(rows) {
   if (!rows.length) return '<p class="empty">No data yet.</p>';
   const W = 900, H = 170, pad = 22, max = Math.max(3, ...rows.map(r => Math.max(r.signups, r.posts, r.comments)));
   const bw = (W - pad) / rows.length, y = v => H - 18 - (v / max) * (H - 30);
-  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily sign ups, photos and comments">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily sign ups, posts and comments">`;
   for (let g = 0; g <= 2; g++) { const v = Math.round(max * g / 2); s += `<line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="0" y="${y(v) + 4}" font-size="10" fill="#999">${v}</text>`; }
   rows.forEach((r, i) => { const x = pad + i * bw, w = Math.max(2, bw / 3 - 1);
     [[r.signups, 'var(--ink)'], [r.posts, 'var(--accent)'], [r.comments, '#8fb3a0']].forEach(([v, c], k) => { if (v) s += `<rect x="${x + k * (w + 1)}" y="${y(v)}" width="${w}" height="${H - 18 - y(v)}" fill="${c}" rx="1"><title>${r.day}: ${v}</title></rect>`; });
@@ -214,54 +342,143 @@ function chart(rows) {
 }
 
 // ---------- lists ----------
-const VIEWS = {
-  review: { rows: () => S.data.posts.filter(p => p.status === 'pending').reverse(), empty: 'Nothing waiting. Every photo has been reviewed.', type: 'post',
-    head: ['', 'Photo', 'From', 'Where', 'Sent'], row: p => [thumb(p), `<b>${esc(p.title)}</b><small>${esc(kindLabel(p))}${p.year_taken ? ' · ' + yearLabel(p) : ''} · ${esc(RIGHTS[p.rights] || p.rights)}</small>`, esc(uname(p.user_id)), esc(p.place_label || ''), when(p.created_at)] },
-  photos: { rows: () => S.data.posts, type: 'post', filters: [['', 'Any status'], ['approved', 'Live'], ['pending', 'Waiting'], ['rejected', 'Rejected'], ['removed', 'Removed']], filter: (p, f) => p.status === f,
-    search: p => p.title + ' ' + (p.place_label || '') + ' ' + uname(p.user_id),
-    head: ['', 'Photo', 'From', 'Status', 'Added'], row: p => [thumb(p), `<b>${esc(p.title)}</b><small>${esc(p.place_label || '')}</small>`, esc(uname(p.user_id)), pill(p.status), when(p.created_at)] },
-  people: { rows: () => S.users, type: 'user', filters: [['', 'Everyone'], ['posted', 'Shared photos'], ['waiting', 'Has photos waiting'], ['strikes', 'Has copyright strikes'], ['banned', 'Banned'], ['week', 'Joined this week']],
-    filter: (u, f) => f === 'posted' ? u.posts_live > 0 : f === 'waiting' ? u.posts_pending > 0 : f === 'strikes' ? u.copyright_strikes > 0 : f === 'banned' ? u.banned : f === 'week' ? Date.now() - new Date(u.created_at) < 7 * 864e5 : true,
-    search: u => [u.email, u.username, u.display_name, u.neighborhood].join(' '),
-    head: ['Person', 'Joined', 'Last seen', 'Photos', 'Comments', 'Likes', 'Strikes'], sortable: [null, 'created_at', 'last_sign_in_at', 'posts_live', 'comments', 'likes', 'copyright_strikes'],
-    row: u => [`<b>${esc(u.display_name || '@' + u.username)}</b>${u.role === 'admin' ? ' <span class="pill">admin</span>' : ''}${u.banned ? ' <span class="pill banned">banned</span>' : ''}<small>${esc(u.email)} · @${esc(u.username)}</small>`, when(u.created_at), when(u.last_sign_in_at), u.posts_live + (u.posts_pending ? ` <small>${u.posts_pending} waiting</small>` : ''), u.comments, u.likes, u.copyright_strikes ? `<span class="pill rejected">${u.copyright_strikes} of 3</span>` : ''] },
-  reports: { rows: () => S.data.reports, type: 'report', filters: [['open', 'Open'], ['', 'All'], ['resolved', 'Resolved'], ['dismissed', 'Dismissed']], filter: (r, f) => r.status === f, deff: 'open',
-    head: ['Reason', 'About', 'From', 'Status', 'When'], row: r => [`<b>${esc(r.reason.replace('_', ' '))}</b>${r.details ? `<small>${esc(r.details.slice(0, 90))}</small>` : ''}`, esc(targetLabel(r.target_type, r.target_id)), r.reporter_id ? esc(uname(r.reporter_id)) : 'Visitor', pill(r.status), when(r.created_at)] },
-  takedowns: { rows: () => S.data.takedowns, type: 'takedown', filters: [['open', 'New and in progress'], ['', 'All'], ['done', 'Done'], ['declined', 'Declined']], filter: (r, f) => f === 'open' ? (r.status === 'new' || r.status === 'in_progress') : r.status === f, deff: 'open',
-    search: r => [r.name, r.email, r.org, r.images].join(' '),
-    head: ['From', 'Asking', 'Status', 'When'], row: r => [`<b>${esc(r.name)}</b>${isDmca(r) ? ' <span class="pill dmca">DMCA</span>' : ''}<small>${esc(r.org || r.email)}</small>`, esc(r.ask) + `<small>${esc(r.images.slice(0, 80))}</small>`, pill(r.status), when(r.created_at)] },
-  feedback: { rows: () => S.data.feedback, type: 'feedback', filters: [['new', 'New'], ['', 'All'], ['done', 'Done'], ['ignored', 'Ignored']], filter: (r, f) => r.status === f, deff: 'new',
-    search: r => [r.type, r.message, r.email].join(' '),
-    head: ['Type', 'Message', 'From', 'Status', 'When'], row: r => [esc(r.type), esc(r.message.slice(0, 120)), esc(r.email || (r.user_id ? uname(r.user_id) : 'Visitor')), pill(r.status), when(r.created_at)] },
-  comments: { rows: () => S.data.comments, type: 'comment', filters: [['', 'All'], ['visible', 'Visible'], ['hidden', 'Hidden']], filter: (r, f) => r.status === f,
-    search: r => r.body + ' ' + uname(r.user_id),
-    head: ['Comment', 'By', 'On', 'Status', 'When'], row: r => [esc(r.body.slice(0, 140)), esc(uname(r.user_id)), esc(targetLabel(r.target_type, r.target_id)), pill(r.status), when(r.created_at)] }
-};
 const thumb = p => `<img class="th" loading="lazy" alt="" src="${PUB + esc(p.thumb_key || p.image_key)}">`;
 const pill = s => `<span class="pill ${esc(s)}">${esc({ approved: 'live', pending: 'waiting', in_progress: 'in progress' }[s] || s)}</span>`;
-function targetLabel(t, id) { if (t === 'post') { const p = S.data.posts.find(x => x.id === id); return p ? 'Photo: ' + p.title : 'Photo (deleted)'; } if (t === 'profile') return 'Person: ' + uname(id); if (t === 'comment') { const c = S.data.comments.find(x => x.id === id); return c ? 'Comment: ' + c.body.slice(0, 40) : 'Comment'; } return 'Archive photo'; }
+const flagPill = r => r.flagged ? ' <span class="pill flag" title="' + esc(r.flag_reason || '') + '">flagged</span>' : '';
+function targetLabel(t, id, r) {
+  if (t === 'post') { const p = S.data.posts.find(x => x.id === id); return p ? 'Post: ' + p.title : 'Post (deleted)'; }
+  if (t === 'profile') return 'Person: ' + uname(id);
+  if (t === 'comment') { const c = S.data.comments.find(x => x.id === id); return c ? 'Comment: ' + c.body.slice(0, 40) : 'Comment (deleted)'; }
+  if (t === 'message') return 'Message' + (r && r.subject_id ? ' from ' + uname(r.subject_id) : '');
+  return 'Archive photo';
+}
+const VIEWS = {
+  photos: { rows: () => S.data.posts, type: 'post', bulk: true, filters: [['', 'All'], ['approved', 'Live'], ['pending', 'Waiting'], ['rejected', 'Rejected'], ['removed', 'Removed']], filter: (p, f) => p.status === f,
+    search: p => p.title + ' ' + (p.place_label || '') + ' ' + uname(p.user_id) + ' ' + (p.description || ''),
+    head: ['', 'Post', 'By', 'Status', 'Added', ''], row: p => [thumb(p), `<b>${esc(p.title)}</b><small>${esc(p.place_label || '')}</small>`, esc(uname(p.user_id)), pill(p.status) + flagPill(p), when(p.created_at), ib('map', 'pin', 'Open on the map') + ib('del', 'trash', 'Delete post', 'no')] },
+  comments: { rows: () => S.data.comments, type: 'comment', bulk: true, filters: [['', 'All'], ['new', 'New'], ['visible', 'Visible'], ['hidden', 'Hidden'], ['flagged', 'Flagged']], filter: (r, f) => f === 'new' ? new Date(r.created_at).getTime() > S.seenC : f === 'flagged' ? r.flagged : r.status === f,
+    search: r => r.body + ' ' + uname(r.user_id), empty: 'No comments yet.',
+    head: ['Comment', 'By', 'On', 'Status', 'When', ''], row: r => [`${new Date(r.created_at).getTime() > S.seenC ? '<span class="pill fresh">new</span> ' : ''}${esc(r.body.slice(0, 160))}`, esc(uname(r.user_id)), esc(targetLabel(r.target_type, r.target_id)), pill(r.status) + flagPill(r), when(r.created_at), (r.status === 'visible' ? ib('hide', 'hide', 'Hide comment') : ib('show', 'show', 'Show comment', 'ok')) + ib('del', 'trash', 'Delete comment', 'no')] },
+  flagged: { rows: flaggedRows, type: 'flag', empty: 'Nothing flagged. The word check will put anything it catches here.', filters: [['', 'All'], ['post', 'Posts'], ['comment', 'Comments'], ['user', 'Profiles']], filter: (x, f) => x.ft === f,
+    head: ['What', 'Content', 'By', 'Why', 'When', ''], row: x => [x.ft === 'post' ? thumb(x.r) : `<span class="pill">${x.ft === 'comment' ? 'comment' : 'profile'}</span>`,
+      x.ft === 'post' ? `<b>${esc(x.r.title)}</b><small>${esc((x.r.description || '').slice(0, 100))}</small>` : x.ft === 'comment' ? esc(x.r.body.slice(0, 160)) : `<b>${esc(x.r.display_name || '@' + x.r.username)}</b><small>${esc((x.r.bio || '').slice(0, 100))}</small>`,
+      esc(x.ft === 'user' ? '@' + x.r.username : uname(x.r.user_id)), `<span style="color:var(--bad);font-size:13px;font-weight:600">${esc(x.reason || 'Flagged')}</span>`, when(x.when),
+      ib('fine', 'check', 'Looks fine', 'ok') + (x.ft === 'user' ? ib('open', 'open', 'Open profile') : ib('del', 'trash', x.ft === 'post' ? 'Delete post' : 'Delete comment', 'no'))] },
+  people: { rows: () => S.users, type: 'user', filters: [['', 'Everyone'], ['posted', 'Posted'], ['waiting', 'Has posts waiting'], ['flagged', 'Flagged'], ['strikes', 'Has strikes'], ['banned', 'Banned'], ['week', 'Joined this week']],
+    filter: (u, f) => f === 'posted' ? u.posts_live > 0 : f === 'waiting' ? u.posts_pending > 0 : f === 'flagged' ? u.flagged : f === 'strikes' ? u.copyright_strikes > 0 : f === 'banned' ? u.banned : f === 'week' ? Date.now() - new Date(u.created_at) < 7 * 864e5 : true,
+    search: u => [u.email, u.username, u.display_name, u.neighborhood].join(' '),
+    head: ['Person', 'Joined', 'Last seen', 'Posts', 'Comments', 'Strikes'], sortable: [null, 'created_at', 'last_sign_in_at', 'posts_live', 'comments', 'copyright_strikes'],
+    row: u => [`<b>${esc(u.display_name || '@' + u.username)}</b>${u.role === 'admin' ? ' <span class="pill">admin</span>' : ''}${u.banned ? ' <span class="pill banned">banned</span>' : ''}${flagPill(u)}<small>${esc(u.email)} · @${esc(u.username)}</small>`, when(u.created_at), when(u.last_sign_in_at), u.posts_live + (u.posts_pending ? ` <small>${u.posts_pending} waiting</small>` : ''), u.comments, u.copyright_strikes ? `<span class="pill rejected">${u.copyright_strikes} of 3</span>` : ''] },
+  reports: { rows: () => S.data.reports, type: 'report', filters: [['open', 'Open'], ['', 'All'], ['resolved', 'Resolved'], ['dismissed', 'Dismissed']], filter: (r, f) => r.status === f, deff: 'open', empty: 'No open reports.',
+    head: ['Reason', 'About', 'From', 'Status', 'When'], row: r => [`<b>${esc(r.reason.replace('_', ' '))}</b>${r.details ? `<small>${esc(r.details.slice(0, 90))}</small>` : ''}`, esc(targetLabel(r.target_type, r.target_id, r)), r.reporter_id ? esc(uname(r.reporter_id)) : 'Visitor', pill(r.status), when(r.created_at)] },
+  takedowns: { rows: () => S.data.takedowns, type: 'takedown', filters: [['open', 'Open'], ['', 'All'], ['done', 'Done'], ['declined', 'Declined']], filter: (r, f) => f === 'open' ? (r.status === 'new' || r.status === 'in_progress') : r.status === f, deff: 'open', empty: 'No removal requests waiting.',
+    search: r => [r.name, r.email, r.org, r.images].join(' '),
+    head: ['From', 'Asking', 'Status', 'When'], row: r => [`<b>${esc(r.name)}</b>${isDmca(r) ? ' <span class="pill dmca">DMCA</span>' : ''}<small>${esc(r.org || r.email)}</small>`, esc(r.ask) + `<small>${esc(r.images.slice(0, 80))}</small>`, pill(r.status), when(r.created_at)] },
+  feedback: { rows: () => S.data.feedback, type: 'feedback', filters: [['new', 'New'], ['', 'All'], ['done', 'Done'], ['ignored', 'Ignored']], filter: (r, f) => r.status === f, deff: 'new', empty: 'No new feedback.',
+    search: r => [r.type, r.message, r.email].join(' '),
+    head: ['Type', 'Message', 'From', 'Status', 'When'], row: r => [esc(r.type), esc(r.message.slice(0, 120)), esc(r.email || (r.user_id ? uname(r.user_id) : 'Visitor')), pill(r.status), when(r.created_at)] }
+};
+const rowId = (v, r) => v.type === 'flag' ? r.ft + ':' + (r.r.id) : r.id;
 
 function list() {
   const box = $('#list');
+  if (S.tab === 'overview') return overview(box);
+  if (S.tab === 'review') return reviewView(box);
   if (S.tab === 'archive') return archiveView(box);
-  const v = VIEWS[S.tab]; if (S.f === '' && v.deff && !S.touched) S.f = v.deff;
+  if (S.tab === 'words') return wordsView(box);
+  const v = VIEWS[S.tab]; if (S.f === null) S.f = v.deff || '';
   let rows = v.rows();
   if (S.f && v.filter) rows = rows.filter(r => v.filter(r, S.f));
   if (S.q && v.search) { const q = S.q.toLowerCase(); rows = rows.filter(r => v.search(r).toLowerCase().includes(q)); }
   if (S.sort) { const [k, dir] = S.sort; rows = rows.slice().sort((a, b) => ((a[k] || 0) > (b[k] || 0) ? 1 : (a[k] || 0) < (b[k] || 0) ? -1 : 0) * dir); }
-  const tools = (v.search || v.filters) ? `<div class="tools">${v.search ? `<input type="search" id="q" placeholder="Search" value="${esc(S.q)}">` : ''}${v.filters ? `<select id="f">${v.filters.map(([k, l]) => `<option value="${k}"${S.f === k ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}<span class="pill" style="align-self:center">${fmt(rows.length)}</span></div>` : '';
-  box.innerHTML = tools + (rows.length ? `<div class="tbl"><table><thead><tr>${v.head.map((h, i) => `<th${v.sortable && v.sortable[i] ? ` data-sort="${v.sortable[i]}"` : ''}>${h}${S.sort && v.sortable && S.sort[0] === v.sortable[i] ? (S.sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, S.shown).map((r, i) => `<tr data-i="${i}">${v.row(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length > S.shown ? '<button class="more" id="more">Show more</button>' : ''}` : `<p class="empty">${v.empty || 'Nothing here.'}</p>`);
+  S.rows = rows; const vis = rows.slice(0, S.shown);
+  const seg = v.filters ? `<div class="seg" role="group" aria-label="Filter">${v.filters.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${S.f === k}">${l}</button>`).join('')}</div>` : '';
+  const tools = `<div class="tools">${v.search ? `<input type="search" id="q" placeholder="Search" value="${esc(S.q)}" aria-label="Search">` : ''}${seg}<span class="count">${fmt(rows.length)}</span></div>`;
+  const bulk = v.bulk && S.sel.size ? `<div class="bulk"><span>${S.sel.size} selected</span>${S.tab === 'comments' ? '<button class="btn" data-bulk="hide">Hide</button>' : ''}<button class="btn no" data-bulk="del">Delete</button><button class="btn" data-bulk="clear">Clear</button></div>` : '';
+  const allOn = v.bulk && vis.length && vis.every(r => S.sel.has(r.id));
+  box.innerHTML = tools + bulk + (rows.length ? `<div class="tbl"><table><thead><tr>${v.bulk ? `<th class="ck"><input type="checkbox" class="ckb" id="ckall" aria-label="Select all shown" ${allOn ? 'checked' : ''}></th>` : ''}${v.head.map((h, i) => `<th class="${i === v.head.length - 1 && h === '' ? 'ra' : ''} ${i > 1 && (i === 2 || i === 4) ? 'hide-sm' : ''}"${v.sortable && v.sortable[i] ? ` data-sort="${v.sortable[i]}"` : ''}>${h}${S.sort && v.sortable && S.sort[0] === v.sortable[i] ? (S.sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${vis.map((r, i) => { const cells = v.row(r); return `<tr data-i="${i}" class="${v.bulk && S.sel.has(r.id) ? 'sel' : ''}">${v.bulk ? `<td class="ck"><input type="checkbox" class="ckb" data-ck="${i}" aria-label="Select" ${S.sel.has(r.id) ? 'checked' : ''}></td>` : ''}${cells.map((c, j) => `<td class="${j === cells.length - 1 && v.head[j] === '' ? 'ra' : ''} ${j > 1 && (j === 2 || j === 4) ? 'hide-sm' : ''}">${c}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>${rows.length > S.shown ? '<button class="more" id="more">Show more</button>' : ''}` : `<div class="empty"><b>All clear</b>${v.empty || 'Nothing here.'}</div>`);
   const q = $('#q'); if (q) q.oninput = () => { S.q = q.value; S.shown = 100; const pos = q.selectionStart; list(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
-  const f = $('#f'); if (f) f.onchange = () => { S.f = f.value; S.touched = true; S.shown = 100; list(); };
+  box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.f = b.dataset.f; S.shown = 100; S.sel.clear(); list(); });
   const m = $('#more'); if (m) m.onclick = () => { S.shown += 200; list(); };
   box.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; S.sort = S.sort && S.sort[0] === k ? [k, -S.sort[1]] : [k, -1]; list(); });
-  box.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => open(v.type, rows[+tr.dataset.i]));
+  const ca = $('#ckall'); if (ca) ca.onchange = () => { vis.forEach(r => ca.checked ? S.sel.add(r.id) : S.sel.delete(r.id)); list(); };
+  box.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulkAct(v, b.dataset.bulk));
+  box.querySelectorAll('tbody tr').forEach(tr => tr.onclick = e => {
+    const r = vis[+tr.dataset.i];
+    if (e.target.closest('td.ck')) { if (!e.target.matches('input')) { const c = tr.querySelector('input'); c.checked = !c.checked; } S.sel[tr.querySelector('input').checked ? 'add' : 'delete'](r.id); list(); return; }
+    const qa = e.target.closest('[data-qa]'); if (qa) { e.stopPropagation(); return quick(v.type, r, qa.dataset.qa); }
+    if (v.type === 'flag') open(r.ft, r.r); else open(v.type, r);
+  });
+}
+
+// review queue: big cards with Approve and Reject right there
+function reviewView(box) {
+  const rows = S.data.posts.filter(p => p.status === 'pending').reverse();
+  if (!rows.length) { box.innerHTML = '<div class="empty"><b>All caught up</b>Every post has been reviewed.</div>'; return; }
+  box.innerHTML = `<div class="qgrid">${rows.map((p, i) => `<article class="qc" data-i="${i}"><button class="im" data-qa="view" aria-label="Open details for ${esc(p.title)}"><img loading="lazy" alt="" src="${PUB + esc(p.thumb_key || p.image_key)}">${p.flagged ? '<span class="pill flag">flagged</span>' : ''}</button>
+    <div class="bd"><b>${esc(p.title)}</b><p>${[kindLabel(p), yearLabel(p), p.place_label].filter(Boolean).map(esc).join(', ')}</p><p>${esc(uname(p.user_id))}, ${when(p.created_at)}. ${esc(RIGHTS[p.rights] || p.rights || '')}</p>${p.description ? `<p class="st">${esc(p.description)}</p>` : ''}${p.flagged ? `<p class="fr">${esc(p.flag_reason || 'Flagged by the word check')}</p>` : ''}</div>
+    <div class="ac"><button class="btn ok" data-qa="approve">${ic('check')}Approve</button><button class="btn no" data-qa="reject">${ic('x')}Reject</button><button class="btn sq" data-qa="map" aria-label="See the spot on the map" title="See the spot on the map">${ic('pin')}</button></div></article>`).join('')}</div>`;
+  box.querySelectorAll('.qc').forEach(card => card.onclick = e => {
+    const qa = e.target.closest('[data-qa]'); if (!qa) return; const p = rows[+card.dataset.i];
+    if (qa.dataset.qa === 'view') return open('post', p);
+    if (qa.dataset.qa === 'reject') { open('post', p); $('#rs').classList.add('on'); return; }
+    quick('post', p, qa.dataset.qa);
+  });
 }
 function archiveView(box) {
-  const a = S.archive; if (!a) { box.innerHTML = '<p class="empty">Archive totals aren’t available yet.</p>'; return; }
+  const a = S.archive; if (!a) { box.innerHTML = '<div class="empty">Archive totals aren’t available yet.</div>'; return; }
   const top = Object.entries(a.sources), mx = top[0][1];
-  box.innerHTML = `<div class="card"><h2>${fmt(a.images)} images on ${fmt(a.pins)} places, ${fmt(a.films)} films<span class="sp"></span><small style="font-weight:400;color:var(--muted)">${fmt(a.documents)} documents and prints · updated ${esc(a.built.replace('T', ' '))}</small></h2>
+  box.innerHTML = `<div class="card"><h2>${fmt(a.images)} images on ${fmt(a.pins)} places, ${fmt(a.films)} films<span class="sp"></span><small style="font-weight:400;color:var(--muted)">${fmt(a.documents)} documents and prints, updated ${esc(a.built.replace('T', ' '))}</small></h2>
   <div class="tbl"><table><thead><tr><th>Source</th><th>Images</th><th class="hide-sm" style="width:40%"></th></tr></thead><tbody>${top.map(([k, n]) => `<tr style="cursor:default"><td>${esc(k)}</td><td>${fmt(n)}</td><td class="hide-sm"><div class="srcbar" style="width:${Math.max(1, n / mx * 100)}%"></div></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function wordsView(box) {
+  if (!S.words) { box.innerHTML = '<div class="empty"><b>Not turned on yet</b>Run the database update (migration 0013) in Supabase to turn on automatic flags.</div>'; return; }
+  box.innerHTML = `<div class="card"><form class="addw" id="aw"><input id="nw" maxlength="60" placeholder="Add a word or phrase" aria-label="New flag word" autocomplete="off"><button class="btn pri">Add</button></form>
+    <div class="words">${S.words.map(w => `<span class="word">${esc(w)}<button type="button" class="ib no" data-w="${esc(w)}" aria-label="Remove ${esc(w)}" title="Remove">${ic('x')}</button></span>`).join('')}</div></div>`;
+  $('#aw').onsubmit = async e => { e.preventDefault(); const w = $('#nw').value.trim().toLowerCase(); if (w.length < 2) return; const { error } = await sb.from('flag_words').insert({ word: w }); if (error && error.code !== '23505') return toast(error.message); S.words = [...new Set([...S.words, w])].sort(); toast('Added. New posts and comments are checked for it.'); wordsView(box); $('#nw').focus(); };
+  box.querySelectorAll('[data-w]').forEach(b => b.onclick = async () => { const { error } = await sb.from('flag_words').delete().eq('word', b.dataset.w); if (error) return toast(error.message); S.words = S.words.filter(x => x !== b.dataset.w); wordsView(box); });
+}
+
+// ---------- quick actions from a row or card ----------
+async function delPosts(ps) {
+  if (!confirm(ps.length === 1 ? `Delete “${ps[0].title}” for good? It comes off the map and can’t be brought back.` : `Delete ${ps.length} posts for good? They can’t be brought back.`)) return false;
+  const keys = ps.flatMap(p => [p.image_key, p.thumb_key]).filter(Boolean);
+  const { error } = await sb.from('posts').delete().in('id', ps.map(p => p.id));
+  if (error) { toast(error.message); return false; }
+  if (keys.length) await sb.storage.from('uploads').remove(keys);
+  toast(ps.length === 1 ? 'Post deleted' : ps.length + ' posts deleted'); return true;
+}
+async function delComments(cs) {
+  if (!confirm(cs.length === 1 ? 'Delete this comment for good?' : `Delete ${cs.length} comments for good?`)) return false;
+  const { error } = await sb.from('comments').delete().in('id', cs.map(c => c.id));
+  if (error) { toast(error.message); return false; }
+  toast(cs.length === 1 ? 'Comment deleted' : cs.length + ' comments deleted'); return true;
+}
+async function quick(type, r, a) {
+  let ok = false, res;
+  if (type === 'flag') { const x = r; type = x.ft; r = x.r; if (a === 'open') return open('user', r); if (a === 'fine') a = 'fine'; }
+  if (a === 'map') { window.open(`../#at=${r.lat},${r.lon},18`, '_blank', 'noopener'); return; }
+  if (type === 'post') {
+    if (a === 'del') ok = await delPosts([r]);
+    if (a === 'approve') { res = await sb.from('posts').update({ status: 'approved', approved_at: new Date().toISOString(), mod_note: null }).eq('id', r.id); if (!res.error) { ok = true; toast('Approved. It’s on the map.'); } }
+    if (a === 'fine') { res = await sb.from('posts').update({ flagged: false, flag_reason: null }).eq('id', r.id); if (!res.error) { ok = true; toast('Flag cleared'); } }
+  } else if (type === 'comment') {
+    if (a === 'del') ok = await delComments([r]);
+    if (a === 'hide' || a === 'show') { res = await sb.from('comments').update({ status: a === 'hide' ? 'hidden' : 'visible' }).eq('id', r.id); if (!res.error) { ok = true; toast(a === 'hide' ? 'Comment hidden' : 'Comment showing again'); } }
+    if (a === 'fine') { res = await sb.from('comments').update({ flagged: false, flag_reason: null, status: 'visible' }).eq('id', r.id); if (!res.error) { ok = true; toast('Flag cleared. The comment is showing.'); } }
+  } else if (type === 'user') {
+    if (a === 'fine') { res = await sb.from('profiles').update({ flagged: false, flag_reason: null }).eq('id', r.id); if (!res.error) { ok = true; toast('Flag cleared'); } }
+  }
+  if (res && res.error) return toast(res.error.message);
+  if (ok) { await load(); render(); }
+}
+async function bulkAct(v, a) {
+  if (a === 'clear') { S.sel.clear(); return list(); }
+  const items = S.rows.filter(r => S.sel.has(r.id)); if (!items.length) return;
+  let ok = false;
+  if (a === 'del') ok = v.type === 'post' ? await delPosts(items) : await delComments(items);
+  if (a === 'hide') { const { error } = await sb.from('comments').update({ status: 'hidden' }).in('id', items.map(c => c.id)); if (error) return toast(error.message); ok = true; toast(items.length + ' hidden'); }
+  if (ok) { S.sel.clear(); await load(); render(); }
 }
 
 // ---------- detail panel ----------
@@ -271,28 +488,32 @@ $('#pclose').onclick = close; shade.onclick = close; document.addEventListener('
 function open(type, r) {
   S.cur = { type, r };
   const b = $('#pbody'), dl = rows => `<dl>${rows.filter(x => x[1] !== '' && x[1] != null).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const flagNote = r.flagged ? `<div class="note warn"><b>Flagged:</b> ${esc(r.flag_reason || 'by the word check')}<div class="acts" style="margin:8px 0 0"><button class="btn" data-a="fine">${ic('check')} Looks fine</button></div></div>` : '';
   let html = '', title = '';
   if (type === 'post') {
     title = r.title;
-    html = `<img class="big" alt="" src="${PUB + esc(r.image_key)}">` + dl([['Status', pill(r.status) + (r.mod_note ? ` <small>${esc(r.mod_note)}</small>` : '')], ['Posted by', `<a href="#" data-user="${r.user_id}">${esc(uname(r.user_id))}</a>`], ['Type', esc(kindLabel(r))], ['Year', yearLabel(r)], ['Place', esc(r.place_label || '') + ` <small><a href="../#at=${r.lat},${r.lon},18" target="_blank" rel="noopener">Open on the map</a></small>`], ['Rights', esc(RIGHTS[r.rights] || r.rights)], ['Story', esc(r.description || '')], ['Added', new Date(r.created_at).toLocaleString()]]);
+    html = `<img class="big" alt="" src="${PUB + esc(r.image_key)}">` + flagNote + dl([['Status', pill(r.status) + (r.mod_note ? ` <small>${esc(r.mod_note)}</small>` : '')], ['Posted by', `<a href="#" data-user="${r.user_id}">${esc(uname(r.user_id))}</a>`], ['Type', esc(kindLabel(r))], ['Year', yearLabel(r)], ['Place', esc(r.place_label || '') + ` <small><a href="../#at=${r.lat},${r.lon},18" target="_blank" rel="noopener">Open on the map</a></small>`], ['Rights', esc(RIGHTS[r.rights] || r.rights)], ['Photo by', esc(r.photographer || '')], ['Source', r.source_url && /^https?:\/\//i.test(r.source_url) ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_url)}</a>` : ''], ['Story', esc(r.description || '')], ['Added', new Date(r.created_at).toLocaleString()]]);
     const acts = r.status === 'pending' ? `<button class="btn ok" data-a="approve">Approve</button><button class="btn no" data-a="rejectmenu">Reject</button>`
-      : r.status === 'approved' ? `<button class="btn no" data-a="removemenu">Remove from the map</button>` : `<button class="btn" data-a="restore">Put back live</button>`;
+      : r.status === 'approved' ? `<button class="btn no" data-a="removemenu">Take off the map</button>` : `<button class="btn" data-a="restore">Put back live</button>`;
     if (r.kind === 'o') html += `<div class="note"><b>They suggested a new type: “${esc(r.kind_other || '')}”.</b> Add it as a new type, or pick an existing one with Edit.<div class="acts" style="margin:8px 0 0"><button class="btn pri" data-a="newtype">Add “${esc(r.kind_other || '')}” as a new type</button></div></div>`;
-    html += `<div class="acts">${acts}<button class="btn" data-a="edit">Edit type, year or place</button><a class="btn" href="${PUB + esc(r.image_key)}" target="_blank" rel="noopener">Full size</a></div>
-      <div class="reasons" id="rs">${(r.status === 'pending' ? REJECT : REMOVE).map(x => `<button class="btn" data-reason="${esc(x)}">${esc(x)}</button>`).join('')}<small style="color:var(--muted)">Reasons starting with Copyright give the uploader a strike. 3 strikes closes their account.</small></div>`;
+    html += `<div class="acts">${acts}<button class="btn" data-a="edit">Edit</button><a class="btn" href="${PUB + esc(r.image_key)}" target="_blank" rel="noopener">Full size</a><button class="btn nofill" data-a="delpost">${ic('trash')} Delete</button></div>
+      <div class="reasons" id="rs">${(r.status === 'pending' ? REJECT : REMOVE).map(x => `<button class="btn" data-reason="${esc(x)}">${esc(x)}</button>`).join('')}<small style="color:var(--muted)">Reasons starting with Copyright give the poster a strike. 3 strikes closes their account. Taking a post off the map keeps a record; Delete erases it.</small></div>`;
   } else if (type === 'user') {
     title = r.display_name || '@' + r.username;
     const mine = S.data.posts.filter(p => p.user_id === r.id);
-    html = dl([['Email', `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`], ['Username', '@' + esc(r.username)], ['Signs in with', esc(r.provider)], ['Neighborhood', esc(r.neighborhood || '')], ['Joined', new Date(r.created_at).toLocaleString()], ['Last seen', when(r.last_sign_in_at)], ['Photos', `${r.posts_live} live, ${r.posts_pending} waiting, ${r.posts_rejected} rejected or removed`], ['Comments', r.comments], ['Likes and saves', `${r.likes} likes, ${r.saves} saves`], ['Copyright strikes', r.copyright_strikes + ' of 3'], ['Reports about them', r.reports_against], ['Status', r.banned ? pill('banned') : 'Active']]);
+    html = flagNote + dl([['Email', `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`], ['Username', '@' + esc(r.username)], ['Bio', esc(r.bio || '')], ['Signs in with', esc(r.provider)], ['Neighborhood', esc(r.neighborhood || '')], ['Joined', new Date(r.created_at).toLocaleString()], ['Last seen', when(r.last_sign_in_at)], ['Posts', `${r.posts_live} live, ${r.posts_pending} waiting, ${r.posts_rejected} rejected or removed`], ['Comments', r.comments], ['Copyright strikes', r.copyright_strikes + ' of 3'], ['Reports about them', r.reports_against], ['Status', r.banned ? pill('banned') : 'Active']]);
     if (r.role !== 'admin') html += `<div class="acts">${r.banned ? '<button class="btn" data-a="unban">Unban</button>' : '<button class="btn no" data-a="ban">Ban</button>'}<button class="btn" data-a="clearavatar">Remove picture and bio</button>${r.copyright_strikes ? '<button class="btn" data-a="clearstrikes">Clear strikes</button>' : ''}</div>`;
-    if (mine.length) html += `<h3>Their photos</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${mine.slice(0, 30).map(p => `<img class="th" style="cursor:pointer" data-post="${p.id}" alt="${esc(p.title)}" title="${esc(p.title)} (${esc(p.status)})" src="${PUB + esc(p.thumb_key || p.image_key)}">`).join('')}</div>`;
+    if (mine.length) html += `<h3>Their posts</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${mine.slice(0, 30).map(p => `<img class="th" style="cursor:pointer" data-post="${p.id}" alt="${esc(p.title)}" title="${esc(p.title)} (${esc(p.status)})" src="${PUB + esc(p.thumb_key || p.image_key)}">`).join('')}</div>`;
+    const theirC = S.data.comments.filter(c => c.user_id === r.id);
+    if (theirC.length) html += `<h3>Their comments</h3>${theirC.slice(0, 20).map(c => `<div class="note" data-cmt="${c.id}" style="cursor:pointer">${esc(c.body.slice(0, 200))}<small>${when(c.created_at)} · ${esc(c.status)}</small></div>`).join('')}`;
   } else if (type === 'report') {
     title = 'Report: ' + r.reason.replace('_', ' ');
-    html = dl([['About', esc(targetLabel(r.target_type, r.target_id))], ['Reason', esc(r.reason.replace('_', ' '))], ['Details', esc(r.details || '')], ['From', r.reporter_id ? `<a href="#" data-user="${r.reporter_id}">${esc(uname(r.reporter_id))}</a>` : 'Visitor'], ['Status', pill(r.status)], ['When', new Date(r.created_at).toLocaleString()]]);
-    html += `<div class="acts">${r.target_type === 'post' ? '<button class="btn" data-a="openpost">See the photo</button>' : ''}${r.target_type === 'profile' ? `<button class="btn" data-user="${r.target_id}">See the person</button>` : ''}${r.target_type === 'comment' ? '<button class="btn no" data-a="hidecomment">Hide the comment</button>' : ''}${r.status === 'open' ? '<button class="btn ok" data-a="resolve">Resolved</button><button class="btn" data-a="dismiss">Dismiss</button>' : '<button class="btn" data-a="reopen">Reopen</button>'}</div>`;
+    html = dl([['About', esc(targetLabel(r.target_type, r.target_id, r))], ['Reason', esc(r.reason.replace('_', ' '))], [r.target_type === 'message' ? 'The message' : 'Details', esc(r.details || '')], ['From', r.reporter_id ? `<a href="#" data-user="${r.reporter_id}">${esc(uname(r.reporter_id))}</a>` : 'Visitor'], ['Status', pill(r.status)], ['When', new Date(r.created_at).toLocaleString()]]);
+    if (r.target_type === 'message') html += '<p class="note">Messages are private. You only see the message that was reported, never the rest of the conversation.</p>';
+    html += `<div class="acts">${r.target_type === 'post' ? '<button class="btn" data-a="openpost">See the post</button>' : ''}${r.target_type === 'profile' ? `<button class="btn" data-user="${r.target_id}">See the person</button>` : ''}${r.target_type === 'message' && r.subject_id ? `<button class="btn" data-user="${r.subject_id}">See who sent it</button>` : ''}${r.target_type === 'comment' ? '<button class="btn" data-a="opencomment">See the comment</button>' : ''}${r.status === 'open' ? '<button class="btn ok" data-a="resolve">Resolved</button><button class="btn" data-a="dismiss">Dismiss</button>' : '<button class="btn" data-a="reopen">Reopen</button>'}</div>`;
   } else if (type === 'takedown') {
     title = 'Removal request: ' + r.name;
-    html = (isDmca(r) ? '<p class="note" style="background:#fbe4e2"><b>Formal DMCA notice.</b> Remove the material quickly, then let the uploader know. Keep this record.</p>' : '') +
+    html = (isDmca(r) ? '<p class="note warn"><b>Formal DMCA notice.</b> Remove the material quickly, then let the poster know. Keep this record.</p>' : '') +
       dl([['From', esc(r.name)], ['Email', `<a href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Your PastPost removal request')}">${esc(r.email)}</a>`], ['Organization', esc(r.org || '')], ['Asking', esc(r.ask)], ['Images', esc(r.images).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')], ['Notes', esc(r.notes || '')], ['Address and phone', esc(r.contact || '')], ['Statements', isDmca(r) ? 'Good faith and penalty of perjury, both checked' : (r.goodfaith || r.perjury ? 'Only one checked' : 'Not checked')], ['Signature', esc(r.signature || '')], ['Status', pill(r.status)], ['When', new Date(r.created_at).toLocaleString()]]);
     html += `<div class="acts">${r.status === 'new' ? '<button class="btn" data-a="t_in_progress">Working on it</button>' : ''}${r.status !== 'done' ? '<button class="btn ok" data-a="t_done">Done</button>' : ''}${r.status !== 'declined' ? '<button class="btn" data-a="t_declined">Decline</button>' : ''}</div>`;
   } else if (type === 'feedback') {
@@ -301,17 +522,18 @@ function open(type, r) {
     html += `<div class="acts">${r.status !== 'done' ? '<button class="btn ok" data-a="f_done">Done</button>' : ''}${r.status !== 'ignored' ? '<button class="btn" data-a="f_ignored">Ignore</button>' : ''}${r.status !== 'new' ? '<button class="btn" data-a="f_new">Mark new</button>' : ''}</div>`;
   } else if (type === 'comment') {
     title = 'Comment';
-    html = dl([['Comment', esc(r.body)], ['By', `<a href="#" data-user="${r.user_id}">${esc(uname(r.user_id))}</a>`], ['On', esc(targetLabel(r.target_type, r.target_id))], ['Status', pill(r.status)], ['When', new Date(r.created_at).toLocaleString()]]);
-    html += `<div class="acts">${r.status === 'visible' ? '<button class="btn no" data-a="c_hidden">Hide</button>' : '<button class="btn" data-a="c_visible">Show again</button>'}</div>`;
+    const onPost = r.target_type === 'post' ? S.data.posts.find(p => p.id === r.target_id) : null;
+    html = flagNote + (onPost ? `<img class="big" alt="" style="max-height:200px" src="${PUB + esc(onPost.thumb_key || onPost.image_key)}">` : '') + dl([['Comment', esc(r.body)], ['By', `<a href="#" data-user="${r.user_id}">${esc(uname(r.user_id))}</a>`], ['On', onPost ? `<a href="#" data-post="${onPost.id}">${esc(onPost.title)}</a>` : r.target_type === 'archive' && /^https?:/.test(r.target_id) ? `<a href="${esc(r.target_id)}" target="_blank" rel="noopener">Archive photo</a>` : esc(targetLabel(r.target_type, r.target_id))], ['Status', pill(r.status)], ['When', new Date(r.created_at).toLocaleString()]]);
+    html += `<div class="acts">${r.status === 'visible' ? '<button class="btn" data-a="c_hidden">Hide</button>' : '<button class="btn" data-a="c_visible">Show again</button>'}<button class="btn nofill" data-a="delcomment">${ic('trash')} Delete</button></div>`;
   }
-  const nid = type === 'user' ? r.id : r.id;
-  html += `<h3>Private notes</h3>${notesFor(type, nid).map(n => `<div class="note">${esc(n.body)}<small>${new Date(n.created_at).toLocaleString()}</small></div>`).join('') || '<p style="color:var(--muted);font-size:14px;margin:0 0 6px">Only you can see these.</p>'}<textarea id="nt" placeholder="Add a note"></textarea><div class="acts" style="margin-top:6px"><button class="btn pri" data-a="note">Save note</button></div>`;
+  html += `<h3>Private notes</h3>${notesFor(type, r.id).map(n => `<div class="note">${esc(n.body)}<small>${new Date(n.created_at).toLocaleString()}</small></div>`).join('') || '<p style="color:var(--muted);font-size:14px;margin:0 0 6px">Only you can see these.</p>'}<textarea id="nt" placeholder="Add a note"></textarea><div class="acts" style="margin-top:6px"><button class="btn pri" data-a="note">Save note</button></div>`;
   $('#ptitle').textContent = title; b.innerHTML = html; b.scrollTop = 0;
   panel.classList.add('open'); shade.classList.add('on');
 }
 $('#pbody').addEventListener('click', async e => {
-  const u = e.target.closest('[data-user]'); if (u) { e.preventDefault(); const x = S.byId[u.dataset.user]; if (x) open('user', x); return; }
-  const pp = e.target.closest('[data-post]'); if (pp) { const x = S.data.posts.find(p => p.id === pp.dataset.post); if (x) open('post', x); return; }
+  const u = e.target.closest('[data-user]'); if (u) { e.preventDefault(); const x = S.byId[u.dataset.user]; if (x) open('user', x); else toast('That account was deleted'); return; }
+  const pp = e.target.closest('[data-post]'); if (pp) { e.preventDefault(); const x = S.data.posts.find(p => p.id === pp.dataset.post); if (x) open('post', x); return; }
+  const cc = e.target.closest('[data-cmt]'); if (cc) { const x = S.data.comments.find(c => c.id === cc.dataset.cmt); if (x) open('comment', x); return; }
   const rs = e.target.closest('[data-reason]'); if (rs) return act(S.cur.r.status === 'pending' ? 'reject' : 'remove', rs.dataset.reason);
   const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a);
 });
@@ -319,6 +541,7 @@ function editPost(r) {
   const types = Object.entries(KIND).filter(([c]) => c !== 'o' || TYPES_TABLE);
   const dec = !!r.year_decade;
   $('#pbody').innerHTML = `<img class="big" alt="" src="${PUB + esc(r.image_key)}"><div class="ef">
+    <label>Title<input type="text" id="eTitle" maxlength="120" value="${esc(r.title || '')}"></label>
     <label>Type<select id="eKind">${types.map(([c, l]) => `<option value="${c}" ${r.kind === c ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
     <label id="eOtherL" ${r.kind === 'o' ? '' : 'hidden'}>What type is it?<input type="text" id="eOther" maxlength="40" value="${esc(r.kind_other || '')}"></label>
     <div class="er"><label style="flex:0 0 120px">When<select id="eMode"><option value="year" ${dec ? '' : 'selected'}>Year</option><option value="decade" ${dec ? 'selected' : ''}>Decade</option></select></label>
@@ -328,7 +551,7 @@ function editPost(r) {
     <label>Place<input type="text" id="ePlace" value="${esc(r.place_label || '')}" placeholder="Address or two cross streets"></label>
     <div class="acts" style="margin:0"><button class="btn" data-a="findplace" type="button">Find this place</button><a class="btn" id="eMapLink" href="../#at=${r.lat},${r.lon},18" target="_blank" rel="noopener">Open on the map</a></div>
     <div id="eHits"></div>
-    <p class="hint" id="eLL">Pin: ${(+r.lat).toFixed(5)}, ${(+r.lon).toFixed(5)}</p>
+    <p class="hint" id="eLL">Dot: ${(+r.lat).toFixed(5)}, ${(+r.lon).toFixed(5)}</p>
     <div class="acts"><button class="btn pri" data-a="saveedit">Save changes</button><button class="btn" data-a="canceledit">Cancel</button></div></div>`;
   S.edit = { lat: +r.lat, lon: +r.lon };
   const sync = () => { const d = $('#eMode').value === 'decade'; $('#eYearL').hidden = d; $('#eApproxL').hidden = d; $('#eDecL').hidden = !d; $('#eOtherL').hidden = $('#eKind').value !== 'o'; };
@@ -342,7 +565,7 @@ $('#pbody').addEventListener('click', async e => {
     const j = await (await fetch('https://geosearch.planninglabs.nyc/v2/search?size=5&text=' + encodeURIComponent(q.replace(/\s(&|at|\/)\s/i, ' and ')))).json();
     const f = (j.features || []).filter(x => x.geometry);
     $('#eHits').innerHTML = f.length ? f.map((x, i) => `<button class="btn hit" type="button" data-hit="${i}">${esc(x.properties.label)}</button>`).join('') : '<p class="hint">No match. Try an address or two cross streets.</p>';
-    $('#eHits').querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { const x = f[+b.dataset.hit], [lon, lat] = x.geometry.coordinates; S.edit = { lat, lon }; $('#ePlace').value = x.properties.label.replace(/, New York, NY, USA$/, ''); $('#eLL').textContent = `Pin: ${lat.toFixed(5)}, ${lon.toFixed(5)}`; $('#eMapLink').href = `../#at=${lat},${lon},18`; $('#eHits').innerHTML = ''; });
+    $('#eHits').querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { const x = f[+b.dataset.hit], [lon, lat] = x.geometry.coordinates; S.edit = { lat, lon }; $('#ePlace').value = x.properties.label.replace(/, New York, NY, USA$/, ''); $('#eLL').textContent = `Dot: ${lat.toFixed(5)}, ${lon.toFixed(5)}`; $('#eMapLink').href = `../#at=${lat},${lon},18`; $('#eHits').innerHTML = ''; });
   } catch (err) { $('#eHits').innerHTML = '<p class="hint">Search isn’t available right now.</p>'; }
 }, true);
 async function saveEdit(r) {
@@ -350,7 +573,8 @@ async function saveEdit(r) {
   const yr = dec ? +$('#eDec').value : parseInt($('#eYear').value, 10);
   if (!yr || yr < 1830 || yr > new Date().getFullYear()) return toast('Check the year');
   if (kind === 'o' && $('#eOther').value.trim().length < 2) return toast('Say what type it is, or pick an existing type');
-  const patch = { kind, year_taken: yr, year_approx: dec || $('#eApprox').checked, place_label: $('#ePlace').value.trim() || null, lat: S.edit.lat, lon: S.edit.lon };
+  const t = $('#eTitle').value.trim(); if (!t) return toast('Give it a title');
+  const patch = { title: t, kind, year_taken: yr, year_approx: dec || $('#eApprox').checked, place_label: $('#ePlace').value.trim() || null, lat: S.edit.lat, lon: S.edit.lon };
   const more = TYPES_TABLE ? { year_decade: dec, kind_other: kind === 'o' ? $('#eOther').value.trim() : null } : {};
   let res = await sb.from('posts').update({ ...patch, ...more }).eq('id', r.id);
   if (res.error && /year_decade|kind_other|schema cache/i.test(res.error.message || '')) res = await sb.from('posts').update(patch).eq('id', r.id);
@@ -364,6 +588,9 @@ async function act(a, reason) {
   if (a === 'edit') return editPost(r);
   if (a === 'canceledit') return open('post', r);
   if (a === 'saveedit') return saveEdit(r);
+  if (a === 'delpost') { if (await delPosts([r])) { close(); await load(); render(); } return; }
+  if (a === 'delcomment') { if (await delComments([r])) { close(); await load(); render(); } return; }
+  if (a === 'fine') { await quick(type, r, 'fine'); const pool = { post: S.data.posts, comment: S.data.comments, user: S.users }[type]; const fr = pool && pool.find(x => x.id === r.id); if (fr) open(type, fr); return; }
   if (a === 'newtype') {
     const label = prompt('Name for the new type (shown in the posting form and the map’s Type filter):', (r.kind_other || '').trim().replace(/^./, c => c.toUpperCase()));
     if (!label || !label.trim()) return;
@@ -377,19 +604,19 @@ async function act(a, reason) {
     else toast(res.error.message);
     return;
   }
-  if (a === 'approve') { res = await upd('posts', { status: 'approved', approved_at: new Date().toISOString(), mod_note: null }); msg = 'Approved'; }
+  if (a === 'approve') { res = await upd('posts', { status: 'approved', approved_at: new Date().toISOString(), mod_note: null }); msg = 'Approved. It’s on the map.'; }
   else if (a === 'reject') { res = await upd('posts', { status: 'rejected', mod_note: reason }); msg = 'Rejected'; }
-  else if (a === 'remove') { res = await upd('posts', { status: 'removed', mod_note: reason }); msg = 'Removed from the map'; }
+  else if (a === 'remove') { res = await upd('posts', { status: 'removed', mod_note: reason }); msg = 'Taken off the map'; }
   else if (a === 'restore') { res = await upd('posts', { status: 'approved', approved_at: r.approved_at || new Date().toISOString(), mod_note: null }); msg = 'Live again'; }
   else if (a === 'clearavatar') { if (!confirm('Remove the profile picture and bio for ' + (r.display_name || r.username) + '?')) return; const { data: pf } = await sb.from('profiles').select('avatar_key').eq('id', r.id).single(); res = await sb.from('profiles').update({ avatar_key: null, bio: null }).eq('id', r.id); if (!res.error && pf && pf.avatar_key && !pf.avatar_key.startsWith('a:')) await sb.storage.from('uploads').remove([pf.avatar_key]); msg = 'Picture and bio removed'; }
-  else if (a === 'ban' || a === 'unban') { if (a === 'ban' && !confirm('Ban ' + (r.display_name || r.username) + '? They won’t be able to post or comment.')) return; res = await sb.from('profiles').update({ banned: a === 'ban' }).eq('id', r.id); msg = a === 'ban' ? 'Banned' : 'Unbanned'; }
+  else if (a === 'ban' || a === 'unban') { if (a === 'ban' && !confirm('Ban ' + (r.display_name || r.username) + '? They won’t be able to post, comment or send messages.')) return; res = await sb.from('profiles').update({ banned: a === 'ban' }).eq('id', r.id); msg = a === 'ban' ? 'Banned' : 'Unbanned'; }
   else if (a === 'clearstrikes') { res = await sb.from('profiles').update({ copyright_strikes: 0 }).eq('id', r.id); msg = 'Strikes cleared'; }
   else if (a === 'resolve' || a === 'dismiss' || a === 'reopen') { res = await upd('reports', { status: a === 'resolve' ? 'resolved' : a === 'dismiss' ? 'dismissed' : 'open' }); msg = 'Saved'; }
-  else if (a === 'openpost') { const p = S.data.posts.find(x => x.id === r.target_id); if (p) open('post', p); else toast('That photo was deleted'); return; }
-  else if (a === 'hidecomment') { res = await sb.from('comments').update({ status: 'hidden' }).eq('id', r.target_id); msg = 'Comment hidden'; }
+  else if (a === 'openpost') { const p = S.data.posts.find(x => x.id === r.target_id); if (p) open('post', p); else toast('That post was deleted'); return; }
+  else if (a === 'opencomment') { const c = S.data.comments.find(x => x.id === r.target_id); if (c) open('comment', c); else toast('That comment was deleted'); return; }
   else if (a.startsWith('t_')) { res = await upd('takedown_requests', { status: a.slice(2) }); msg = 'Saved'; }
   else if (a.startsWith('f_')) { res = await upd('feedback', { status: a.slice(2) }); msg = 'Saved'; }
-  else if (a.startsWith('c_')) { res = await upd('comments', { status: a.slice(2) }); msg = 'Saved'; }
+  else if (a.startsWith('c_')) { res = await upd('comments', { status: a.slice(2) }); msg = a === 'c_hidden' ? 'Comment hidden' : 'Comment showing again'; }
   else if (a === 'note') { const t = $('#nt').value.trim(); if (!t) return; res = await sb.from('admin_notes').insert({ target_type: type, target_id: String(r.id), body: t }); msg = 'Note saved'; }
   if (res && res.error) return toast(res.error.message);
   toast(msg); const keep = { type, id: r.id };
@@ -397,7 +624,7 @@ async function act(a, reason) {
   const pool = { post: S.data.posts, user: S.users, report: S.data.reports, takedown: S.data.takedowns, feedback: S.data.feedback, comment: S.data.comments }[keep.type];
   const fresh = pool && pool.find(x => x.id === keep.id);
   if (fresh && !(a === 'approve' || a === 'reject')) open(keep.type, fresh);
-  else if (S.tab === 'review') { const nx = VIEWS.review.rows()[0]; if (nx) open('post', nx); else close(); } else close();
+  else if (S.tab === 'review') { const nx = S.data.posts.filter(p => p.status === 'pending').reverse()[0]; if (nx) open('post', nx); else close(); } else close();
 }
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' && !S.started) { S.started = true; start(); } });
 start().then(() => S.started = true).catch(e => gate('Couldn’t load: ' + e.message, false));

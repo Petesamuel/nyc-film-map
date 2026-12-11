@@ -1063,7 +1063,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1797010823';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797031207';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1131,7 +1131,7 @@ function colorFor(y){if(!y)return "#9a9083";let c=DECADES[0][1];for(const d of D
 function dec(a){const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([y/1e5,x/1e5])}return o}
 
 // Pins can be tiny, so a tap counts if it lands near one (bigger margin for fingers), and the closest pin wins
-const TAPTOL=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?16:6;
+const TAPTOL=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?26:11;
 L.Canvas.include({_onClick(t){const n=this._map.mouseEventToLayerPoint(t);let best=null,bd=Infinity;for(let o=this._drawFirst;o;o=o.next){const e=o.layer;if(!e.options.interactive||!e._containsPoint(n))continue;if((t.type==='click'||t.type==='preclick')&&this._map._draggableMoved(e))continue;const d=e._point?n.distanceTo(e._point)-(e._radius||0):1e8;if(d<=bd){bd=d;best=e}}this._fireEvent(!!best&&[best],t)}});
 const map=L.map('map',{preferCanvas:true,renderer:L.canvas({tolerance:TAPTOL}),zoomControl:false,minZoom:3,maxZoom:19}).setView([40.745,-73.975],12);
 // ===== appearance settings =====
@@ -1884,7 +1884,7 @@ window.showWelcome=function(force){let seen=false;try{seen=!!localStorage.getIte
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},force?0:450)};
 showWelcome(false);
 </script>
-<script src="community.js?v=1797010823"></script>
+<script src="community.js?v=1797031207"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>

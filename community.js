@@ -30,6 +30,8 @@
   const RIGHTS = [['own_photo', 'I took this photo'], ['family_photo', 'It is from my family’s collection'], ['permission', 'I have the owner’s permission'], ['public_domain', 'It is in the public domain']];
   const ICU = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
   const ICP = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>';
+  const ICM = '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>';
+  const ICSEND = '<svg viewBox="0 0 24 24"><path d="M20 4L3 11l7 2.5L12.5 21z"/><path d="M10 13.5L20 4"/></svg>';
   const ICS = '<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>';
 
   // ---------- styles ----------
@@ -234,6 +236,43 @@
   .ptabs button.on{color:var(--ink);border-bottom-color:var(--ink);box-shadow:none;background:transparent}
   .ptabs button small{color:var(--muted);font-weight:500;margin-left:0}
   .pnote{font-size:12.5px;color:var(--muted);margin:10px 0 0;text-align:center}
+  .nb{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e63946;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;box-sizing:border-box}
+  .pacts .nb{margin-left:4px;display:inline-block;vertical-align:1px}
+  #menuBtn{position:relative}
+  #menuBtn.hasn::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#e63946;box-shadow:0 0 0 2px var(--paper,#fff)}
+  .dmload{display:grid;place-items:center;padding:48px 0}
+  .dmload .spin{border-color:var(--line);border-top-color:var(--ink);box-shadow:none}
+  .dmempty{text-align:center;padding:40px 16px;color:var(--muted)}
+  .dmempty svg{width:44px;height:44px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .dmempty b{display:block;color:var(--ink);font-size:17px;margin:10px 0 4px}
+  .dmempty p{margin:0;font-size:14px;line-height:1.5}
+  .dml{margin:-8px -16px}
+  .dmr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .dmr:hover{background:var(--soft)}
+  .dmr .fn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .dmr .fn b{font-size:15px;font-weight:600}
+  .dmr .fn>span{display:flex;gap:4px;font-size:13.5px;color:var(--muted);min-width:0}
+  .dmr .fn em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .dmr .fn small{flex:none;font-size:13.5px}
+  .dmr.un .fn b,.dmr.un .fn em{font-weight:700;color:var(--ink)}
+  .udot{flex:none;width:10px;height:10px;border-radius:50%;background:#e63946}
+  .dmt{display:flex;flex-direction:column;min-height:100%}
+  .dmwho{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--ink);cursor:pointer;padding:8px 0 18px;font:inherit}
+  .dmwho b{font-size:16px;margin-top:6px}
+  .dmwho span{font-size:13px;color:var(--muted)}
+  .dmm{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
+  .dmday{align-self:center;font-size:12px;color:var(--muted);margin:12px 0 6px}
+  .dmnote{text-align:center;color:var(--muted);font-size:14px;line-height:1.5;margin:16px 8px}
+  .bub{max-width:78%;align-self:flex-start;background:var(--soft);color:var(--ink);padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+  .bub.me{align-self:flex-end;background:var(--ink);color:var(--paper)}
+  .bub.end{margin-bottom:6px}
+  .bub.tmp{opacity:.55}
+  .dmseen{align-self:flex-end;font-size:12px;color:var(--muted);margin:-2px 4px 4px}
+  .dmc{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--paper)}
+  .dmc textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:20px;padding:9px 14px;font:inherit;font-size:16px;line-height:1.35;max-height:120px;background:var(--paper);color:var(--ink);box-sizing:border-box}
+  .dmc button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--accent,#f2b705);color:#1d1c1a;display:grid;place-items:center;cursor:pointer;padding:0}
+  .dmc button:disabled{opacity:.4;cursor:default}
+  .dmc button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:1px 1px 0 0}
   #cprof .pcont .empty{text-align:center;padding:28px 12px;color:var(--muted)}
   .done{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 24px 24px;gap:6px}
   .done .dk{width:56px;height:56px;border-radius:50%;background:#1b6b36;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
@@ -291,7 +330,7 @@
     const { data } = await C.sb.from('profiles').select('*').eq('id', C.user.id).single();
     C.prof = data;
     if (C.prof && AUTO_NAME.test(C.prof.username || '')) setTimeout(pickName, 0);
-    if (C.prof && C.prof.role === 'admin') { const r = await C.sb.from('posts').select('id', { count: 'exact', head: true }).eq('status', 'pending'); C.pending = r.count || 0; }
+    adminCount(); unreadCount();
     refreshNav(); syncDown(); notifyStatus();
     if (location.hash.includes('access_token')) { history.replaceState(null, '', location.pathname + location.search); toast('You’re signed in'); }
     if (!C.resumed) { C.resumed = true; resumeAfterLogin(); }
@@ -322,7 +361,8 @@
     _buildNav();
     const who = C.prof ? (C.prof.display_name || '@' + C.prof.username) : '';
     const top = `<button class="ditem" data-p="account">${C.prof ? avatar(C.prof, 24, 'mi') : ICU}${C.user ? esc(who) : 'Log in or sign up'}</button>
-      ${C.prof && C.prof.role === 'admin' ? `<div class="dhd">Admin</div><button class="ditem" data-p="admin">${ICS}Review and inbox<span class="n">${C.pending || ''}</span></button><a class="ditem" href="admin/">${ICS}Admin dashboard</a>` : ''}`;
+      ${C.user ? `<button class="ditem" data-p="messages">${ICM}Messages${C.unread ? `<span class="nb" aria-label="${C.unread} unread">${C.unread > 99 ? '99+' : C.unread}</span>` : ''}</button>` : ''}
+      ${C.prof && C.prof.role === 'admin' ? `<div class="dhd">Admin</div><a class="ditem" href="admin/">${ICS}Admin console${C.adminN ? `<span class="nb" aria-label="${C.adminN} need a look">${C.adminN > 99 ? '99+' : C.adminN}</span>` : ''}</a>` : ''}`;
     dnav.insertAdjacentHTML('afterbegin', top);
     const IOS = NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
     if (SUPPORT_ON && !IOS) { const item = `<a class="ditem" href="support/">${IC.heart || ''}Support PastPost</a>`; const h = [...dnav.querySelectorAll('.dhd')].find(x => /help and info/i.test(x.textContent)); if (h) h.insertAdjacentHTML('afterend', item); else { const f = dnav.querySelector('.dfoot'); (f || dnav).insertAdjacentHTML(f ? 'beforebegin' : 'beforeend', item); } } // first item under Help and info
@@ -333,11 +373,13 @@
     if (p === 'addphoto') { openAdd(); return; }
     if (['saved', 'liked', 'places'].includes(p) && !signedIn()) { openAuth(p); return; }
     if (p === 'account' && !C.user && !hasSession()) { openAuth(''); return; }
-    if (p === 'account' || p === 'admin') {
+    if (p === 'admin') { location.href = 'admin/'; return; }
+    if (p === 'messages') { closeDrawer(); openInbox(); return; }
+    if (p === 'account') {
       const body = dpanel.querySelector('.dbody'), title = dpanel.querySelector('.back span');
       dnav.hidden = true; dpanel.hidden = false;
       body.innerHTML = '<p class="empty">Loading…</p>';
-      loadSB().then(() => { if (p === 'account') accountPanel(body, title); else adminPanel(body, title); })
+      loadSB().then(() => accountPanel(body, title))
         .catch(() => { body.innerHTML = '<p class="empty">Couldn’t connect. Check your connection and try again.</p>'; });
       return;
     }
@@ -769,7 +811,7 @@
       body.innerHTML = `<div class="done" role="status"><span class="dk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Submitted</h3><p>Thanks for sharing it. I review every photo, usually within a day or two. You’ll see a notice here when it’s live on the map.</p><div class="row"><button class="btn" id="aMore">Post another</button><button class="btn ghost" id="aAcct">See your posts</button></div></div>`;
       body.querySelector('#aMore').onclick = () => addPanel(ADDB, ADDT);
       body.querySelector('#aAcct').onclick = () => { closeAdd(); if (C.user) openProfile(C.user.id); else { openDrawer(); openPanel('account'); } };
-      if (C.prof && C.prof.role === 'admin') C.pending++;
+      if (C.prof && C.prof.role === 'admin') adminCount();
     } catch (e) { btn.disabled = false; btn.textContent = 'Post'; err(esc(e.message || 'Couldn\u2019t post. Try again.')); }
   }
 
@@ -909,10 +951,10 @@
     d.querySelector('[data-prof]').onclick = () => openProfile(p.user_id);
     return d;
   }
-  async function report(type, id) {
-    const r0 = await ask({ title: 'Why are you reporting this?', message: 'Your report is anonymous to the person who posted it.', options: [['wrong_location', 'Wrong location'], ['copyright', 'It\u2019s my photo or copyrighted'], ['offensive', 'Offensive or hateful'], ['spam', 'Spam'], ['privacy', 'Shows private information'], ['other', 'Something else']].map(([value, label]) => ({ value, label })) });
+  async function report(type, id, details) {
+    const r0 = await ask({ title: 'Why are you reporting this?', message: type === 'message' ? 'A copy of this message goes to PastPost so it can be reviewed.' : 'Your report is anonymous to the person who posted it.', options: [['wrong_location', 'Wrong location'], ['copyright', 'It\u2019s my photo or copyrighted'], ['offensive', 'Offensive or hateful'], ['spam', 'Spam'], ['privacy', 'Shows private information'], ['other', 'Something else']].filter(o => type !== 'message' || !['wrong_location', 'copyright'].includes(o[0])).map(([value, label]) => ({ value, label })) });
     if (!r0) return; const reason = r0;
-    const r = await fetch(SB + '/rest/v1/reports', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(C.sb && C.user ? { Authorization: 'Bearer ' + (await C.sb.auth.getSession()).data.session.access_token } : {}) }, body: JSON.stringify({ target_type: type, target_id: id, reason, reporter_id: C.user ? C.user.id : null }) });
+    const r = await fetch(SB + '/rest/v1/reports', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal', ...(C.sb && C.user ? { Authorization: 'Bearer ' + (await C.sb.auth.getSession()).data.session.access_token } : {}) }, body: JSON.stringify({ target_type: type, target_id: id, reason, reporter_id: C.user ? C.user.id : null, ...(details ? { details: String(details).slice(0, 1900) } : {}) }) });
     toast(r.ok ? 'Thanks, I’ll take a look' : 'Couldn’t send the report');
   }
 
@@ -941,8 +983,9 @@
       btn.onclick = async () => {
         await loadSB(); if (!C.user) { CMV.hidden = true; remember('cmt'); openAuth('Log in to join the conversation.'); return; }
         btn.disabled = true;
-        const { error } = await C.sb.from('comments').insert({ user_id: C.user.id, target_type: type, target_id: String(id), body: ta.value.trim() });
+        const { data: cmr, error } = await C.sb.from('comments').insert({ user_id: C.user.id, target_type: type, target_id: String(id), body: ta.value.trim() }).select('status').maybeSingle();
         if (error) { toast(/Slow down/.test(error.message) ? 'Slow down a little' : 'Couldn’t post that'); btn.disabled = false; return; }
+        if (cmr && cmr.status === 'hidden') toast('Your comment is waiting for a quick review');
         openComments(type, id); CCOUNT.delete(type + id);
       };
     }
@@ -960,8 +1003,14 @@
     const r = await fetch(`${SB}/rest/v1/comments?select=id&target_type=eq.${type}&target_id=eq.${encodeURIComponent(id)}&status=eq.visible`, { method: 'HEAD', headers: { apikey: KEY, Prefer: 'count=exact' } });
     const n = parseInt((r.headers.get('content-range') || '/0').split('/')[1], 10) || 0; CCOUNT.set(k, n); return n;
   }
-  // public like count for a photo (likes are readable by everyone; saves are private)
-  window.PP_likeCount = async u => { const r = await fetch(`${SB}/rest/v1/reactions?select=user_id&kind=eq.like&target_type=eq.archive&target_id=eq.${encodeURIComponent(u)}`, { method: 'HEAD', headers: { apikey: KEY, Prefer: 'count=exact' } }); if (!r.ok) return null; return parseInt((r.headers.get('content-range') || '/0').split('/')[1], 10) || 0; };
+  // like count for a photo
+  window.PP_likeCount = async u => {
+    // likes are private: only the total comes back, never who liked it
+    const r = await fetch(`${SB}/rest/v1/rpc/like_count`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ t: 'archive', id: u }) }).catch(() => null);
+    if (r && r.ok) return +(await r.json()) || 0;
+    const h = await fetch(`${SB}/rest/v1/reactions?select=user_id&kind=eq.like&target_type=eq.archive&target_id=eq.${encodeURIComponent(u)}`, { method: 'HEAD', headers: { apikey: KEY, Prefer: 'count=exact' } }).catch(() => null);
+    if (!h || !h.ok) return null; return parseInt((h.headers.get('content-range') || '/0').split('/')[1], 10) || 0;
+  };
   // add a Comment button next to Like / Save / Share on every photo
   if (typeof actsHTML === 'function') {
     const _acts = actsHTML;
@@ -1079,6 +1128,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !PRV.hidden) { PRV.hidden = true; e.stopPropagation(); } }, true);
   const PROF = { stack: [] };
   function profHead(label, back) {
+    const dc = PRV.querySelector('.dmc'); if (dc) dc.remove();
     PRV.querySelector('header span').textContent = label;
     const bb = PRV.querySelector('[data-pback]'); bb.hidden = !back; bb.onclick = back || null;
   }
@@ -1117,12 +1167,12 @@
     const stat = (n, one, many, k) => `<button type="button" class="pstat" ${k ? `data-list="${k}"` : 'disabled'}><b>${(n || 0).toLocaleString()}</b><span>${n === 1 ? one : many}</span></button>`;
     const TI = { posts: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', saved: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>', liked: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3.2 5 6.6 5c2 0 3.4 1.1 5.4 3 2-1.9 3.4-3 5.4-3 3.4 0 5.3 3.4 3.8 6.4C19 15.6 12 20 12 20z"/></svg>' };
     const tb = (k, label, n, on) => `<button role="tab" data-tab="${k}" class="${on ? 'on' : ''}" aria-selected="${on}" aria-label="${label}">${TI[k]}<span>${label}</span>${n ? `<small>${n}</small>` : ''}</button>`;
-    b.innerHTML = `<div class="phx">${avatar(p, 84)}<div class="pstats">${stat(ps.length, 'post', 'posts', '')}${fol ? stat(nf, 'follower', 'followers', 'followers') + stat(nFollowing, 'following', 'following', 'following') : ''}</div></div>
+    b.innerHTML = `<div class="phx">${avatar(p, 84)}<div class="pstats">${stat(ps.length, 'post', 'posts', '')}${stat(nf, 'follower', 'followers', fol ? 'followers' : '')}${stat(nFollowing || 0, 'following', 'following', fol ? 'following' : '')}</div></div>
       <div class="pnm">${esc(name)}</div>
       <div class="phd">@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
       ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : ''}
       <p class="pst"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
-      <div class="pacts">${mine ? '<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button>' : fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}${mine || fol ? '<button type="button" class="pshare" data-pshare aria-label="Share profile" title="Share profile"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>' : '<button type="button" class="btn ghost fbtn" data-pshare>Share profile</button>'}</div>
+      <div class="pacts">${mine ? `<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button><button type="button" class="btn ghost fbtn" data-inbox>Messages${C.unread ? ` <span class="nb">${C.unread}</span>` : ''}</button>` : `${fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}<button type="button" class="btn ghost fbtn" data-msg>Message</button>`}<button type="button" class="pshare" data-pshare aria-label="Share profile" title="Share profile"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
       <div class="ptabs" role="tablist">${tb('posts', 'Posts', ps.length, true)}${mine ? tb('saved', 'Saved', Object.keys(SAVES).length, false) + tb('liked', 'Liked', Object.keys(LIKES).length, false) : ''}</div>
       <div class="pcont"></div>
       ${mine ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> · <button data-blk>Block</button></p>'}`;
@@ -1142,6 +1192,8 @@
     b.querySelectorAll('[data-list]').forEach(el => el.onclick = () => followList(uid, p.username, el.dataset.list, back));
     const fb = b.querySelector('[data-follow]');
     if (fb) followBtn(fb, uid, p.username, amFollowing, on => { nf += on ? 1 : -1; const s0 = b.querySelector('[data-list=followers]'); s0.innerHTML = `<b>${nf.toLocaleString()}</b><span>${nf === 1 ? 'follower' : 'followers'}</span>`; });
+    const mb = b.querySelector('[data-msg]'); if (mb) mb.onclick = () => openThread(uid, back);
+    const ib = b.querySelector('[data-inbox]'); if (ib) ib.onclick = () => openInbox();
     const ed = b.querySelector('[data-edit]'); if (ed) ed.onclick = () => { PRV.hidden = true; openDrawer(); openPanel('account'); };
     const sh = b.querySelector('[data-pshare]'); if (sh) sh.onclick = () => { const url = location.href.split('#')[0] + '#user=' + encodeURIComponent(p.username); if (navigator.share) navigator.share({ title: name + ' on PastPost', url }).catch(() => {}); else { try { navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) {} } };
     pc.addEventListener('click', e => { const el = e.target.closest('[data-go]'); if (!el) return; const x = ps.find(q => q.id === el.dataset.go); PRV.hidden = true; if (C.mode === 'archive') setMode('both'); map.setView([x.lat, x.lon], 18); });
@@ -1176,6 +1228,118 @@
     });
   }
 
+  // ---------- direct messages ----------
+  // Only the two people in a conversation can read it. Unread messages show as a badge on the menu.
+  async function unreadCount() {
+    if (!C.user || !C.sb) { C.unread = 0; return 0; }
+    const r = await C.sb.from('messages').select('id', { count: 'exact', head: true }).eq('recipient_id', C.user.id).is('read_at', null);
+    const was = C.unread || 0;
+    if (r.error || (r.status && r.status >= 400)) { C.dm = false; C.unread = 0; } else { C.dm = true; C.unread = r.count || 0; }
+    if (C.unread !== was) paintBadges();
+    return C.unread;
+  }
+  // things waiting for Pete: photos to review, flagged posts and comments, open reports, removal requests
+  async function adminCount() {
+    if (!C.prof || C.prof.role !== 'admin') { C.adminN = 0; return; }
+    const n = q => q.then(r => (r.error ? 0 : r.count || 0)).catch(() => 0), h = { count: 'exact', head: true };
+    const [a, b, c, d, e] = await Promise.all([
+      n(C.sb.from('posts').select('id', h).eq('status', 'pending')),
+      n(C.sb.from('posts').select('id', h).eq('flagged', true).neq('status', 'pending').neq('status', 'removed').neq('status', 'rejected')),
+      n(C.sb.from('comments').select('id', h).eq('flagged', true)),
+      n(C.sb.from('reports').select('id', h).eq('status', 'open')),
+      n(C.sb.from('takedown_requests').select('id', h).in('status', ['new', 'in_progress']))]);
+    C.adminN = a + b + c + d + e; paintBadges();
+  }
+  function paintBadges() { const mb = document.getElementById('menuBtn'); if (mb) mb.classList.toggle('hasn', !!(C.unread || C.adminN)); refreshNav(); }
+  setInterval(() => { if (C.user && document.visibilityState === 'visible') { unreadCount(); if (C.prof && C.prof.role === 'admin') adminCount(); } }, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && C.user) unreadCount(); });
+
+  const dmName = p => p ? (p.display_name || '@' + p.username) : 'Deleted account';
+  const dmSoon = '<p class="empty">Messages are almost ready. Check back soon.</p>';
+  function dmClear() { const c = PRV.querySelector('.dmc'); if (c) c.remove(); C.thr = (C.thr || 0) + 1; }
+  async function openInbox() {
+    const u = await me(); if (!u) { openAuth('Log in to see your messages.'); return; }
+    dmClear(); PRV.hidden = false; profHead('Messages'); const b = PRV.querySelector('.pb');
+    b.innerHTML = '<div class="dmload"><span class="spin"></span></div>';
+    const { data, error } = await C.sb.from('messages').select('id,sender_id,recipient_id,body,created_at,read_at').or(`sender_id.eq.${u.id},recipient_id.eq.${u.id}`).order('created_at', { ascending: false }).limit(1000);
+    if (error) { b.innerHTML = dmSoon; return; }
+    const conv = new Map();
+    for (const m of data) {
+      const o = m.sender_id === u.id ? m.recipient_id : m.sender_id; if (BLK.has(o)) continue;
+      if (!conv.has(o)) conv.set(o, { last: m, unread: 0 });
+      if (m.recipient_id === u.id && !m.read_at) conv.get(o).unread++;
+    }
+    if (!conv.size) { b.innerHTML = `<div class="dmempty">${ICM}<b>No messages yet</b><p>Open someone’s profile and tap Message to start a conversation.</p></div>`; return; }
+    const ids = [...conv.keys()];
+    const pr = await rest(`profiles?select=id,username,display_name,avatar_key&id=in.(${ids.join(',')})`), P = Object.fromEntries(pr.map(x => [x.id, x]));
+    b.innerHTML = `<div class="dml">${ids.map(id => { const c = conv.get(id), p = P[id]; return `<button type="button" class="dmr${c.unread ? ' un' : ''}" data-uid="${id}">${avatar(p || { username: '?' }, 52)}<span class="fn"><b>${esc(dmName(p))}</b><span><em>${c.last.sender_id === u.id ? 'You: ' : ''}${esc(c.last.body.replace(/\s+/g, ' ').slice(0, 90))}</em><small>· ${ago(c.last.created_at)}</small></span></span>${c.unread ? '<i class="udot" aria-label="Unread"></i>' : ''}</button>`; }).join('')}</div>`;
+    b.querySelectorAll('[data-uid]').forEach(el => el.onclick = () => openThread(el.dataset.uid, openInbox));
+  }
+  async function openThread(uid, back) {
+    const u = await me(); if (!u) { PRV.hidden = true; openAuth('Log in to send a message.'); return; }
+    if (!uid || uid === u.id) return;
+    dmClear(); PRV.hidden = false; profHead('Message', back || openInbox);
+    const b = PRV.querySelector('.pb'); b.innerHTML = '<div class="dmload"><span class="spin"></span></div>';
+    const tok = C.thr, pr = (await rest(`profiles?select=id,username,display_name,avatar_key&id=eq.${uid}`))[0];
+    if (tok !== C.thr) return;
+    if (!pr) { b.innerHTML = '<p class="empty">This account isn’t available.</p>'; return; }
+    profHead(dmName(pr), back || openInbox);
+    b.innerHTML = `<div class="dmt"><button type="button" class="dmwho" data-prof>${avatar(pr, 64)}<b>${esc(dmName(pr))}</b><span>@${esc(pr.username)} · View profile</span></button><div class="dmm" aria-live="polite"></div></div>`;
+    b.querySelector('[data-prof]').onclick = () => { dmClear(); openProfile(uid); };
+    const box = b.querySelector('.dmm');
+    if (BLK.has(uid)) { box.innerHTML = '<p class="dmnote">You blocked this person. Unblock them from their profile to message them.</p>'; return; }
+    const comp = document.createElement('div'); comp.className = 'dmc';
+    comp.innerHTML = `<textarea rows="1" maxlength="2000" placeholder="Message…" aria-label="Write a message"></textarea><button type="button" disabled aria-label="Send">${ICSEND}</button>`;
+    PRV.querySelector('.sh').appendChild(comp);
+    const ta = comp.querySelector('textarea'), send = comp.querySelector('button');
+    let msgs = [];
+    const draw = () => {
+      if (!msgs.length) { box.innerHTML = `<p class="dmnote">Say hi to ${esc(dmName(pr))}. Be kind, and keep it about the photos and the city.</p>`; return; }
+      let last = 0, h = '';
+      msgs.forEach((m, i) => {
+        const t = new Date(m.created_at).getTime();
+        if (t - last > 3600e3) h += `<div class="dmday">${new Date(m.created_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>`;
+        last = t; const mine = m.sender_id === u.id, nx = msgs[i + 1], end = !nx || nx.sender_id !== m.sender_id;
+        h += `<div class="bub${mine ? ' me' : ''}${end ? ' end' : ''}${m.tmp ? ' tmp' : ''}" data-id="${m.id}" tabindex="0">${esc(m.body)}</div>`;
+      });
+      const lm = msgs[msgs.length - 1]; if (lm.sender_id === u.id && lm.read_at) h += '<div class="dmseen">Seen</div>';
+      const atEnd = b.scrollHeight - b.scrollTop - b.clientHeight < 80;
+      box.innerHTML = h; if (atEnd || !draw.done) b.scrollTop = b.scrollHeight; draw.done = true;
+    };
+    const load = async () => {
+      const { data, error } = await C.sb.from('messages').select('id,sender_id,recipient_id,body,created_at,read_at')
+        .or(`and(sender_id.eq.${u.id},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${u.id})`).order('created_at').limit(500);
+      if (tok !== C.thr) return;
+      if (error) { box.innerHTML = dmSoon; comp.remove(); return; }
+      const before = msgs.length; msgs = data; if (msgs.length !== before || !draw.done) draw();
+      if (msgs.some(m => m.recipient_id === u.id && !m.read_at)) { await C.sb.rpc('mark_read', { other: uid }); unreadCount(); }
+    };
+    await load();
+    const poll = setInterval(() => { if (tok !== C.thr || PRV.hidden) { clearInterval(poll); return; } if (document.visibilityState === 'visible') load(); }, 12000);
+    ta.oninput = () => { send.disabled = !ta.value.trim(); ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; };
+    ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); if (!send.disabled) send.click(); } };
+    send.onclick = async () => {
+      const body = ta.value.trim(); if (!body) return;
+      send.disabled = true; ta.value = ''; ta.oninput();
+      const tmp = { id: 'tmp' + Date.now(), sender_id: u.id, recipient_id: uid, body, created_at: new Date().toISOString(), tmp: true };
+      msgs.push(tmp); draw.done = false; draw();
+      const { data, error } = await C.sb.from('messages').insert({ sender_id: u.id, recipient_id: uid, body }).select().single();
+      if (error) { msgs = msgs.filter(m => m !== tmp); draw(); ta.value = body; ta.oninput(); toast(/banned|security/i.test(error.message) ? 'You can’t send messages right now' : 'Couldn’t send. Try again.'); return; }
+      msgs[msgs.indexOf(tmp)] = data; draw();
+    };
+    box.onclick = async e => {
+      const el = e.target.closest('.bub'); if (!el || el.classList.contains('tmp')) return;
+      const m = msgs.find(x => x.id === el.dataset.id); if (!m) return;
+      const mine = m.sender_id === u.id;
+      const a = await ask({ title: mine ? 'Your message' : 'Message from ' + dmName(pr), options: (mine ? [['copy', 'Copy'], ['unsend', 'Unsend']] : [['copy', 'Copy'], ['report', 'Report'], ['block', 'Block ' + dmName(pr)]]).map(([value, label]) => ({ value, label })) });
+      if (a === 'copy') { try { await navigator.clipboard.writeText(m.body); toast('Copied'); } catch (err) {} }
+      if (a === 'unsend') { const { error } = await C.sb.from('messages').delete().eq('id', m.id); if (error) return toast('Couldn’t unsend'); msgs = msgs.filter(x => x.id !== m.id); draw(); }
+      if (a === 'report') report('message', m.id, m.body);
+      if (a === 'block' && await ask({ title: 'Block ' + dmName(pr) + '?', message: 'You won’t see their messages, comments or photos anymore.', ok: 'Block', danger: true })) { BLK.add(uid); openInbox(); }
+    };
+    if (!('ontouchstart' in window)) ta.focus();
+  }
+
   // ---------- tell uploaders when a photo goes live or is declined ----------
   async function notifyStatus() {
     if (!C.user) return;
@@ -1201,54 +1365,6 @@
     n.querySelector('.btn').onclick = () => { n.remove(); go(); };
     n.querySelector('.nx').onclick = () => n.remove();
     document.body.appendChild(n); setTimeout(() => { if (n.isConnected) n.remove(); }, 15000);
-  }
-
-  // ---------- admin ----------
-  async function adminPanel(body, title) {
-    title.textContent = 'Review and inbox';
-    if (!C.prof || C.prof.role !== 'admin') { body.innerHTML = '<p class="empty">This area is for the map’s admin.</p>'; return; }
-    const [pend, fb, td, rp] = await Promise.all([
-      C.sb.from('posts').select('*,profiles(username)').eq('status', 'pending').order('created_at'),
-      C.sb.from('feedback').select('*').eq('status', 'new').order('created_at', { ascending: false }).limit(50),
-      C.sb.from('takedown_requests').select('*').in('status', ['new', 'in_progress']).order('created_at', { ascending: false }),
-      C.sb.from('reports').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(50)]);
-    C.pending = (pend.data || []).length;
-    const sec = (t, n) => `<div class="about" style="padding-bottom:4px"><p><b>${t}</b> <span class="cpill">${n}</span></p></div>`;
-    const st = (await C.sb.rpc('admin_stats')).data;
-    const statsHTML = st ? `<div class="cstats">${[['Accounts', st.users, st.users_7d ? '+' + st.users_7d + ' this week' : ''], ['Live photos', st.posts_live, ''], ['Comments', st.comments, st.comments_7d ? '+' + st.comments_7d + ' this week' : ''], ['Likes', st.likes, ''], ['Saves', st.saves, ''], ['Open reports', st.reports_open, '']].map(([l, n, d]) => `<div><b>${n}</b><span>${l}</span>${d ? `<small>${d}</small>` : ''}</div>`).join('')}</div>` : '';
-    body.innerHTML = statsHTML +
-      sec('Photos waiting for review', (pend.data || []).length) +
-      ((pend.data || []).map(p => `<div class="cadm" data-id="${p.id}"><a href="${PUB + esc(p.image_key)}" target="_blank" rel="noopener"><img src="${PUB + esc(p.thumb_key || p.image_key)}" alt=""></a>
-        <b>${esc(p.title)}</b><p>${[yearLabel(p, 'around '), p.place_label, '@' + (p.profiles ? p.profiles.username : '?'), { own_photo: 'Took it', family_photo: 'Family photo', permission: 'Has permission', public_domain: 'Public domain' }[p.rights]].filter(Boolean).map(esc).join(' · ')}</p>
-        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-        <div class="row"><button class="btn" data-ap>Approve</button><button class="btn ghost" data-rj>Reject</button><button class="btn ghost" data-see>See spot</button></div></div>`).join('') || '<p class="empty">Nothing waiting.</p>') +
-      sec('Removal requests', (td.data || []).length) +
-      ((td.data || []).map(t => `<div class="cmsg"><b>${esc(t.name)}</b> ${t.org ? '(' + esc(t.org) + ')' : ''} <a href="mailto:${esc(t.email)}">${esc(t.email)}</a><small>${new Date(t.created_at).toLocaleString()} · ${esc(t.ask)}</small><div>${esc(t.images)}</div>${t.notes ? `<small>${esc(t.notes)}</small>` : ''}${t.goodfaith && t.perjury && t.signature ? `<small><b>Formal DMCA notice</b>, signed ${esc(t.signature)}${t.contact ? ' · ' + esc(t.contact) : ''}. Remove the material quickly and tell the uploader.</small>` : ''}<div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" data-done="takedown_requests" data-id="${t.id}">Mark done</button></div></div>`).join('') || '<p class="empty">None.</p>') +
-      sec('Reports', (rp.data || []).length) +
-      ((rp.data || []).map(r => `<div class="cmsg"><b>${esc(r.reason.replace('_', ' '))}</b> on ${esc(r.target_type)} <small>${esc(r.target_id)}</small>${r.details ? `<div>${esc(r.details)}</div>` : ''}<div style="display:flex;gap:8px;margin-top:6px">${r.target_type === 'post' ? `<button class="btn ghost" data-rmpost="${esc(r.target_id)}" data-rid="${r.id}" data-copy="${r.reason === 'copyright' ? 1 : ''}">Remove photo</button>` : ''}<button class="btn ghost" data-done="reports" data-id="${r.id}">Resolve</button></div></div>`).join('') || '<p class="empty">None.</p>') +
-      sec('Feedback', (fb.data || []).length) +
-      ((fb.data || []).map(f => `<div class="cmsg"><b>${esc(f.type)}</b>${f.email ? ` · <a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : ''}<small>${new Date(f.created_at).toLocaleString()}</small><div>${esc(f.message)}</div>${f.link ? `<small><a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.link)}</a></small>` : ''}<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" data-done="feedback" data-id="${f.id}">Done</button></div></div>`).join('') || '<p class="empty">No new feedback.</p>');
-    body.onclick = async e => {
-      const card = e.target.closest('.cadm');
-      if (card) {
-        const id = card.dataset.id, post = (pend.data || []).find(x => x.id === id);
-        if (e.target.closest('[data-see]')) { closeDrawer(); map.setView([post.lat, post.lon], 18); return; }
-        if (e.target.closest('[data-ap]')) { const { error } = await C.sb.from('posts').update({ status: 'approved', approved_at: new Date().toISOString() }).eq('id', id); if (error) return toast(error.message); card.remove(); C.loaded = false; if (C.layer) C.layer.clearLayers(); toast('Approved, it’s live'); }
-        const rmb = e.target.closest('[data-rmpost]');
-        if (rmb) {
-          const a = await ask({ title: 'Remove this photo?', message: 'It comes off the map. Copyright removals count as a strike, and 3 strikes closes the account.', options: [{ label: 'Copyright: takedown or not theirs', value: 'Copyright: removed after a rights complaint' }, { label: 'Breaks the rules', value: 'Breaks the rules' }, { label: 'Wrong location or other', value: 'Removed by moderator' }] });
-          if (!a) return;
-          const { error } = await C.sb.from('posts').update({ status: 'removed', mod_note: a }).eq('id', rmb.dataset.rmpost);
-          if (error) return toast(error.message);
-          await C.sb.from('reports').update({ status: 'resolved' }).eq('id', rmb.dataset.rid);
-          rmb.closest('.cmsg').remove(); C.posts = (C.posts || []).filter(x => x.id !== rmb.dataset.rmpost); if (C.layer) drawPosts(); toast('Photo removed'); return;
-        }
-        if (e.target.closest('[data-rj]')) { const a = await ask({ title: 'Reject this photo?', message: 'Pick a reason. The uploader sees it.', options: ['Wrong or unclear location', 'Copyright: not theirs to share', 'Low quality or duplicate', 'Breaks the rules'].map(v => ({ label: v, value: v })), input: { placeholder: 'Add a note (optional)' } }); if (!a) return; const note = a.text ? a.value + '. ' + a.text : a.value; const { error } = await C.sb.from('posts').update({ status: 'rejected', mod_note: note }).eq('id', id); if (error) return toast(error.message); card.remove(); toast('Rejected'); }
-        C.pending = body.querySelectorAll('.cadm').length; return;
-      }
-      const d = e.target.closest('[data-done]');
-      if (d) { const t = d.dataset.done, st = t === 'reports' ? 'resolved' : 'done'; const { error } = await C.sb.from(t).update({ status: st }).eq('id', d.dataset.id); if (error) return toast(error.message); d.closest('.cmsg').remove(); }
-    };
   }
 
   // ---------- phone app: finish sign in when Google or the email link sends people back ----------
