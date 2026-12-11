@@ -86,7 +86,7 @@
   .acts{flex-wrap:wrap}
   #cprof{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
   #cprof[hidden]{display:none}
-  #cprof .sh{background:var(--paper);color:var(--ink);width:100%;max-width:520px;max-height:85vh;border-radius:12px 12px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  #cprof .sh{background:var(--paper);color:var(--ink);width:100%;max-width:520px;max-height:92dvh;min-height:60dvh;border-radius:12px 12px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
   @media (min-width:700px){#cprof{align-items:center}#cprof .sh{border-radius:12px;max-height:75vh}}
   #cprof header{display:flex;align-items:center;justify-content:center;position:relative;height:50px;border-bottom:1px solid var(--line);font-weight:700}
   #cprof header button{position:absolute;right:8px;top:7px;width:36px;height:36px;border:0;background:none;color:var(--ink);border-radius:12px;cursor:pointer;display:grid;place-items:center}
@@ -94,8 +94,22 @@
   .ph{display:flex;gap:14px;align-items:center}.ph b{display:block;font-size:18px}.ph small{color:var(--muted);font-size:13px}
   .av.lg{width:64px;height:64px;font-size:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;flex:none}
   .pbio{font-size:14px;line-height:1.5;margin:12px 0 0;white-space:pre-wrap}
-  .pst{font-size:13px;color:var(--muted);margin:12px 0}
-  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .pst{font-size:13px;color:var(--muted);margin:10px 0 0;display:flex;align-items:center;gap:6px}.pst svg{width:14px;height:14px}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px}
+  .phx{display:flex;align-items:center;gap:20px}
+  .phx .pav{box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--line)}
+  .phx .pstats{flex:1;display:flex;justify-content:space-around;gap:4px;margin:0}
+  .phx .pstat{flex:1;background:none;border-radius:12px;padding:6px 2px;gap:0}
+  .phx .pstat:not(:disabled):hover{background:var(--soft)}
+  .phx .pstat b{font-size:19px;font-weight:700;line-height:1.15}
+  .phx .pstat span{font-size:12.5px;color:var(--muted)}
+  .pnm{font-size:19px;font-weight:700;line-height:1.25;margin:14px 0 0}
+  .phd{font-size:14px;color:var(--muted);margin-top:1px}
+  .pacts{display:flex;gap:8px;margin:14px 0 0}
+  .pacts .fbtn{flex:1;width:auto;height:40px;border-radius:12px;font-size:14.5px;font-weight:600}
+  .pshare{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+  .pshare svg,.pst svg,.ptabs svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pshare svg{width:18px;height:18px}
   .pgrid button{border:0;padding:0;aspect-ratio:1;background:var(--soft);cursor:pointer;overflow:hidden}
   .pgrid img{width:100%;height:100%;object-fit:cover;display:block}
   .pfoot{text-align:center;margin:16px 0 0}.pfoot button,.cpop [data-prof]{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
@@ -214,11 +228,13 @@
   html[data-theme=dark] .gbtn-g{background:#131314;border-color:#8e918f;color:#e3e3e3}html[data-theme=dark] .gbtn-g:hover{background:#1f1f21}
   @media (max-width:560px){#cauth{align-items:flex-end;padding:0}#cauth .box{max-width:none;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
   @media (prefers-reduced-motion:reduce){#cmode button{transition:none}}
-  .ptabs{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;margin:14px 0 10px}
-  .ptabs button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
-  .ptabs button.on{background:var(--paper);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-  .ptabs button small{color:var(--muted);font-weight:500;margin-left:4px}
-  .pnote{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+  .ptabs{display:flex;gap:0;margin:18px -16px 2px;border-bottom:1px solid var(--line);background:none;padding:0;border-radius:0}
+  .ptabs button{flex:1;height:46px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .ptabs svg{width:18px;height:18px}
+  .ptabs button.on{color:var(--ink);border-bottom-color:var(--ink);box-shadow:none;background:transparent}
+  .ptabs button small{color:var(--muted);font-weight:500;margin-left:0}
+  .pnote{font-size:12.5px;color:var(--muted);margin:10px 0 0;text-align:center}
+  #cprof .pcont .empty{text-align:center;padding:28px 12px;color:var(--muted)}
   .done{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 24px 24px;gap:6px}
   .done .dk{width:56px;height:56px;border-radius:50%;background:#1b6b36;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
   .done .dk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -803,7 +819,7 @@
     C.layer.clearLayers();
     C.shown = C.posts.filter(p => postOk(p) && !BLK.has(p.user_id));
     C.shown.forEach(p => {
-      const m = L.circleMarker([p.lat, p.lon], { pane: 'cpane', radius: 8, weight: 3, color: '#f2b705', fillColor: '#1d1c1a', fillOpacity: 1 });
+      const m = L.circleMarker([p.lat, p.lon], Object.assign({ pane: 'cpane', color: '#f2b705', fillColor: '#1d1c1a', fillOpacity: 1 }, cmSize()));
       m.bindPopup(() => postPopup(p), { maxWidth: 600, minWidth: 260, autoPanPaddingTopLeft: [12, 124], autoPanPaddingBottomRight: [12, 24], className: 'wide' });
       m.on('popupopen', e => { try { OPENPOP = e.popup; } catch (x) {} wirePost(e.popup, p); });
       C.layer.addLayer(m);
@@ -822,6 +838,12 @@
   }
   setTimeout(openPostLink, 1200); addEventListener('hashchange', openPostLink);
   // the map's filters apply to community posts too
+  // community pin size: follows the Pin size setting and the zoom, a touch bigger than archive pins so they stand out
+  function cmSize() {
+    const s = typeof PS === 'function' ? PS() : 1, z = map.getZoom(), k = z >= 16 ? 1 : z >= 14 ? .85 : z >= 12 ? .7 : .55;
+    return { radius: Math.max(3, (2.2 + 2.4 * s) * k), weight: Math.max(1.2, (1 + .7 * s) * k) };
+  }
+  map.on('zoomend', () => { if (C.layer) C.layer.eachLayer(l => { if (l.setStyle) l.setStyle(cmSize()); }); });
   function postOk(p) {
     const ks = (typeof KINDSEL !== 'undefined') ? KINDSEL : new Set();
     if (ks.size && !ks.has(p.kind || 'p')) return false;
@@ -1093,12 +1115,15 @@
     const name = p.display_name || p.username, mine = u && u.id === uid, fol = nFollowers !== null;
     let nf = nFollowers || 0;
     const stat = (n, one, many, k) => `<button type="button" class="pstat" ${k ? `data-list="${k}"` : 'disabled'}><b>${(n || 0).toLocaleString()}</b><span>${n === 1 ? one : many}</span></button>`;
-    b.innerHTML = `<div class="ph">${avatar(p, 72)}<div><b>${esc(name)}</b><small>@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</small></div></div>
+    const TI = { posts: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', saved: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>', liked: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3.2 5 6.6 5c2 0 3.4 1.1 5.4 3 2-1.9 3.4-3 5.4-3 3.4 0 5.3 3.4 3.8 6.4C19 15.6 12 20 12 20z"/></svg>' };
+    const tb = (k, label, n, on) => `<button role="tab" data-tab="${k}" class="${on ? 'on' : ''}" aria-selected="${on}" aria-label="${label}">${TI[k]}<span>${label}</span>${n ? `<small>${n}</small>` : ''}</button>`;
+    b.innerHTML = `<div class="phx">${avatar(p, 84)}<div class="pstats">${stat(ps.length, 'post', 'posts', '')}${fol ? stat(nf, 'follower', 'followers', 'followers') + stat(nFollowing, 'following', 'following', 'following') : ''}</div></div>
+      <div class="pnm">${esc(name)}</div>
+      <div class="phd">@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
       ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : ''}
-      <div class="pstats">${stat(ps.length, 'post', 'posts', '')}${fol ? stat(nf, 'follower', 'followers', 'followers') + stat(nFollowing, 'following', 'following', 'following') : ''}</div>
-      ${mine ? '<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button>' : fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}
-      <p class="pst">Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
-      ${mine ? `<div class="ptabs" role="tablist"><button role="tab" data-tab="posts" class="on" aria-selected="true">Posts<small>${ps.length}</small></button><button role="tab" data-tab="saved" aria-selected="false">Saved<small>${Object.keys(SAVES).length}</small></button><button role="tab" data-tab="liked" aria-selected="false">Liked<small>${Object.keys(LIKES).length}</small></button></div>` : ''}
+      <p class="pst"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
+      <div class="pacts">${mine ? '<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button>' : fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}${mine || fol ? '<button type="button" class="pshare" data-pshare aria-label="Share profile" title="Share profile"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>' : '<button type="button" class="btn ghost fbtn" data-pshare>Share profile</button>'}</div>
+      <div class="ptabs" role="tablist">${tb('posts', 'Posts', ps.length, true)}${mine ? tb('saved', 'Saved', Object.keys(SAVES).length, false) + tb('liked', 'Liked', Object.keys(LIKES).length, false) : ''}</div>
       <div class="pcont"></div>
       ${mine ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> · <button data-blk>Block</button></p>'}`;
     const back = () => openProfile(uid);
@@ -1118,6 +1143,7 @@
     const fb = b.querySelector('[data-follow]');
     if (fb) followBtn(fb, uid, p.username, amFollowing, on => { nf += on ? 1 : -1; const s0 = b.querySelector('[data-list=followers]'); s0.innerHTML = `<b>${nf.toLocaleString()}</b><span>${nf === 1 ? 'follower' : 'followers'}</span>`; });
     const ed = b.querySelector('[data-edit]'); if (ed) ed.onclick = () => { PRV.hidden = true; openDrawer(); openPanel('account'); };
+    const sh = b.querySelector('[data-pshare]'); if (sh) sh.onclick = () => { const url = location.href.split('#')[0] + '#user=' + encodeURIComponent(p.username); if (navigator.share) navigator.share({ title: name + ' on PastPost', url }).catch(() => {}); else { try { navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) {} } };
     pc.addEventListener('click', e => { const el = e.target.closest('[data-go]'); if (!el) return; const x = ps.find(q => q.id === el.dataset.go); PRV.hidden = true; if (C.mode === 'archive') setMode('both'); map.setView([x.lat, x.lon], 18); });
     if (!b.querySelector('[data-rep]')) return;
     b.querySelector('[data-rep]').onclick = () => report('profile', uid);
