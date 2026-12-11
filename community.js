@@ -361,7 +361,7 @@
     _buildNav();
     const who = C.prof ? (C.prof.display_name || '@' + C.prof.username) : '';
     const top = `<button class="ditem" data-p="account">${C.prof ? avatar(C.prof, 24, 'mi') : ICU}${C.user ? esc(who) : 'Log in or sign up'}</button>
-      ${C.user ? `<button class="ditem" data-p="messages">${ICM}Messages${C.unread ? `<span class="nb" aria-label="${C.unread} unread">${C.unread > 99 ? '99+' : C.unread}</span>` : ''}</button>` : ''}
+      ${C.user && C.dm !== false ? `<button class="ditem" data-p="messages">${ICM}Messages${C.unread ? `<span class="nb" aria-label="${C.unread} unread">${C.unread > 99 ? '99+' : C.unread}</span>` : ''}</button>` : ''}
       ${C.prof && C.prof.role === 'admin' ? `<div class="dhd">Admin</div><a class="ditem" href="admin/">${ICS}Admin console${C.adminN ? `<span class="nb" aria-label="${C.adminN} need a look">${C.adminN > 99 ? '99+' : C.adminN}</span>` : ''}</a>` : ''}`;
     dnav.insertAdjacentHTML('afterbegin', top);
     const IOS = NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
@@ -1172,7 +1172,7 @@
       <div class="phd">@${esc(p.username)}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
       ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : ''}
       <p class="pst"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Joined ${new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
-      <div class="pacts">${mine ? `<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button><button type="button" class="btn ghost fbtn" data-inbox>Messages${C.unread ? ` <span class="nb">${C.unread}</span>` : ''}</button>` : `${fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}<button type="button" class="btn ghost fbtn" data-msg>Message</button>`}<button type="button" class="pshare" data-pshare aria-label="Share profile" title="Share profile"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
+      <div class="pacts">${mine ? `<button type="button" class="btn ghost fbtn" data-edit>Edit profile</button>${C.dm === false ? '' : `<button type="button" class="btn ghost fbtn" data-inbox>Messages${C.unread ? ` <span class="nb">${C.unread}</span>` : ''}</button>`}` : `${fol ? '<button type="button" class="btn fbtn" data-follow></button>' : ''}${C.dm !== false ? '<button type="button" class="btn ghost fbtn" data-msg>Message</button>' : ''}`}<button type="button" class="pshare" data-pshare aria-label="Share profile" title="Share profile"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
       <div class="ptabs" role="tablist">${tb('posts', 'Posts', ps.length, true)}${mine ? tb('saved', 'Saved', Object.keys(SAVES).length, false) + tb('liked', 'Liked', Object.keys(LIKES).length, false) : ''}</div>
       <div class="pcont"></div>
       ${mine ? '' : '<p class="pfoot"><button data-rep>Report this profile</button> · <button data-blk>Block</button></p>'}`;
