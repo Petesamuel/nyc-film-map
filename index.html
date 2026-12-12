@@ -1063,7 +1063,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1797067077';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797067256';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1729,8 +1729,9 @@ const HeatBtn=L.Control.extend({options:{position:'bottomright'},onAdd(){const d
   this._a=a;a.classList.toggle('on',PREF.view==='heat');
   L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);PREF.view=PREF.view==='heat'?'pins':'heat';savePref();applyAll();toast(PREF.view==='heat'?'Heat map on':'Heat map off')});L.DomEvent.disableClickPropagation(d);return d}});
 const HEATBTN=new HeatBtn().addTo(map);
-// heat map is switched off for now: the button stays hidden and everyone sees dots
-HEATBTN.getContainer().style.display='none';if(PREF.view==='heat'){PREF.view='pins';savePref();applyAll()}
+// heat map: only on Pete's private map; the public map always shows dots
+const IS_PRIVATE=false;
+if(!IS_PRIVATE){HEATBTN.getContainer().style.display='none';if(PREF.view==='heat'){PREF.view='pins';savePref();applyAll()}}
 // map type picker in the corner, like Google Maps
 (function(){const wrap=L.DomUtil.create('div','leaflet-bar leaflet-control');const btn=L.DomUtil.create('a','',wrap);btn.href='#';btn.setAttribute('role','button');btn.id='layersBtn';btn.setAttribute('aria-label','Map type');btn.setAttribute('aria-expanded','false');
   btn.innerHTML='<svg viewBox="0 -1.5 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
@@ -1886,7 +1887,7 @@ window.showWelcome=function(force){let seen=false;try{seen=!!localStorage.getIte
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},force?0:450)};
 showWelcome(false);
 </script>
-<script src="community.js?v=1797067077"></script>
+<script src="community.js?v=1797067256"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
