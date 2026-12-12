@@ -33,7 +33,7 @@ header.bar .who{font-size:13px;opacity:.75}
 .nav span{flex:1}
 .nav .c{flex:none;font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--accent);color:var(--ink);font-size:12px;font-weight:700;line-height:22px;text-align:center}
 .nav .c.red{background:var(--bad);color:#fff}
-main{min-width:0;padding:22px 26px 60px}
+main{min-width:0;overflow-x:clip;padding:22px 26px 60px}
 .ttl{display:flex;align-items:center;gap:12px;margin:0 0 16px}
 .ttl h1{font-size:24px;margin:0;line-height:1.2}
 .ttl p{margin:2px 0 0;color:var(--muted);font-size:14px}
@@ -64,8 +64,9 @@ main{min-width:0;padding:22px 26px 60px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .tools input,.tools select{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:40px}
 .tools input{flex:1;min-width:180px}
-.seg{display:flex;background:#fff;border-radius:12px;padding:3px;gap:2px;border:1px solid var(--line)}
-.seg button{border:0;background:none;border-radius:9px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
+.seg{display:flex;background:#fff;border-radius:12px;padding:3px;gap:2px;border:1px solid var(--line);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;white-space:nowrap;border:0;background:none;border-radius:9px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .count{color:var(--muted);font-size:14px;margin-left:auto}
 .bulk{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:8px 10px 8px 16px;margin-bottom:10px;position:sticky;top:calc(var(--hd) + 8px);z-index:12}
@@ -169,6 +170,10 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   th{top:calc(var(--hd) + 58px)}
   .bulk{top:calc(var(--hd) + 64px)}
   main{padding:16px 14px 60px}
+  .tools input{flex:1 1 100%}
+  input,select,textarea{font-size:16px!important}
+  .tools .count{flex:none}
+  .tools .seg{flex:1 1 auto;min-width:0}
   .hide-sm{display:none}
 }
 @media (max-width:600px){header.bar .who,header.bar .lg{display:none}header.bar{gap:6px;padding:0 10px}.kpis,.needs{grid-template-columns:1fr 1fr;gap:8px}.kpi .n{font-size:22px}.need{padding:10px}.need .ic{width:34px;height:34px}.need b{font-size:18px}th,td{padding:8px 6px;font-size:14px}.th{width:44px;height:44px}.ttl h1{font-size:21px}}
