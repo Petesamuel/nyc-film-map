@@ -1063,7 +1063,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1797069148';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797070850';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1634,7 +1634,33 @@ function satStyle(){const st=JSON.parse(JSON.stringify(GLSTYLE));
   const MZ={'highway-name-major':11,'highway-name-minor':13.5};
   keep.forEach(l=>{if(MZ[l.id]!==undefined)l.minzoom=MZ[l.id];l.paint=Object.assign({},l.paint,{'text-color':/water/.test(l.id)?'#cfe6ee':'#ffffff','text-halo-color':'rgba(0,0,0,.7)','text-halo-width':1.3,'text-halo-blur':.5});
     if(/^highway-name/.test(l.id))l.layout['text-size']=['interpolate',['linear'],['zoom'],11,10,13,11,15,13,17,15]});
-  st.layers=[{id:'sat',type:'raster',source:'esri'}].concat(keep);return st}
+  st.layers=[{id:'sat',type:'raster',source:'esri'}].concat(keep);return zoomHierarchy(st)}
+// zooming out simplifies the map in steps, like Google Maps: local streets go first, then bigger roads,
+// then towns, then smaller cities, then states, leaving countries. Map zoom = page zoom - 1.
+function zoomHierarchy(st){
+  const ROAD=[[/path_pedestrian|highway-name-path/,14],[/(minor|street|service_track|_link)(_casing)?$|one_way/,12],[/secondary_tertiary/,11.5],[/trunk_primary/,9.5],[/motorway(_casing)?$/,6.5],[/rail/,11]];
+  const LBL={label_village:12,label_town:9.5,label_other:12.5,label_borough:11,'highway-shield-us-interstate':9,road_shield_us:11,'highway-shield-non-us':10,
+    park:7.5,landcover_wood:7,landcover_grass:9,landuse_residential:11,waterway_other:11,waterway_line_label:12};
+  const fade=(l,z,key,full)=>{const p=l.paint=l.paint||{},o=p[key];const end=typeof o==='number'?o:(o===undefined?1:null);if(end===null)return;p[key]=['interpolate',['linear'],['zoom'],z,0,z+.8,end]};
+  const out=[];
+  for(const l of st.layers){
+    let z=null;
+    if(l.type==='line'&&l['source-layer']==='transportation'){for(const [re,mz] of ROAD)if(re.test(l.id)){z=mz;break}}
+    if(LBL[l.id]!==undefined)z=LBL[l.id];
+    if(z!==null){l.minzoom=Math.max(l.minzoom||0,z);
+      if(l.type==='line')fade(l,l.minzoom,'line-opacity');else if(l.type==='fill')fade(l,l.minzoom,'fill-opacity');else if(l.type==='symbol')fade(l,l.minzoom,'text-opacity')}
+    // state lines only while you're looking at states
+    if(l.id==='boundary_3'){l.minzoom=3.5;l.maxzoom=9}
+    if(l.id==='label_state'){l.minzoom=3.5;l.maxzoom=7.5}
+    if(/^label_country/.test(l.id)){l.maxzoom=6.5}
+    // cities: the biggest first, smaller ones as you zoom in
+    if(l.id==='label_city'){
+      [[2,2.5],[4,4],[7,5.5]].forEach(([r,mz],i)=>{const c=JSON.parse(JSON.stringify(l));c.id='label_city_r'+i;c.minzoom=mz;c.maxzoom=7;
+        c.filter=['all',l.filter||true,['<=',['coalesce',['get','rank'],99],r]];if(i)c.filter.push(['>',['coalesce',['get','rank'],99],[2,4,7][i-1]]);out.push(c)});
+      l.minzoom=Math.max(l.minzoom||0,7)}
+    if(l.id==='label_city_capital')l.minzoom=Math.max(l.minzoom||0,3);
+    out.push(l)}
+  st.layers=out;return st}
 let GLBASE=null,GLSTYLE=null,GLKEY=null,glLoading=null;
 function loadGL(){if(glLoading)return glLoading;glLoading=new Promise((ok,no)=>{
   const css=document.createElement('link');css.rel='stylesheet';css.href='vendor/maplibre-gl.css';document.head.appendChild(css);
@@ -1680,7 +1706,7 @@ function glStyle(pal,minimal){if(pal==='sat')return satStyle();const P=PAL[pal],
       else if(/minor|street|link|service|track/.test(id))c=P.minor;
       if(c){p['line-color']=c}}
     else if(l.type==='symbol'&&l.layout&&l.layout['text-field']){p['text-color']=/water/.test(id)?P.wtext:/^poi|highway-name-path/.test(id)?P.text2:P.text;p['text-halo-color']=P.halo;p['text-halo-width']=1.4}}
-  return st}
+  return zoomHierarchy(st)}
 let baseTiles=null,glTimer=null;
 function setStyle(k){const GLK={minimal:['light',1],minimalGray:['gray',1],detailedGray:['gray',0],minimalDark:['dark',1],detailed:['light',0],detailedDark:['dark',0],heatLight:['white',1],satellite:['sat',1]}[k];
   const raster=()=>{if(GLBASE&&map.hasLayer(GLBASE))map.removeLayer(GLBASE);if(baseTiles&&baseTiles!==TILE_STYLES[k]){map.removeLayer(baseTiles);baseTiles=null}if(TILE_STYLES[k]&&!baseTiles)baseTiles=TILE_STYLES[k].addTo(map)};
@@ -1870,7 +1896,7 @@ window.showWelcome=function(force){let seen=false;try{seen=!!localStorage.getIte
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},force?0:450)};
 showWelcome(false);
 </script>
-<script src="community.js?v=1797069148"></script>
+<script src="community.js?v=1797070850"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>
