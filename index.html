@@ -1063,7 +1063,7 @@ html[data-theme=dark] #boot{background:#17181b;color:#ecebe8}
 </style>
 <script>/* match the saved or device theme before anything draws */(function(){try{var p=JSON.parse(localStorage.getItem('nycmap.prefs')||'{}'),t=p.theme||'auto';if(!(p.pv>=4)&&t==='gray')t='auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();</script>
 <script>/* reload once when a newer version of the map is live (GitHub Pages caches pages for 10 minutes) */
-window.BUILD='1797067256';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
+window.BUILD='1797067898';(function(){const chk=()=>{try{fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==window.BUILD&&sessionStorage.getItem('nycmap.rl')!==v){sessionStorage.setItem('nycmap.rl',v);location.reload()}}).catch(()=>{})}catch(e){}};chk();
 /* a tab left open on a phone for hours checks again when you come back to it */let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20*60e3)chk()})})();</script>
 </head>
 <body>
@@ -1572,9 +1572,7 @@ function buildNav(){const n=o=>Object.keys(o).length;
   <div class="dhd">Help and info</div>
   <a class="ditem" href="about/">${IC.info}About PastPost</a>
   <button class="ditem" data-p="about">${IC.book}Sources and credits</button>
-  <a class="ditem" href="contact/">${IC.mail}Contact</a>
-  <a class="ditem" href="feedback/">${IC.chat}Send feedback</a>
-  <a class="ditem" href="takedown/">${IC.flag}Request removal</a>
+  <a class="ditem" href="contact/">${IC.mail}Get in touch</a>
   <div class="dfoot"><a href="terms/">Terms of use</a><a href="privacy/">Privacy</a></div>`}
 dnav.onclick=e=>{const b=e.target.closest('.ditem');if(!b||b.tagName==='A')return;if(b.dataset.p)openPanel(b.dataset.p);else action(b.dataset.a)};
 document.getElementById('dback').onclick=showNav;
@@ -1887,7 +1885,7 @@ window.showWelcome=function(force){let seen=false;try{seen=!!localStorage.getIte
   setTimeout(()=>{document.body.appendChild(W);const c=W.querySelector('.wc');c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},force?0:450)};
 showWelcome(false);
 </script>
-<script src="community.js?v=1797067256"></script>
+<script src="community.js?v=1797067898"></script>
 <div id="sv" aria-hidden="true"><div class="svbg"></div>
 <div class="svs" role="dialog" aria-modal="true" aria-label="Source page">
   <div class="svh"><div class="svgrab" aria-hidden="true"></div>

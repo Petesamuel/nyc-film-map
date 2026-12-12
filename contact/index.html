@@ -1,27 +1,54 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contact | PastPost</title>
-<meta name="description" content="Get in touch with PastPost about a photo, your account, a collection, press or anything else.">
+<title>Get in touch | PastPost</title>
+<meta name="description" content="Send feedback, report a dot in the wrong place, request a removal, or reach PastPost about a collection, your account, press or anything else.">
 <link rel="canonical" href="https://pastpostapp.com/contact/">
 <meta property="og:url" content="https://pastpostapp.com/contact/">
 <meta property="og:site_name" content="PastPost">
-<meta property="og:title" content="Contact | PastPost">
-<meta property="og:description" content="Get in touch with PastPost about a photo, your account, a collection, press or anything else.">
+<meta property="og:title" content="Get in touch | PastPost">
+<meta property="og:description" content="Send feedback, report a dot in the wrong place, request a removal, or reach PastPost about a collection, your account, press or anything else.">
 <meta property="og:image" content="https://pastpostapp.com/icons/og.jpg?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../pages.css">
 <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
 </head><body>
-<header class="top"><div class="in"><a class="mbtn" href="../#menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><nav aria-label="Site pages"><a href="../about/">About</a><a href="../support/">Support</a><a href="../contact/" aria-current=page>Contact</a><a href="../feedback/">Feedback</a><a href="../takedown/">Request removal</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></nav></div></header>
+<header class="top"><div class="in"><a class="mbtn" href="../#menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><nav aria-label="Site pages"><a href="../about/">About</a><a href="../support/">Support</a><a href="../contact/" aria-current=page>Get in touch</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></nav></div></header>
 <main>
 
-<h1>Contact</h1>
-<p class="lede">PastPost is run by me, Pete Samuel. Pick what fits and it comes straight to me. I read everything.</p>
+<h1>Get in touch</h1>
+<p class="lede">PastPost is run by me, Pete Samuel. Whatever it is, pick what fits and it comes straight to me. I read everything.</p>
 <div class="clist">
-<a class="ccard" href="../feedback/"><span><b>Wrong spot, broken photo or an idea</b><small>Use the feedback form. It is the quickest way to get a dot moved to the right spot.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-<a class="ccard" href="../takedown/"><span><b>Remove or change a photo</b><small>For photographers, archives and rights holders.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+<details class="cd" id="feedback"><summary class="ccard"><span><b>Feedback, a wrong spot or a broken photo</b><small>A dot in the wrong place, a broken link, a wrong credit, an archive to add, or an idea.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="cdb"><form data-table="feedback" data-subject="Map feedback" data-btn="Send feedback" data-thanks="Thanks, I got it. If you left your email, I'll reply when I can.">
+<label data-k="Type">What is this about?
+<select name="type" required><option value="">Choose one</option><option>A dot is in the wrong place</option><option>A link or photo is broken</option><option>Wrong title, year or credit</option><option>A library or archive to add</option><option>Idea or feature request</option><option>Something else</option></select></label>
+<label data-k="Link">Link to the photo, dot or archive <span class="opt">(optional)</span><input name="link" type="url" placeholder="https://"></label>
+<label data-k="Message">Message<textarea name="message" required placeholder="What should I know? If a dot is in the wrong place, where should it be?"></textarea></label>
+<label data-k="Reply to">Your email <span class="opt">(optional, only if you want a reply)</span><input name="email" type="email" autocomplete="email"></label>
+<button type="submit">Send feedback</button>
+<p class="small">Your message goes to a private inbox only I can read.</p>
+</form>
+<div class="done" role="status" tabindex="-1"></div></div></details>
+<details class="cd" id="removal"><summary class="ccard"><span><b>Remove or change a photo</b><small>For photographers, archives and rights holders.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="cdb"><p class="small">If you own the rights to an image on this map and want it credited differently or taken down, I'll take care of it. Archive photos aren't copied or hosted here; each one loads from its original site and links back there. Photos shared by PastPost users are hosted here. Either way, it's your call.</p>
+<p class="small">This form counts as a formal notice under the Digital Millennium Copyright Act when you check the two statements at the end. See the <a href="../terms/">terms</a> for how counter-notices work.</p>
+<form data-table="takedown_requests" data-subject="Removal request" data-btn="Send request" data-thanks="Thanks, your request is in. I'll reply by email as soon as I can.">
+<label data-k="Name">Your name<input name="name" required autocomplete="name"></label>
+<label data-k="Email">Your email<input name="email" type="email" required autocomplete="email"></label>
+<label data-k="Organization or site">Organization or website <span class="opt">(optional)</span><input name="org"></label>
+<label data-k="What to change">What would you like?
+<select name="ask" required><option value="">Choose one</option><option>Remove these images</option><option>Remove everything from my site or collection</option><option>Change how my work is credited</option></select></label>
+<label data-k="Images">Which images? <span class="opt">Paste links to the photos or dots, or name the whole site</span><textarea name="images" required></textarea></label>
+<label data-k="Notes">Anything else <span class="opt">(optional, e.g. the exact credit line you want)</span><textarea name="notes" style="min-height:90px"></textarea></label>
+<label data-k="Address and phone">Mailing address and phone <span class="opt">(needed for a formal DMCA notice)</span><textarea name="contact" style="min-height:70px"></textarea></label>
+<label class="check" data-k="Confirmed"><input type="checkbox" name="confirmed" required>I own the rights to these images or I'm authorized to act for the owner.</label>
+<label class="check" data-k="Good faith"><input type="checkbox" name="goodfaith">I believe in good faith that this use of the material isn't authorized by the copyright owner, its agent or the law.</label>
+<label class="check" data-k="Under penalty of perjury"><input type="checkbox" name="perjury">The information in this request is accurate, and under penalty of perjury, I am the owner or authorized to act for the owner.</label>
+<label data-k="Signature">Signature <span class="opt">Type your full name</span><input name="signature" autocomplete="name"></label>
+<button type="submit">Send request</button>
+<p class="small">Your request goes to a private inbox only I can read. I'll reply as soon as I can, usually within a few days.</p>
+</form>
+<div class="done" role="status" tabindex="-1"></div></div></details>
 <a class="ccard" href="mailto:support@pastpostapp.com?subject=Sharing%20a%20collection%20with%20PastPost"><span><b>Share a collection</b><small>Libraries, archives, historians and collectors with photos of the city.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 <a class="ccard" href="mailto:support@pastpostapp.com?subject=Your%20account%20or%20a%20community%20post"><span><b>Your account or a post</b><small>Help with signing in, your profile, or a photo you shared.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 <a class="ccard" href="mailto:support@pastpostapp.com?subject=Press"><span><b>Press and partnerships</b><small>Stories, interviews, collaborations and events.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
@@ -31,7 +58,23 @@
 <h2>Everything else</h2>
 <p>Email <a href="mailto:support@pastpostapp.com">support@pastpostapp.com</a> and I'll get back to you as soon as I can.</p>
 
-<footer><a href="../about/">About</a><a href="../support/">Support</a><a href="../contact/">Contact</a><a href="../feedback/">Feedback</a><a href="../takedown/">Request removal</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></footer>
+<footer><a href="../about/">About</a><a href="../support/">Support</a><a href="../contact/">Get in touch</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></footer>
 </main>
-
+<script>
+const SB="https://iurancbmhdizoafdhctq.supabase.co", KEY="sb_publishable_bdXBpE0UULjIjYDNrHg83g_DsW0WUsb", TO="support@pastpostapp.com";
+document.querySelectorAll('form[data-table]').forEach(f=>{const done=f.nextElementSibling, btn=f.querySelector('button[type=submit]');
+f.addEventListener('submit',async e=>{e.preventDefault();if(!f.reportValidity())return;
+ const d=new FormData(f), row={};
+ for(const el of f.querySelectorAll('[name]')){const k=el.name;if(el.type==='checkbox')row[k]=el.checked;else if(String(d.get(k)||'').trim())row[k]=String(d.get(k)).trim()}
+ btn.disabled=true;btn.textContent='Sending...';
+ try{const r=await fetch(SB+'/rest/v1/'+f.dataset.table,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+  if(!r.ok)throw new Error(r.status);
+  f.hidden=true;done.textContent=f.dataset.thanks;done.classList.add('show');done.focus()}
+ catch(err){btn.disabled=false;btn.textContent=f.dataset.btn;
+  const lines=Object.entries(row).map(([k,v])=>k+': '+v);
+  done.innerHTML='That didn\'t go through. <a href="mailto:'+TO+'?subject='+encodeURIComponent(f.dataset.subject)+'&body='+encodeURIComponent(lines.join('\n\n'))+'">Send it by email instead</a>.';done.classList.add('show')}});
+const p=new URLSearchParams(location.search);for(const [k,v] of p){const el=f.querySelector('[name="'+k+'"]');if(el&&el.type!=='checkbox')el.value=v}});
+const openHash=()=>{const t=document.getElementById(location.hash.slice(1));if(t&&t.tagName==='DETAILS'){t.open=true;setTimeout(()=>t.scrollIntoView({block:'start'}),50)}};openHash();addEventListener('hashchange',openHash);
+document.querySelectorAll('details.cd').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.open){document.querySelectorAll('details.cd').forEach(o=>{if(o!==dt)o.open=false});history.replaceState(null,'','#'+dt.id)}}));
+</script>
 </body></html>

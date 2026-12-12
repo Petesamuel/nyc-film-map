@@ -398,7 +398,7 @@
     save: { title: 'Save it for later', text: 'Log in to save photos and find them again on your phone or computer.' },
     saved: { title: 'Your saved photos', text: 'Log in to save photos and see them here on any device.' },
     places: { title: 'Save your addresses', text: 'Log in to save places you care about, like home or a block you love, and jump back to them.' },
-    report: { title: 'Report a problem', text: 'Log in to report a photo, comment or profile. Rights holders can also use the <a href="takedown/">removal request form</a> without an account.' },
+    report: { title: 'Report a problem', text: 'Log in to report a photo, comment or profile. Rights holders can also use the <a href="contact/#removal">removal request form</a> without an account.' },
     follow: { title: 'Follow people you like', text: 'Log in to follow people and keep up with the photos they post.' },
     comment: { title: 'Join the conversation', text: 'Log in to comment on posts and share what you know about a place.' },
     '': { title: 'Welcome to PastPost', text: 'Log in to post your own photos of the city and see them on the map.' }
